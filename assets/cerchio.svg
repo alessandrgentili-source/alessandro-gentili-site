@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" fill="none">
+<defs>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#9f8765" stroke-opacity=".22" stroke-width=".5"/></pattern>
+  <radialGradient id="fade"><stop offset=".44" stop-color="white"/><stop offset="1" stop-color="#333"/></radialGradient>
+  <mask id="paper"><ellipse cx="286" cy="208" rx="280" ry="199" fill="url(#fade)"/></mask>
+</defs>
+<g mask="url(#paper)"><path fill="url(#grid)" d="M0 0h560v420H0z"/></g>
+<g stroke="#8b7656" stroke-width=".65">
+  <path opacity=".55" d="M286 21v378M48 207h465M113 345 450 68M133 53l306 306"/>
+  <circle cx="286" cy="207" r="172" stroke-dasharray="1 5"/>
+  <circle cx="286" cy="207" r="132" opacity=".63"/>
+  <circle cx="286" cy="207" r="75" opacity=".75"/>
+  <ellipse cx="286" cy="207" rx="185" ry="70" transform="rotate(-31 286 207)" opacity=".72"/>
+  <ellipse cx="286" cy="207" rx="174" ry="46" transform="rotate(29 286 207)" opacity=".56"/>
+  <path d="M80 207h12m-6-6v12m368 80h14m-7-7v14m-175-31v16m-8-8h16m-74-220v12m-6-6h12"/>
+</g>
+<path d="M421 129A156 156 0 1 0 440 229" stroke="#1b2331" stroke-width="2.05"/>
+<path d="M421 129A156 156 0 0 1 440 229" stroke="#a1855d" stroke-dasharray="1 8"/>
+<path d="M20 313C112 316 187 259 259 224S378 172 446 172s65-9 99-22" stroke="#9f2534" stroke-width="1.8"/>
+<g fill="#9f2534"><circle cx="286" cy="211.5" r="4.5"/><circle cx="421" cy="129" r="3.6"/><circle cx="440" cy="229" r="3.6"/></g>
+<g fill="#1b2331"><circle cx="157" cy="284" r="2.5"/><circle cx="286" cy="51" r="2.5"/><circle cx="354" cy="273" r="2.5"/><circle cx="223" cy="163" r="2.5"/></g>
+</svg>

@@ -1,0 +1,20 @@
+.preview-language { display: flex; justify-content: flex-end; padding-block: .55rem; }
+.preview-language a { display: inline-flex; align-items: center; min-height: 44px; font: 600 .8rem/1.4 system-ui, sans-serif; }
+
+/* Keep the published English footer grid when it shares the Italian preview stylesheet. */
+html[lang="en"] .footer nav.footer-nav {
+  display: grid;
+  align-items: start;
+  gap: 1rem 1.25rem;
+}
+
+/* The cultural opening uses its own grid inside .hero. */
+html[lang="en"] .sistema main > .hero {
+  display: block;
+  border-bottom: 0;
+}
+
+/* The map heading follows the map foreground, rather than the site's light-page heading colour. */
+html[lang="en"] .graph-shell .map-detail h3 {
+  color: inherit;
+}

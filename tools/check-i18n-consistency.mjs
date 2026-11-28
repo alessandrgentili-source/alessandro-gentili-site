@@ -15,6 +15,8 @@ const assert = (condition, message) => {
 const read = (path) => readFile(join(root, path), 'utf8');
 
 const pages = [
+  { path: 'en/sistema/index.html', url: `${base}/en/sistema/`, it: `${base}/leggere-il-sistema/`, type: 'WebPage' },
+  { path: 'en/editorial-project/index.html', url: `${base}/en/editorial-project/`, it: `${base}/progetto-editoriale/`, type: 'WebPage' },
   { path: 'en/cerchi/knots/index.html', url: `${base}/en/cerchi/knots/`, it: `${base}/cerchi/nodi/`, type: 'CollectionPage', breadcrumb: true },
   { path: 'en/cerchi/knots/knot-01/index.html', url: `${base}/en/cerchi/knots/knot-01/`, it: `${base}/cerchi/nodi/nodo-01/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/triads/law-guilt-punishment/index.html', url: `${base}/en/cerchi/triads/law-guilt-punishment/`, it: `${base}/cerchi/triadi/legge-colpa-punizione/`, type: 'Article', breadcrumb: true },
@@ -74,6 +76,8 @@ const pages = [
 ];
 
 const italianPairs = [
+  { path: 'leggere-il-sistema/index.html', it: `${base}/leggere-il-sistema/`, en: `${base}/en/sistema/` },
+  { path: 'progetto-editoriale/index.html', it: `${base}/progetto-editoriale/`, en: `${base}/en/editorial-project/` },
   { path: 'cerchi/nodi/index.html', it: `${base}/cerchi/nodi/`, en: `${base}/en/cerchi/knots/` },
   { path: 'cerchi/nodi/nodo-01/index.html', it: `${base}/cerchi/nodi/nodo-01/`, en: `${base}/en/cerchi/knots/knot-01/` },
   { path: `${experiment}it.html`, it: `${experimentUrl}it.html`, en: experimentUrl, defaultUrl: experimentUrl },

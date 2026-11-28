@@ -1,0 +1,92 @@
+/* Ingressi editoriali nella sezione esistente della home italiana. */
+.art-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.2vw, 2rem);
+  margin-block: 1.75rem clamp(2rem, 4vw, 3.6rem);
+}
+.art-entry, .art-note-plate {
+  position: relative;
+  isolation: isolate;
+  color: #152337;
+  background: #d9c3a5;
+}
+.art-entry { display: block; text-decoration: none; }
+.art-entry img, .art-note-plate img, .art-node-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.art-entry h3, .art-inscription {
+  position: absolute;
+  top: 50%;
+  left: 5.5%;
+  transform: translateY(-50%);
+  width: 43%;
+  margin: 0;
+  color: inherit;
+}
+.art-entry h3 {
+  font: 500 clamp(1.5rem, 2.9vw, 2.9rem)/1.05 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.045em;
+}
+.art-entry h3 span { display: block; font-size: .6em; line-height: 1.5; }
+.art-nocturne { color: #f6ebd6; }
+.art-entry.art-nocturne, .art-nocturne .art-note-plate { background: #211c17; color: #f6ebd6; }
+.art-entry:hover h3 { text-decoration: underline; text-decoration-thickness: .04em; text-underline-offset: .12em; }
+.art-entry:focus-visible { outline: 3px solid #873939; outline-offset: 4px; }
+.art-jump { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; font: 550 .84rem/1.45 var(--sans); color: var(--red); }
+.work-body .work-prose { margin-top: 0; }
+.art-note {
+  width: min(calc(100% - 7rem), 1160px);
+  margin-inline: auto;
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(2.2rem, 5vw, 5rem) clamp(3.2rem, 6vw, 6rem);
+}
+.art-inscription p { margin: 0 0 .9rem; color: inherit; font: 650 .77rem/1.4 var(--sans); text-transform: uppercase; letter-spacing: .14em; }
+.art-inscription h2 { margin: 0; max-width: 9ch; color: inherit; font-size: clamp(2.65rem, 5vw, 4.9rem); line-height: 1.02; letter-spacing: -.048em; }
+.art-caption { margin: .45rem 0 0; font: .85rem/1.5 var(--serif); color: var(--muted); text-align: right; }
+.art-prose { max-width: 62ch; margin: clamp(1.6rem, 3.5vw, 3.3rem) auto 0; font-size: clamp(1.1rem, 1.58vw, 1.3rem); line-height: 1.65; }
+.art-prose p { margin: 0; }
+.art-prose p + p { margin-top: 1.1em; }
+.nodi .art-node-opening { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
+.nodi .art-node-opening h1 {
+  max-width: none;
+  font-size: clamp(2.35rem, 6vw, 4.65rem);
+  overflow-wrap: normal;
+  hyphens: none;
+}
+.nodi .art-node-entry { display: grid; gap: 1.4rem; }
+.nodi .art-node-entry .art-node-cover { max-width: 480px; }
+@media (min-width: 901px) {
+  .nodi .art-node-entry { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); align-items: center; }
+  .nodi .art-node-entry h2 { font-size: clamp(2rem, 3.4vw, 3.25rem); overflow-wrap: normal; }
+}
+.art-node-cover { margin: 0; }
+@media (max-width: 760px) {
+  .art-entries { grid-template-columns: minmax(0, 1fr); }
+  .art-entry h3 { font-size: clamp(1.7rem, 5.7vw, 2.75rem); }
+  .art-note { width: calc(100% - 2rem); }
+}
+@media (max-width: 649px) {
+  .nodi .art-node-opening { grid-template-columns: minmax(0, 1fr); }
+  .work-body .work-prose { margin-bottom: 1.1rem; }
+  .art-inscription h2 { font-size: clamp(1.85rem, 6vw, 2.6rem); }
+  .art-inscription p { font-size: .67rem; margin-bottom: .45rem; }
+}
+@media (max-width: 460px) {
+  .art-entry h3 { font-size: clamp(1.28rem, 5.1vw, 1.55rem); }
+  .art-inscription { position: static; transform: none; width: auto; padding: .95rem 1rem 1.1rem; }
+  .art-inscription h2 { max-width: none; letter-spacing: -.035em; }
+  .art-note-plate { background: #e9dcc8; }
+  .art-caption { margin-top: .4rem; }
+}
+@media print {
+  .art-jump { display: none; }
+  .art-note { width: 100%; padding: 1rem 0; break-before: page; }
+  .art-note-plate, .art-node-cover { break-inside: avoid; }
+  .art-note-plate img { width: min(100%, 14cm); margin: auto; }
+  .art-inscription { position: static; width: auto; transform: none; padding: 1rem 0 0; color: #111; }
+  .art-inscription h2 { max-width: none; font-size: 22pt; }
+  .art-prose { margin: 1rem auto; font-size: 11pt; }
+}

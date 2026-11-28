@@ -1,87 +1,345 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-avorio-48.png" />
-  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-avorio.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=avorio" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leggere il sistema | Alessandro Gentili</title>
-  <meta name="description" content="La mappa interattiva del sistema editoriale e professionale di Alessandro Gentili: ricerca, temi, saggi, scrittura civile, positioning, method e system." />
-  <link rel="canonical" href="https://alessandro-gentili.it/leggere-il-sistema/" />
-  <meta property="og:title" content="Leggere il sistema | Alessandro Gentili" />
-  <meta property="og:description" content="Ricerca, scrittura civile e marketing strategico: una mappa interattiva delle relazioni che trasformano conoscenza in forma pubblica e direzione operativa." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://alessandro-gentili.it/leggere-il-sistema/" />
-  <meta name="twitter:card" content="summary" />
-  <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@type":"WebPage",
-    "name":"Leggere il sistema",
-    "description":"Mappa interattiva del sistema editoriale e professionale di Alessandro Gentili.",
-    "url":"https://alessandro-gentili.it/leggere-il-sistema/",
-    "inLanguage":"it",
-    "isPartOf":{"@type":"WebSite","name":"Alessandro Gentili","url":"https://alessandro-gentili.it/"},
-    "author":{"@type":"Person","name":"Alessandro Gentili","url":"https://alessandro-gentili.it/autore.html"}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SISTEMA — Leggere il presente | Alessandro Gentili</title>
+<link rel="stylesheet" href="../assets/sistema.css">
+<script src="../assets/grafo.js" defer></script>
+<link rel="stylesheet" href="../assets/dittico.css">
+<link rel="stylesheet" href="/assets/preview-language.css">
+<link rel="canonical" href="https://alessandro-gentili.it/leggere-il-sistema/">
+<link rel="alternate" hreflang="it" href="https://alessandro-gentili.it/leggere-il-sistema/">
+<link rel="alternate" hreflang="en" href="https://alessandro-gentili.it/en/sistema/">
+<link rel="alternate" hreflang="x-default" href="https://alessandro-gentili.it/leggere-il-sistema/">
+<link rel="icon" href="/favicon-avorio.svg" type="image/svg+xml">
+<meta name="description" content="L’architettura di una ricerca: scrittura civile, lavoro strategico, le relazioni che li uniscono e il futuro progetto semestrale SISTEMA.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SISTEMA — Leggere il presente">
+<meta property="og:description" content="L’architettura di una ricerca: scrittura civile, lavoro strategico, le relazioni che li uniscono e il futuro progetto semestrale SISTEMA.">
+<meta property="og:url" content="https://alessandro-gentili.it/leggere-il-sistema/">
+<meta property="og:image" content="https://alessandro-gentili.it/assets/dittico/sistema-b-il-posto-libero-1600x900.webp">
+<meta property="og:image:alt" content="Due persone siedono su una panca curva di pietra. Una donna in piedi si rivolge a loro. Una parte della seduta è libera.">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SISTEMA — Leggere il presente">
+<meta name="twitter:description" content="L’architettura di una ricerca: scrittura civile, lavoro strategico, le relazioni che li uniscono e il futuro progetto semestrale SISTEMA.">
+<meta name="twitter:image" content="https://alessandro-gentili.it/assets/dittico/sistema-b-il-posto-libero-1600x900.webp">
+<meta name="twitter:image:alt" content="Due persone siedono su una panca curva di pietra. Una donna in piedi si rivolge a loro. Una parte della seduta è libera.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "SISTEMA — Leggere il presente",
+  "description": "L’architettura di una ricerca: scrittura civile, lavoro strategico, le relazioni che li uniscono e il futuro progetto semestrale SISTEMA.",
+  "url": "https://alessandro-gentili.it/leggere-il-sistema/",
+  "inLanguage": "it",
+  "image": "https://alessandro-gentili.it/assets/dittico/sistema-b-il-posto-libero-1600x900.webp",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Alessandro Gentili",
+    "url": "https://alessandro-gentili.it/"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Alessandro Gentili",
+    "url": "https://alessandro-gentili.it/autore.html"
   }
-  </script>
-  <link rel="stylesheet" href="../assets/style.css" />
-  <link rel="stylesheet" href="../assets/home-constellation.css" />
-  <link rel="stylesheet" href="../assets/home-constellation-v5.css" />
-  <link rel="stylesheet" href="../assets/home-constellation-v6.css" />
+}
+</script>
 </head>
-<body>
-<header class="site-header"><div class="wrap topbar"><a class="brand" href="../" aria-label="Home">Alessandro Gentili</a><nav class="primary-nav" aria-label="Navigazione principale"><ul class="primary-nav-list"><li class="primary-nav-item primary-nav-item--dropdown"><a class="primary-nav-link" href="../saggi.html" aria-haspopup="true">Saggi <span aria-hidden="true">▾</span></a><ul class="primary-nav-dropdown" aria-label="Saggi"><li><a class="primary-nav-dropdown-link" href="../saggi.html">Saggi</a></li><li><a class="primary-nav-dropdown-link" href="../temi/">Temi</a></li><li><a class="primary-nav-dropdown-link" href="../poesia.html">Poesia</a></li></ul></li><li class="primary-nav-item primary-nav-item--dropdown"><a class="primary-nav-link" href="../cerchi/" aria-haspopup="true">Cerchi <span aria-hidden="true">▾</span></a><ul class="primary-nav-dropdown" aria-label="Cerchi"><li><a class="primary-nav-dropdown-link" href="../cerchi/">Cerchi d’inchiostro</a></li><li><a class="primary-nav-dropdown-link" href="../cerchi/triadi/">Triadi</a></li><li><a class="primary-nav-dropdown-link" href="/cerchi/nodi/">Nodi</a></li><li><a class="primary-nav-dropdown-link" href="../archivio.html">Archivio</a></li></ul></li><li class="primary-nav-item primary-nav-item--dropdown"><a class="primary-nav-link" href="../autore.html" aria-haspopup="true">Autore <span aria-hidden="true">▾</span></a><ul class="primary-nav-dropdown" aria-label="Autore"><li><a class="primary-nav-dropdown-link" href="../autore.html">Chi sono</a></li><li><a class="primary-nav-dropdown-link" href="../portfolio.html">Scrittura civile</a></li><li><a class="primary-nav-dropdown-link" href="../contatti.html">Contatti</a></li></ul></li><li class="primary-nav-item primary-nav-item--dropdown"><a class="primary-nav-link" href="/en/positioning/" aria-haspopup="true">International <span aria-hidden="true">▾</span></a><ul class="primary-nav-dropdown" aria-label="International"><li><a class="primary-nav-dropdown-link" href="/en/positioning/">Positioning</a></li><li><a class="primary-nav-dropdown-link" href="/en/method/">Method</a></li><li><a class="primary-nav-dropdown-link" href="/en/system/">System</a></li></ul></li><li class="primary-nav-item"><a class="primary-nav-link nav-link-letter" href="../contatti.html#lettera-periodica">Lettera periodica</a></li></ul></nav></div></header>
-<main class="page system-prototype">
-  <section class="wrap system-intro">
-    <div><p class="eyebrow">MAPPA DEL SISTEMA</p><h1>Leggere<br />il sistema.</h1></div>
-    <div class="system-intro-copy"><p class="lead">Rendere leggibili le forze, le relazioni e le conseguenze che attraversano cultura, territori, persone e organizzazioni.</p><p>Scrittura civile e marketing strategico sono due applicazioni della stessa disciplina: ricercare, interpretare, organizzare e dare direzione.</p></div>
-  </section>
-  <section class="wrap section system-section" aria-labelledby="system-map-title">
-    <div class="system-heading"><div><p class="kicker">Architettura del lavoro</p><h2 id="system-map-title">Dalla ricerca alla forma.</h2></div><p>Nel campo civile, le guide approfondiscono il pensiero degli autori e le triadi li accostano intorno a una domanda. Nodi indaga un problema mettendo in relazione fonti, idee e saggi. I temi orientano la lettura per questioni, i saggi sviluppano un’argomentazione. Nel lavoro strategico, la posizione diventa metodo e il metodo diventa sistema.</p></div>
-    <div class="editorial-system-map" data-system-map>
-      <svg class="system-lines" viewBox="0 0 1200 920" aria-hidden="true" focusable="false">
-        <path class="system-trace" d="M28 205 C250 104 418 114 596 224 C786 342 972 280 1196 126" /><path class="system-trace system-trace--two" d="M-20 742 C252 620 438 650 610 744 C796 846 1016 772 1230 604" />
-        <path data-from="principio" data-to="scrittura-civile" d="M600 92 C492 126 382 150 276 184" /><path data-from="principio" data-to="international" d="M600 92 C720 122 822 146 932 184" />
-        <path data-from="scrittura-civile" data-to="autore" d="M276 210 C216 236 166 260 124 294" /><path data-from="scrittura-civile" data-to="ricerca" d="M276 210 C368 246 420 270 474 312" />
-        <path data-from="ricerca" data-to="cerchi" d="M474 342 C384 380 322 412 270 454" /><path data-from="ricerca" data-to="poesia" d="M474 342 C472 390 478 424 488 468" /><path data-from="ricerca" data-to="aps" d="M474 342 C566 390 622 430 664 478" />
-        <path data-from="cerchi" data-to="schede-autore" d="M270 488 C246 530 230 558 214 598" /><path data-from="cerchi" data-to="triadi" d="M270 488 C318 528 346 558 370 600" /><path data-from="cerchi" data-to="temi" d="M270 488 C340 558 398 604 456 654" />
-        <path data-from="cerchi" data-to="nodi" d="M134 380 C224 489 411 520 492 577" />
-        <path data-from="schede-autore" data-to="nodi" d="M96 577 C202 504 358 500 492 577" />
-        <path data-from="triadi" data-to="nodi" d="M276 577 C347 534 433 538 492 577" />
-        <path data-from="nodi" data-to="temi" d="M492 577 C480 626 423 662 372 701" />
-        <path class="system-return" data-from="nodi" data-to="saggi" d="M492 577 C437 666 177 689 60 830" />
-        <path data-from="poesia" data-to="temi" d="M488 500 C486 558 474 608 462 654" /><path data-from="aps" data-to="temi" d="M664 510 C596 564 530 610 470 654" /><path class="system-return" data-from="triadi" data-to="temi" d="M370 622 C400 638 428 648 454 660" />
-        <path data-from="temi" data-to="potere" d="M456 684 C420 714 394 738 372 770" /><path data-from="temi" data-to="territorio" d="M456 684 C496 716 520 740 542 772" /><path data-from="territorio" data-to="aps" d="M542 794 C614 728 656 620 664 512" /><path data-from="temi" data-to="saggi" d="M456 684 C362 730 274 774 190 824" />
-        <path data-from="international" data-to="positioning" d="M932 210 C928 288 924 340 918 390" /><path data-from="positioning" data-to="method" d="M918 424 C858 476 812 530 772 596" /><path data-from="positioning" data-to="system" d="M918 424 C988 476 1036 530 1070 608" /><path data-from="method" data-to="system" d="M772 626 C886 658 988 650 1068 628" />
-        <path class="system-archive-line" data-from="saggi" data-to="archivio" d="M190 850 C278 874 360 888 448 898" /><path class="system-archive-line" data-from="cerchi" data-to="archivio" d="M270 500 C330 696 404 826 510 898" /><path class="system-archive-line" data-from="poesia" data-to="archivio" d="M488 510 C504 688 530 824 560 898" /><path class="system-archive-line" data-from="aps" data-to="archivio" d="M664 516 C650 690 630 824 614 898" /><path class="system-archive-line" data-from="international" data-to="archivio" d="M932 220 C956 512 874 760 748 898" />
-      </svg>
-      <div class="system-node system-node--principle" data-node-id="principio" data-title="Leggere il sistema" data-description="Rendere visibili relazioni, forze e conseguenze prima che diventino rumore, slogan o decisioni opache."><span class="system-node-index">AG · PRINCIPIO</span><strong>Leggere il sistema.</strong><span>Rendere visibili relazioni, forze e conseguenze.</span></div>
-      <a class="system-node system-node--field system-node--writing" data-node-id="scrittura-civile" data-title="Scrittura civile" data-description="Il campo culturale e pubblico: un punto di vista, ricerca sistemica, temi, sintesi e presenza nei luoghi." href="../portfolio.html"><span class="system-node-index">CAMPO I</span><strong>Scrittura civile</strong><span>Ricerca culturale · presenza pubblica</span></a>
-      <a class="system-node system-node--small system-node--author" data-node-id="autore" data-title="Autore" data-description="Il punto di vista da cui nasce la ricerca: chi sono, da dove guardo e quale responsabilità assumo." href="../autore.html"><span class="system-node-index">01 · PUNTO DI VISTA</span><strong>Autore</strong><span>Chi sono, da dove guardo.</span></a>
-      <div class="system-node system-node--major system-node--lab" data-node-id="ricerca" data-title="Ricerca sistemica" data-description="Cerchi d’inchiostro, poesia e il Circolo APS producono materiali, attriti e domande che alimentano i temi."><span class="system-node-index">02 · RICERCA</span><strong>Ricerca</strong><span>Autori · relazioni · lingua · territorio</span></div>
-      <a class="system-node system-node--output system-node--cerchi" data-node-id="cerchi" data-title="Cerchi d’inchiostro" data-description="Schede autore, triadi e Nodi fanno emergere nuove domande attraverso autori, idee e relazioni." href="../cerchi/"><span class="system-node-index">RICERCA 01</span><strong>Cerchi<br />d’inchiostro</strong><span>Autori e relazioni come strumenti di ricerca.</span></a>
-      <a class="system-node system-node--micro system-node--guides" data-node-id="schede-autore" data-title="Schede autore" data-description="Vita, opere e pensiero diventano coordinate per leggere il presente." href="../cerchi/"><span class="system-node-index">C.01</span><strong>Schede autore</strong></a>
-      <a class="system-node system-node--micro system-node--triads" data-node-id="triadi" data-title="Triadi" data-description="Tre autori entrano in tensione; dalla relazione emergono piste, temi e ipotesi per nuovi saggi." href="../cerchi/triadi/"><span class="system-node-index">C.02</span><strong>Triadi</strong></a>
-      <a class="system-node system-node--micro system-node--knots" data-node-id="nodi" data-title="Nodi" data-description="Una ricerca attraverso le relazioni: fonti, idee e saggi si incontrano intorno a un problema, con i loro limiti e le loro contraddizioni." href="/cerchi/nodi/"><span class="system-node-index">C.03</span><strong>Nodi</strong><span>Ricerca attraverso le relazioni.</span></a>
-      <a class="system-node system-node--output system-node--poetry" data-node-id="poesia" data-title="Poesia" data-description="La ricerca sensibile: la lingua intercetta ciò che il discorso argomentativo non riesce ancora a trattenere." href="../poesia.html"><span class="system-node-index">RICERCA 02</span><strong>Poesia</strong><span>Il controcampo sensibile.</span></a>
-      <a class="system-node system-node--output system-node--aps" data-node-id="aps" data-title="Il Circolo APS" data-description="La ricerca territoriale: comunità, partecipazione e pratica civica verificano il pensiero nel reale." href="../assets/docs/manifesto-il-circolo-aps.pdf" target="_blank" rel="noopener noreferrer"><span class="system-node-index">RICERCA 03</span><strong>Il Circolo APS</strong><span>Il territorio come pratica.</span></a>
-      <a class="system-node system-node--major system-node--themes" data-node-id="temi" data-title="Temi" data-description="Le domande emerse dalla ricerca vengono ordinate in matrici. Potere e territorio sono i primi due assi espliciti." href="../temi/"><span class="system-node-index">03 · MATRICE</span><strong>Temi</strong><span>Le domande diventano struttura.</span></a>
-      <a class="system-node system-node--micro system-node--power" data-node-id="potere" data-title="Potere" data-description="Istituzioni, comando, tecnica, reputazione e forme della decisione." href="../temi/potere-apparati.html"><span class="system-node-index">T.01</span><strong>Potere</strong></a>
-      <a class="system-node system-node--micro system-node--territory" data-node-id="territorio" data-title="Territorio" data-description="Luoghi, comunità, aree interne e conseguenze concrete delle decisioni lontane." href="../temi/periferie-territorio-comunita.html"><span class="system-node-index">T.02</span><strong>Territorio</strong></a>
-      <a class="system-node system-node--synthesis system-node--essays" data-node-id="saggi" data-title="Saggi" data-description="Il luogo della sintesi lunga: la ricerca viene espansa, argomentata e restituita come lettura del presente." href="../saggi.html"><span class="system-node-index">04 · SINTESI</span><strong>Saggi</strong><span>La ricerca diventa argomentazione, profondità e forma pubblica.</span></a>
-      <a class="system-node system-node--field system-node--international" data-node-id="international" data-title="International" data-description="Il campo professionale: marketing strategico, positioning, metodo e sistemi operativi." href="/en/positioning/"><span class="system-node-index">CAMPO II · LAVORO</span><strong>International</strong><span>Marketing strategico · metodo · sistemi</span></a>
-      <a class="system-node system-node--major system-node--positioning" data-node-id="positioning" data-title="Positioning" data-description="Chi sono professionalmente, quale valore porto e quale posizione posso occupare in modo credibile e distintivo." href="/en/positioning/"><span class="system-node-index">01 · POSIZIONE</span><strong>Positioning</strong><span>Chi sono professionalmente.</span></a>
-      <a class="system-node system-node--output system-node--method" data-node-id="method" data-title="Method" data-description="Come leggo contesti, segnali e relazioni; come collego dettagli dispersi e costruisco una direzione strategica." href="/en/method/"><span class="system-node-index">02 · LETTURA</span><strong>Method</strong><span>Come leggo, collego e decido.</span></a>
-      <a class="system-node system-node--output system-node--system" data-node-id="system" data-title="System" data-description="Come il metodo diventa architettura operativa: strumenti, workflow, controlli e prototipi." href="/en/system/"><span class="system-node-index">03 · STRUTTURA</span><strong>System</strong><span>Il metodo diventa operativo.</span></a>
-      <aside class="system-reading" aria-live="polite"><span class="system-reading-index">LETTURA ATTIVA</span><strong data-system-title>Una disciplina, due campi.</strong><span data-system-description>La struttura rende visibile la competenza: trasformare ricerca e relazioni in autorevolezza pubblica e direzione strategica.</span></aside>
-      <a class="system-archive" data-node-id="archivio" data-title="Archivio" data-description="La memoria trasversale del sito: conserva ricerca, saggi, percorsi, progetti e strumenti nel tempo." href="../archivio.html"><span class="system-archive-label">MEMORIA TRASVERSALE</span><strong>Archivio</strong><span>RICERCA · TEMI · SAGGI · CERCHI · POESIA · APS · INTERNATIONAL</span></a>
-    </div>
-    <div class="system-afterword"><p><span>Principio di progetto</span> La gerarchia resta leggibile; le intercorrelazioni emergono durante l’esplorazione. Questa mappa mostra come si collegano le sezioni del sito. Il grafo di un singolo Nodo segue i nessi della sua ricerca.</p><a class="btn-secondary" href="../">Torna alla homepage</a></div>
-  </section>
+<body class="sistema">
+<a class="skip" data-static-skip href="#contenuto">Salta al contenuto</a>
+<header class="masthead"><div class="wrap masthead-inner">
+<a class="brand" href="/">Alessandro Gentili</a>
+<nav class="primary-nav" aria-label="Navigazione del sito"><details><summary>Saggi</summary><ul><li><a href="/saggi.html">Saggi</a></li><li><a href="/temi/">Temi</a></li><li><a href="/poesia.html">Poesia</a></li></ul></details><details><summary>Cerchi</summary><ul><li><a href="/cerchi/">Cerchi d’inchiostro</a></li><li><a href="/cerchi/triadi/">Triadi</a></li><li><a href="/cerchi/nodi/">Nodi</a></li><li><a href="/archivio.html">Archivio</a></li></ul></details><details><summary>Autore</summary><ul><li><a href="/autore.html">Chi sono</a></li><li><a href="/portfolio.html">Scrittura civile</a></li><li><a href="/contatti.html">Contatti</a></li></ul></details><details><summary>International</summary><ul><li><a href="/en/">International</a></li><li><a href="/en/positioning/">Positioning</a></li><li><a href="/en/method/">Method</a></li><li><a href="/en/system/">System</a></li></ul></details><a class="letter-nav" href="/contatti.html#lettera-periodica">Lettera periodica</a></nav>
+</div></header>
+<nav class="preview-language wrap" aria-label="Lingua"><a href="/en/sistema/" lang="en" hreflang="en">English</a></nav>
+<main id="contenuto" tabindex="-1">
+<section class="hero wrap" aria-labelledby="titolo">
+<div class="hero-set"><div class="hero-type">
+<h1 id="titolo">SISTEMA</h1>
+<p class="hero-italic"><em>Leggere il presente.</em></p>
+<p class="hero-arch">Architettura di una ricerca.</p>
+<p class="hero-line">Il patrimonio, le relazioni, le direzioni del pensiero.</p>
+<a class="art-jump" href="#nota-arte">Nota d’arte <span aria-hidden="true">↓</span></a>
+</div><img class="hero-plate" src="../assets/cerchio.svg" width="560" height="420" alt=""></div>
+<div class="intro"><h2>Una disciplina, due campi.</h2>
+<p>Scrittura civile e lavoro strategico nascono da una medesima disciplina: ricercare, interpretare, organizzare e dare direzione. Le opere, le esperienze dei luoghi e il lavoro nelle organizzazioni ci insegnano a leggere le relazioni da cui prendono forma i problemi del presente. Questa pagina ne rende visibile l&#x27;architettura, il patrimonio e le prospettive.</p>
+
+</div></section>
+<section class="architecture wrap" id="architettura" aria-labelledby="arch-title">
+<div class="section-head"><h2 id="arch-title">L’architettura</h2><p>Esplora i progetti, le loro funzioni e ciò che li mette in relazione.</p></div>
+<div class="graph-shell" id="graph" hidden>
+<div class="graph-bar"><div class="views" role="group" aria-label="Viste della mappa">
+<button type="button" data-view="panoramica" aria-pressed="true">Panoramica</button><button type="button" data-view="cultura" aria-pressed="false">Scrittura civile</button><button type="button" data-view="strategia" aria-pressed="false">Lavoro strategico</button><button type="button" data-view="trasversali" aria-pressed="false">Relazioni trasversali</button>
+</div></div>
+<div class="map-stage">
+<svg class="map-plot" aria-label="Grafo di SISTEMA" role="group" aria-describedby="map-help"><g class="map-world"></g></svg>
+<div class="map-tools" role="group" aria-label="Controlli della visuale">
+<button type="button" data-action="minus" aria-label="Riduci mappa">−</button><button type="button" data-action="plus" aria-label="Ingrandisci mappa">+</button>
+<button type="button" data-action="pause">Pausa</button><button type="button" data-action="reset">Ripristina</button>
+</div></div>
+<div class="map-legend" aria-label="Legenda">
+<span><i class="shape shape-public"></i>Patrimonio e accessi</span><span><i class="shape shape-method"></i>Metodo</span><span><i class="shape shape-invite"></i>Invito</span><span><i class="shape shape-future"></i>Progetto futuro</span><span><i class="dash"></i>Nesso prospettico</span>
+</div>
+<div class="map-inspect">
+<div class="map-controls"><p id="map-help">Apri un campo, poi scegli un nodo o un nesso. Puoi trascinare i nodi e usare + o − per cambiare scala.</p>
+<label for="pick-node">Nodo</label><select id="pick-node"></select>
+<label for="pick-edge">Nesso</label><select id="pick-edge"></select>
+<a href="#forme">Vai all’indice testuale ↓</a></div>
+<div class="map-detail" id="map-detail"><h3>Leggere il presente</h3><p>Scrittura civile e lavoro strategico condividono una disciplina. Apri un campo per esplorarne le forme, oppure segui gli accessi, la memoria e le prospettive che attraversano il lavoro.</p></div>
+<p class="sr-only" role="status" id="map-status"></p>
+</div></div>
+<p class="map-note">Questa mappa descrive le funzioni dei progetti. Il grafo di un singolo <a href="/cerchi/nodi/nodo-01/">Nodo</a> segue fonti, interpretazioni e obiezioni di una ricerca specifica.</p>
+<div id="forme" class="static-index">
+<h3>Le forme della ricerca</h3>
+<details class="directory" id="directory" open><summary>Indice dei progetti e degli accessi</summary><div class="directory-content"><section><h3>Nucleo</h3><div class="indice-griglia"><article class="indice-voce" id="voce-LU" data-node="LU" data-group="panoramica">
+<h4>Leggere il presente</h4><p class="stato">Quadro della mappa</p><p class="funzione">Una disciplina, due campi: leggere cultura, territori e organizzazioni attraverso le loro relazioni.</p><p class="risultato">La pagina raccoglie le funzioni del patrimonio e i suoi accessi.</p>
+<a class="accesso" href="#architettura">Architettura della ricerca</a></article></div></section>
+<section><h3>Scrittura civile e cultura</h3><div class="indice-griglia"><article class="indice-voce" id="voce-SC" data-node="SC" data-group="cultura">
+<h4>Scrittura civile</h4><p class="stato">Pubblico</p><p class="funzione">Memoria, comunità e ricerca civile: la scrittura prende forma nei luoghi e nelle esperienze pubbliche.</p><p class="risultato">Ricerche e progetti territoriali; Il Circolo APS compare tra le esperienze documentate e conserva la propria autonomia.</p>
+<a class="accesso" href="/portfolio.html">Apri Scrittura civile</a></article><article class="indice-voce" id="voce-CE" data-node="CE" data-group="cultura">
+<h4>Cerchi d’inchiostro</h4><p class="stato">Pubblico</p><p class="funzione">Atlante culturale di autori, idee e sistemi per capire il nostro tempo.</p><p class="risultato">Il corpus è accessibile attraverso guide, triadi e Nodi.</p>
+<a class="accesso" href="/cerchi/">Apri Cerchi d’inchiostro</a></article><article class="indice-voce" id="voce-GU" data-node="GU" data-group="cultura">
+<h4>Guide autore</h4><p class="stato">Pubblico</p><p class="funzione">Approfondiscono opere, categorie, limiti e attualità di una singola voce.</p><p class="risultato">Le schede del corpus sono raccolte nell’hub di Cerchi.</p>
+<a class="accesso" href="/cerchi/#guide">Sfoglia le guide</a></article><article class="indice-voce" id="voce-TR" data-node="TR" data-group="cultura">
+<h4>Triadi</h4><p class="stato">Pubblico</p><p class="funzione">Mettono in tensione tre prospettive intorno a una domanda.</p><p class="risultato">Le costellazioni e i percorsi di lettura sono raccolti nell’indice delle Triadi.</p>
+<a class="accesso" href="/cerchi/triadi/">Sfoglia le Triadi</a></article><article class="indice-voce" id="voce-NO" data-node="NO" data-group="cultura">
+<h4>Nodi</h4><p class="stato">Pubblico</p><p class="funzione">Esplora un problema attraverso fonti, idee e saggi. Espone interpretazioni, obiezioni e limiti.</p><p class="risultato">Il primo Nodo, Il potere della rappresentazione, è una ricerca interpretativa aperta.</p>
+<a class="accesso" href="/cerchi/nodi/">Apri Nodi</a></article><article class="indice-voce" id="voce-RA" data-node="RA" data-group="cultura">
+<h4>Raggi</h4><p class="stato">Metodo presentato</p><p class="funzione">Seguono un’intuizione attraverso autori, epoche e discipline.</p><p class="risultato">La modalità è descritta nell’apertura di Nodi.</p>
+<a class="accesso" href="/cerchi/nodi/#apertura">Leggi il metodo in Nodi</a></article><article class="indice-voce" id="voce-TE" data-node="TE" data-group="cultura">
+<h4>Temi</h4><p class="stato">Pubblico</p><p class="funzione">Orienta la lettura attraverso problemi trasversali.</p><p class="risultato">Potere e apparati, periferie e comunità sono percorsi già navigabili.</p>
+<a class="accesso" href="/temi/">Esplora i Temi</a></article><article class="indice-voce" id="voce-SA" data-node="SA" data-group="cultura">
+<h4>Saggi</h4><p class="stato">Pubblico</p><p class="funzione">Elaborano tesi e interrogano le ferite del presente attraverso l’argomentazione autoriale.</p><p class="risultato">L’indice raccoglie saggi e testi di soglia.</p>
+<a class="accesso" href="/saggi.html">Leggi i Saggi</a></article><article class="indice-voce" id="voce-PO" data-node="PO" data-group="cultura">
+<h4>Poesia e musica</h4><p class="stato">Pubblico</p><p class="funzione">Controcampo sensibile del lavoro di ricerca e scrittura.</p><p class="risultato">Testi e materiali letterari e sonori sono raccolti nella pagina pubblica.</p>
+<a class="accesso" href="/poesia.html">Apri Poesia e voce</a></article></div></section>
+<section><h3>Lavoro strategico</h3><div class="indice-griglia"><article class="indice-voce" id="voce-LP" data-node="LP" data-group="strategia">
+<h4>Lavoro strategico</h4><p class="stato">Pubblico</p><p class="funzione">Ricerca e interpretazione applicate alle organizzazioni: posizione, metodo e responsabilità operative.</p><p class="risultato">Il percorso professionale si articola in Positioning, Method e System.</p>
+<a class="accesso" href="/en/#practice-title">Esplora il lavoro strategico</a></article><article class="indice-voce" id="voce-IN" data-node="IN" data-group="strategia">
+<h4>International</h4><p class="stato">Pubblico</p><p class="funzione">Secondo ingresso linguistico, culturale e professionale al patrimonio.</p><p class="risultato">La homepage inglese collega l’atlante di lettura al percorso professionale.</p>
+<a class="accesso" href="/en/">Apri International</a></article><article class="indice-voce" id="voce-PS" data-node="PS" data-group="strategia">
+<h4>Positioning</h4><p class="stato">Pubblico</p><p class="funzione">Esplicita il punto di vista strategico e il valore del giudizio nel lavoro professionale.</p><p class="risultato">La pagina presenta la posizione professionale e il suo campo di applicazione.</p>
+<a class="accesso" href="/en/positioning/">Apri Positioning</a></article><article class="indice-voce" id="voce-ME" data-node="ME" data-group="strategia">
+<h4>Method</h4><p class="stato">Pubblico</p><p class="funzione">Legge i contesti, connette i segnali e dà una direzione alla complessità.</p><p class="risultato">Il metodo è descritto attraverso i passaggi dalla lettura alla struttura.</p>
+<a class="accesso" href="/en/method/">Apri Method</a></article><article class="indice-voce" id="voce-SY" data-node="SY" data-group="strategia">
+<h4>System</h4><p class="stato">Pubblico</p><p class="funzione">Architettura operativa professionale: strumenti, flussi di lavoro e responsabilità.</p><p class="risultato">La pagina inglese mostra strumenti e moduli professionali. Il progetto culturale semestrale è presentato nella sezione SISTEMA.</p>
+<a class="accesso" href="/en/system/">Apri System</a></article></div></section>
+<section><h3>Ingresso, memoria e prospettive</h3><div class="indice-griglia"><article class="indice-voce" id="voce-AG" data-node="AG" data-group="trasversali">
+<h4>Autore</h4><p class="stato">Pubblico</p><p class="funzione">Punto di vista e responsabilità del lavoro culturale e professionale.</p><p class="risultato">Percorso e coordinate del lavoro di Alessandro Gentili.</p>
+<a class="accesso" href="/autore.html">Profilo dell’autore</a></article><article class="indice-voce" id="voce-AR" data-node="AR" data-group="trasversali">
+<h4>Archivio</h4><p class="stato">Pubblico</p><p class="funzione">Conserva la memoria del lavoro e permette di ritrovare i materiali per forma.</p><p class="risultato">Raccoglie saggi, Cerchi, materiali in inglese, poesia, progetti civili e strumenti.</p>
+<a class="accesso" href="/archivio.html">Apri l’Archivio</a></article><article class="indice-voce" id="voce-CT" data-node="CT" data-group="trasversali">
+<h4>Contatti</h4><p class="stato">Pubblico</p><p class="funzione">Canale diretto per scrivere all’autore e presentare una proposta.</p><p class="risultato">La pagina offre il contatto via email e l’accesso alla Lettera periodica.</p>
+<a class="accesso" href="/contatti.html#scrivimi">Vai a Contatti</a></article><article class="indice-voce" id="voce-LE" data-node="LE" data-group="trasversali">
+<h4>Lettera periodica</h4><p class="stato">Canale esistente</p><p class="funzione">Relazione volontaria con i lettori attraverso un canale già attivo sul sito.</p><p class="risultato">La pagina dichiara idee, sistemi, libri e progetti in corso tra i temi della Lettera.</p>
+<a class="accesso" href="/contatti.html#lettera-periodica">Apri la Lettera periodica</a></article><article class="indice-voce" id="voce-CO" data-node="CO" data-group="trasversali">
+<h4>Il cerchio è aperto</h4><p class="stato">Invito alla collaborazione</p><p class="funzione">Apre la ricerca a fonti, revisioni, scrittura, esperienza territoriale e dissenso fondato.</p><p class="risultato">Le proposte passano attraverso i Contatti. Ruolo e attribuzione si concordano per ogni contributo.</p>
+<a class="accesso" href="#cerchio-aperto">Scopri come contribuire</a></article><article class="indice-voce" id="voce-SI" data-node="SI" data-group="trasversali">
+<h4>SISTEMA semestrale</h4><p class="stato">Progetto futuro</p><p class="funzione">Tornerà sul patrimonio maturato nei mesi per elaborarne un’interpretazione originale.</p><p class="risultato">Primo numero previsto gratuito; cadenza prevista semestrale.</p>
+<a class="accesso" href="#semestrale">Leggi il progetto semestrale</a></article><article class="indice-voce" id="voce-OP" data-node="OP" data-group="trasversali">
+<h4>Verso una nuova opera</h4><p class="stato">Progetto futuro</p><p class="funzione">Percorso autonomo di anticipazione e orientamento editoriale.</p><p class="risultato">L’anteprima formula l’invito a seguire il percorso tramite la Lettera periodica.</p>
+<a class="accesso" href="/progetto-editoriale/">Vai alla pagina di anticipazione</a></article></div></section></div></details>
+<details class="directory" id="relations" open><summary>Indice dei nessi</summary><ol class="relations"><li id="nesso-01" data-from="LU" data-to="SC" data-kind="Campo" data-state="Architetturale">
+<h4>Leggere il presente → Scrittura civile</h4>
+<p class="stato">Campo · Architetturale</p><p>La scrittura civile applica la disciplina della ricerca a opere, luoghi e comunità.</p><p class="limite">Inquadramento del campo.</p>
+<a href="#voce-LU">Leggere il presente</a> · <a href="#voce-SC">Scrittura civile</a></li>
+<li id="nesso-02" data-from="LU" data-to="LP" data-kind="Campo" data-state="Architetturale">
+<h4>Leggere il presente → Lavoro strategico</h4>
+<p class="stato">Campo · Architetturale</p><p>Il lavoro strategico applica la stessa disciplina alla lettura dei contesti e all’azione nelle organizzazioni.</p><p class="limite">Inquadramento del campo.</p>
+<a href="#voce-LU">Leggere il presente</a> · <a href="#voce-LP">Lavoro strategico</a></li>
+<li id="nesso-03" data-from="AG" data-to="LU" data-kind="Responsabilità" data-state="Architetturale">
+<h4>Autore → Leggere il presente</h4>
+<p class="stato">Responsabilità · Architetturale</p><p>Il punto di vista e la responsabilità dell’autore orientano i due campi.</p><p class="limite">Responsabilità editoriale e professionale.</p>
+<a href="#voce-AG">Autore</a> · <a href="#voce-LU">Leggere il presente</a></li>
+<li id="nesso-04" data-from="AR" data-to="LU" data-kind="Memoria" data-state="Documentato">
+<h4>Archivio → Leggere il presente</h4>
+<p class="stato">Memoria · Documentato</p><p>L’Archivio rende ritrovabili i materiali pubblici attraverso forme diverse.</p><p class="limite">Rimando all’indice dei materiali censiti.</p>
+<a href="#voce-AR">Archivio</a> · <a href="#voce-LU">Leggere il presente</a></li>
+<li id="nesso-05" data-from="CO" data-to="LU" data-kind="Collaborazione" data-state="Prospettico">
+<h4>Il cerchio è aperto → Leggere il presente</h4>
+<p class="stato">Collaborazione · Prospettico</p><p>Fonti e obiezioni possono riorientare il lavoro in più punti.</p><p class="limite">Possibilità aperta ai lettori.</p>
+<a href="#voce-CO">Il cerchio è aperto</a> · <a href="#voce-LU">Leggere il presente</a></li>
+<li id="nesso-06" data-from="LU" data-to="SI" data-kind="Prospettiva" data-state="Prospettico">
+<h4>Leggere il presente → SISTEMA semestrale</h4>
+<p class="stato">Prospettiva · Prospettico</p><p>Il semestrale tornerà sul patrimonio di ricerca maturato nel periodo.</p><p class="limite">Progetto futuro.</p>
+<a href="#voce-LU">Leggere il presente</a> · <a href="#voce-SI">SISTEMA semestrale</a></li>
+<li id="nesso-07" data-from="LU" data-to="OP" data-kind="Accesso" data-state="Prospettico">
+<h4>Leggere il presente → Verso una nuova opera</h4>
+<p class="stato">Accesso · Prospettico</p><p>Da SISTEMA si raggiunge la pagina autonoma che accompagna il percorso verso l’opera.</p><p class="limite">Collegamento editoriale locale.</p>
+<a href="#voce-LU">Leggere il presente</a> · <a href="#voce-OP">Verso una nuova opera</a></li>
+<li id="nesso-08" data-from="SC" data-to="CE" data-kind="Campo" data-state="Architetturale">
+<h4>Scrittura civile → Cerchi d’inchiostro</h4>
+<p class="stato">Campo · Architetturale</p><p>Cerchi costituisce il corpus culturale attraverso cui si approfondiscono autori e idee.</p><p class="limite">Funzione del corpus.</p>
+<a href="#voce-SC">Scrittura civile</a> · <a href="#voce-CE">Cerchi d’inchiostro</a></li>
+<li id="nesso-09" data-from="SC" data-to="PO" data-kind="Campo" data-state="Architetturale">
+<h4>Scrittura civile → Poesia e musica</h4>
+<p class="stato">Campo · Architetturale</p><p>La poesia affianca la ricerca civile come forma di ascolto e scrittura.</p><p class="limite">Relazione fra forme espressive.</p>
+<a href="#voce-SC">Scrittura civile</a> · <a href="#voce-PO">Poesia e musica</a></li>
+<li id="nesso-10" data-from="SC" data-to="SA" data-kind="Campo" data-state="Architetturale">
+<h4>Scrittura civile → Saggi</h4>
+<p class="stato">Campo · Architetturale</p><p>I saggi danno sviluppo argomentativo alle domande del lavoro civile.</p><p class="limite">Funzione nel campo.</p>
+<a href="#voce-SC">Scrittura civile</a> · <a href="#voce-SA">Saggi</a></li>
+<li id="nesso-11" data-from="GU" data-to="CE" data-kind="Appartenenza" data-state="Documentato">
+<h4>Guide autore → Cerchi d’inchiostro</h4>
+<p class="stato">Appartenenza · Documentato</p><p>Le guide sono raccolte nell’hub Cerchi e costituiscono gli ingressi al pensiero dei singoli autori.</p><p class="limite">Appartenenza editoriale.</p>
+<a href="#voce-GU">Guide autore</a> · <a href="#voce-CE">Cerchi d’inchiostro</a></li>
+<li id="nesso-12" data-from="TR" data-to="CE" data-kind="Appartenenza" data-state="Documentato">
+<h4>Triadi → Cerchi d’inchiostro</h4>
+<p class="stato">Appartenenza · Documentato</p><p>Le Triadi nascono nel corpus Cerchi e accostano tre prospettive intorno a una domanda.</p><p class="limite">Appartenenza editoriale.</p>
+<a href="#voce-TR">Triadi</a> · <a href="#voce-CE">Cerchi d’inchiostro</a></li>
+<li id="nesso-13" data-from="NO" data-to="CE" data-kind="Appartenenza" data-state="Documentato">
+<h4>Nodi → Cerchi d’inchiostro</h4>
+<p class="stato">Appartenenza · Documentato</p><p>Nodi è il percorso di ricerca relazionale dell’atlante Cerchi.</p><p class="limite">Appartenenza editoriale.</p>
+<a href="#voce-NO">Nodi</a> · <a href="#voce-CE">Cerchi d’inchiostro</a></li>
+<li id="nesso-14" data-from="RA" data-to="NO" data-kind="Modalità" data-state="Documentato">
+<h4>Raggi → Nodi</h4>
+<p class="stato">Modalità · Documentato</p><p>Nodi presenta i Raggi come modo di seguire un’intuizione oltre il punto di partenza.</p><p class="limite">Metodo presentato all’interno di Nodi.</p>
+<a href="#voce-RA">Raggi</a> · <a href="#voce-NO">Nodi</a></li>
+<li id="nesso-15" data-from="TE" data-to="SA" data-kind="Orientamento" data-state="Documentato">
+<h4>Temi → Saggi</h4>
+<p class="stato">Orientamento · Documentato</p><p>Le pagine tematiche indirizzano verso saggi pertinenti a un problema.</p><p class="limite">Orientamento a curatela selettiva.</p>
+<a href="#voce-TE">Temi</a> · <a href="#voce-SA">Saggi</a></li>
+<li id="nesso-16" data-from="SC" data-to="TE" data-kind="Campo" data-state="Architetturale">
+<h4>Scrittura civile → Temi</h4>
+<p class="stato">Campo · Architetturale</p><p>Il territorio è uno degli assi che rendono esplorabili le domande della scrittura civile.</p><p class="limite">Asse di lettura.</p>
+<a href="#voce-SC">Scrittura civile</a> · <a href="#voce-TE">Temi</a></li>
+<li id="nesso-17" data-from="GU" data-to="TR" data-kind="Elaborazione reciproca" data-state="Documentato">
+<h4>Guide autore ↔ Triadi</h4>
+<p class="stato">Elaborazione reciproca · Documentato</p><p>Le Triadi accostano guide esistenti e offrono un modo di rileggerle a partire da una domanda comune.</p><p class="limite">Relazione fra formati.</p>
+<a href="#voce-GU">Guide autore</a> · <a href="#voce-TR">Triadi</a></li>
+<li id="nesso-18" data-from="GU" data-to="NO" data-kind="Elaborazione reciproca" data-state="Documentato">
+<h4>Guide autore ↔ Nodi</h4>
+<p class="stato">Elaborazione reciproca · Documentato</p><p>Il primo Nodo riprende le prospettive delle guide su Kahneman, Shannon, Morin e Foucault per interrogare la rappresentazione.</p><p class="limite">Esempio circoscritto alla ricerca pubblicata.</p>
+<a href="#voce-GU">Guide autore</a> · <a href="#voce-NO">Nodi</a></li>
+<li id="nesso-19" data-from="NO" data-to="SA" data-kind="Elaborazione reciproca" data-state="Documentato">
+<h4>Nodi ↔ Saggi</h4>
+<p class="stato">Elaborazione reciproca · Documentato</p><p>Il primo Nodo interroga due saggi del corpus a partire dalla possibilità di correggere le rappresentazioni.</p><p class="limite">Esempio circoscritto alla ricerca pubblicata.</p>
+<a href="#voce-NO">Nodi</a> · <a href="#voce-SA">Saggi</a></li>
+<li id="nesso-20" data-from="LP" data-to="PS" data-kind="Metodo e applicazione" data-state="Documentato">
+<h4>Lavoro strategico → Positioning</h4>
+<p class="stato">Metodo e applicazione · Documentato</p><p>Positioning formula una posizione riconoscibile e responsabile nel lavoro strategico.</p><p class="limite">Funzione della pagina professionale.</p>
+<a href="#voce-LP">Lavoro strategico</a> · <a href="#voce-PS">Positioning</a></li>
+<li id="nesso-21" data-from="IN" data-to="LP" data-kind="Ingresso" data-state="Documentato">
+<h4>International → Lavoro strategico</h4>
+<p class="stato">Ingresso · Documentato</p><p>La homepage internazionale fa accedere al lavoro professionale attraverso «From reading to practice».</p><p class="limite">Ingresso a una parte dell’offerta EN.</p>
+<a href="#voce-IN">International</a> · <a href="#voce-LP">Lavoro strategico</a></li>
+<li id="nesso-22" data-from="IN" data-to="CE" data-kind="Ingresso" data-state="Documentato">
+<h4>International → Cerchi d’inchiostro</h4>
+<p class="stato">Ingresso · Documentato</p><p>International collega anche l’edizione inglese di Cerchi e i relativi percorsi di lettura.</p><p class="limite">L’edizione italiana si apre dalla scheda di Cerchi; il rimando EN è sulla homepage internazionale.</p>
+<a href="#voce-IN">International</a> · <a href="#voce-CE">Cerchi d’inchiostro</a></li>
+<li id="nesso-23" data-from="PS" data-to="ME" data-kind="Metodo e applicazione" data-state="Documentato">
+<h4>Positioning → Method</h4>
+<p class="stato">Metodo e applicazione · Documentato</p><p>Il percorso professionale passa dalla dichiarazione della posizione al modo di leggere e organizzare il lavoro.</p><p class="limite">Percorso di lettura fra funzioni.</p>
+<a href="#voce-PS">Positioning</a> · <a href="#voce-ME">Method</a></li>
+<li id="nesso-24" data-from="ME" data-to="SY" data-kind="Metodo e applicazione" data-state="Documentato">
+<h4>Method → System</h4>
+<p class="stato">Metodo e applicazione · Documentato</p><p>Il metodo prende forma operativa nei flussi, nei moduli e nelle responsabilità descritti da System.</p><p class="limite">Funzioni professionali.</p>
+<a href="#voce-ME">Method</a> · <a href="#voce-SY">System</a></li>
+<li id="nesso-25" data-from="AR" data-to="NO" data-kind="Memoria" data-state="Documentato">
+<h4>Archivio → Nodi</h4>
+<p class="stato">Memoria · Documentato</p><p>L’Archivio registra sia l’ingresso di Nodi sia il primo Nodo nella sezione Cerchi.</p><p class="limite">Voci effettivamente presenti.</p>
+<a href="#voce-AR">Archivio</a> · <a href="#voce-NO">Nodi</a></li>
+<li id="nesso-26" data-from="AR" data-to="SA" data-kind="Memoria" data-state="Documentato">
+<h4>Archivio → Saggi</h4>
+<p class="stato">Memoria · Documentato</p><p>I saggi hanno una sezione dedicata nell’Archivio.</p><p class="limite">Accesso alle voci censite.</p>
+<a href="#voce-AR">Archivio</a> · <a href="#voce-SA">Saggi</a></li>
+<li id="nesso-27" data-from="AR" data-to="PO" data-kind="Memoria" data-state="Documentato">
+<h4>Archivio → Poesia e musica</h4>
+<p class="stato">Memoria · Documentato</p><p>L’Archivio raccoglie poesia e musica in una sezione dedicata.</p><p class="limite">Accesso alle voci censite.</p>
+<a href="#voce-AR">Archivio</a> · <a href="#voce-PO">Poesia e musica</a></li>
+<li id="nesso-28" data-from="AR" data-to="SC" data-kind="Memoria" data-state="Documentato">
+<h4>Archivio → Scrittura civile</h4>
+<p class="stato">Memoria · Documentato</p><p>Nell’Archivio, Scrittura civile raccoglie tracce di progetti e interventi.</p><p class="limite">Accesso alle voci censite.</p>
+<a href="#voce-AR">Archivio</a> · <a href="#voce-SC">Scrittura civile</a></li>
+<li id="nesso-29" data-from="AR" data-to="IN" data-kind="Memoria" data-state="Documentato">
+<h4>Archivio → International</h4>
+<p class="stato">Memoria · Documentato</p><p>L’Archivio comprende materiali in inglese e accessi internazionali.</p><p class="limite">Sezione documentata.</p>
+<a href="#voce-AR">Archivio</a> · <a href="#voce-IN">International</a></li>
+<li id="nesso-30" data-from="CO" data-to="CT" data-kind="Accesso" data-state="Architetturale">
+<h4>Il cerchio è aperto → Contatti</h4>
+<p class="stato">Accesso · Architetturale</p><p>La proposta di collaborazione passa dal canale di contatto già pubblico.</p><p class="limite">Invito con destinazione pubblica.</p>
+<a href="#voce-CO">Il cerchio è aperto</a> · <a href="#voce-CT">Contatti</a></li>
+<li id="nesso-31" data-from="CT" data-to="LE" data-kind="Accesso" data-state="Documentato">
+<h4>Contatti → Lettera periodica</h4>
+<p class="stato">Accesso · Documentato</p><p>Contatti ospita la sezione con le finalità e l’iscrizione volontaria alla Lettera.</p><p class="limite">Rimando alla sezione esistente.</p>
+<a href="#voce-CT">Contatti</a> · <a href="#voce-LE">Lettera periodica</a></li>
+<li id="nesso-32" data-from="CO" data-to="SC" data-kind="Collaborazione" data-state="Prospettico">
+<h4>Il cerchio è aperto → Scrittura civile</h4>
+<p class="stato">Collaborazione · Prospettico</p><p>Esperienze e ricerca territoriale possono contribuire a nuove letture dei luoghi.</p><p class="limite">Forma di contributo possibile.</p>
+<a href="#voce-CO">Il cerchio è aperto</a> · <a href="#voce-SC">Scrittura civile</a></li>
+<li id="nesso-33" data-from="CO" data-to="NO" data-kind="Collaborazione" data-state="Prospettico">
+<h4>Il cerchio è aperto → Nodi</h4>
+<p class="stato">Collaborazione · Prospettico</p><p>Fonti, revisioni e obiezioni sono forme possibili di contributo alla ricerca relazionale.</p><p class="limite">Forma di contributo possibile.</p>
+<a href="#voce-CO">Il cerchio è aperto</a> · <a href="#voce-NO">Nodi</a></li>
+<li id="nesso-34" data-from="CO" data-to="LP" data-kind="Collaborazione" data-state="Prospettico">
+<h4>Il cerchio è aperto → Lavoro strategico</h4>
+<p class="stato">Collaborazione · Prospettico</p><p>Il cerchio aperto accoglie competenze professionali e sguardi da altre discipline.</p><p class="limite">Invito trasversale alle competenze.</p>
+<a href="#voce-CO">Il cerchio è aperto</a> · <a href="#voce-LP">Lavoro strategico</a></li>
+<li id="nesso-35" data-from="CE" data-to="SI" data-kind="Prospettiva" data-state="Prospettico">
+<h4>Cerchi d’inchiostro → SISTEMA semestrale</h4>
+<p class="stato">Prospettiva · Prospettico</p><p>Guide e Triadi rientrano nel patrimonio che il semestrale potrà tornare a interrogare.</p><p class="limite">Materiali potenziali.</p>
+<a href="#voce-CE">Cerchi d’inchiostro</a> · <a href="#voce-SI">SISTEMA semestrale</a></li>
+<li id="nesso-36" data-from="NO" data-to="SI" data-kind="Prospettiva" data-state="Prospettico">
+<h4>Nodi → SISTEMA semestrale</h4>
+<p class="stato">Prospettiva · Prospettico</p><p>Le ricerche relazionali contribuiscono alle interpretazioni che potranno maturare nel semestre.</p><p class="limite">Materiali potenziali.</p>
+<a href="#voce-NO">Nodi</a> · <a href="#voce-SI">SISTEMA semestrale</a></li>
+<li id="nesso-37" data-from="SA" data-to="SI" data-kind="Prospettiva" data-state="Prospettico">
+<h4>Saggi → SISTEMA semestrale</h4>
+<p class="stato">Prospettiva · Prospettico</p><p>L’elaborazione dei saggi è una parte del lavoro culturale a cui tornerà il semestrale.</p><p class="limite">Materiali potenziali.</p>
+<a href="#voce-SA">Saggi</a> · <a href="#voce-SI">SISTEMA semestrale</a></li>
+<li id="nesso-38" data-from="OP" data-to="LE" data-kind="Accesso" data-state="Prospettico">
+<h4>Verso una nuova opera → Lettera periodica</h4>
+<p class="stato">Accesso · Prospettico</p><p>La Lettera offre un canale volontario per seguire il percorso editoriale quando ci saranno aggiornamenti.</p><p class="limite">Canale esistente e cadenza aperta.</p>
+<a href="#voce-OP">Verso una nuova opera</a> · <a href="#voce-LE">Lettera periodica</a></li></ol></details>
+</div>
+</section>
+<section class="feature wrap" id="semestrale" aria-labelledby="semi-title">
+<div class="feature-art"><img src="../assets/tavola.svg" width="390" height="448" alt=""></div>
+<div class="feature-copy">
+<p class="eyebrow">Progetto editoriale semestrale.</p>
+<h2 id="semi-title">SISTEMA <span>— Ciò che tiene insieme le cose.</span></h2>
+<p>Nel corso dei mesi, autori lontani, esperienze, opere e domande del presente entrano in relazione. Alcune intuizioni acquistano consistenza; altre cambiano forma, incontrano un&#x27;obiezione, vengono abbandonate.</p>
+<p>SISTEMA nasce dal desiderio di tornare su questo patrimonio quando il tempo ha permesso alle sue parti di interrogarsi reciprocamente.</p>
+<p>Una pubblicazione semestrale dedicata alle interpretazioni che maturano attraverso le ricerche di Cerchi d&#x27;inchiostro, i saggi e il lavoro di Nodi. Un&#x27;occasione per comprendere che cosa, nel frattempo, è cambiato nel nostro modo di leggere il presente.</p>
+
+<div class="publication-state"><p>Progetto editoriale futuro · Cadenza prevista: semestrale</p><p>Giugno e dicembre indicativi. Primo numero previsto gratuito.</p></div>
+</div></section>
+<section class="collaborate" id="cerchio-aperto" aria-labelledby="circle-title"><div class="wrap collaborate-inner">
+<div><p class="eyebrow">Il cerchio è aperto</p><h2 id="circle-title">Partecipare alla ricerca.</h2><p class="section-italic"><em>Il pensiero cresce nell'incontro.</em></p></div>
+<div><p>Un&#x27;opera, una fonte dimenticata, un&#x27;obiezione, uno sguardo maturato attraverso un&#x27;altra disciplina possono cambiare il corso di una ricerca.</p>
+<p>Questo progetto è aperto a studiosi, professionisti, ricercatori e lettori che desiderano contribuire alla sua costruzione. Accoglie competenze, interpretazioni e anche il dissenso, quando questo ci aiuta a vedere ciò che non avevamo visto.</p>
+
+<ul class="forms-list"><li>Revisione specialistica</li><li>Ricerca e fonti</li><li>Interpretazione</li><li>Scrittura</li><li>Territorio</li></ul>
+<p class="small">Ruolo e attribuzione si concordano insieme per ogni contributo.</p>
+<a class="action" href="/contatti.html#scrivimi">Proponi un contributo <span aria-hidden="true">↗</span></a></div>
+</div></section>
+<section class="threshold wrap" aria-labelledby="next-title">
+<div><h2 id="next-title">Verso una nuova opera.</h2><p>Il percorso continua oltre queste pagine.</p></div>
+<a class="action" href="/progetto-editoriale/">Esplora il progetto editoriale <span aria-hidden="true">→</span></a>
+</section>
+<section class="art-note wrap " id="nota-arte" aria-labelledby="note-title">
+  <div class="art-note-plate">
+    <img src="../assets/dittico/sistema-b-il-posto-libero-1600x900.webp" srcset="../assets/dittico/sistema-b-il-posto-libero-800x450.webp 800w, ../assets/dittico/sistema-b-il-posto-libero-1600x900.webp 1600w" sizes="(min-width: 1280px) 1160px, 94vw" width="1600" height="900" alt="Due persone siedono su una panca curva di pietra. Una donna in piedi si rivolge a loro. Una parte della seduta è libera." loading="lazy" decoding="async">
+    <header class="art-inscription"><p>Nota d’arte</p><h2 id="note-title">La grazia dei gesti</h2></header>
+  </div>
+  <p class="art-caption"><cite>Il posto libero</cite></p>
+  <div class="art-prose">
+    <p>Una donna si china sulla pietra e indica una traccia. Un uomo segue il movimento della sua mano, un'altra donna ascolta. Potremmo essere nell'antica Atene, nella Roma di duemila anni fa, in una piazza italiana del Rinascimento. Sono gli abiti a ricondurci al presente. I gesti, invece, attraversano le epoche: non hanno età, hanno valore.</p>
+    <p>È questa la classicità che ci appartiene. Sopravvive alla materia di cui sono fatti i monumenti e si rinnova nella bellezza del discutere, nella dignità dell'ascolto, nella curiosità con cui ci avviciniamo al pensiero di un altro. Una civiltà continua a vivere anche nel modo in cui i suoi uomini e le sue donne siedono gli uni accanto agli altri.</p>
+    <p>I volti portano il peso e la bellezza degli anni. Le posture sono imperfette, le mani custodiscono la memoria del lavoro. La grazia che accomuna queste persone non dipende dall'età: appartiene alla qualità dell'incontro, alla disponibilità di ciascuno a concedere una parte di sé alla parola dell'altro.</p>
+    <p>Nelle immagini dedicate alla nuova opera, la luce si ritira. Una donna raccoglie il pensiero prima che diventi gesto, un uomo si volge verso qualcosa che resta fuori dal nostro sguardo. Alla dimensione pubblica del dialogo subentra quella intima della riflessione, il tempo silenzioso in cui ciò che abbiamo incontrato diventa parte di noi.</p>
+    <p>Queste immagini nascono, paradossalmente, dal dialogo con una macchina. Nel costruirle abbiamo cercato la classicità e vi abbiamo ritrovato l'umanità, nelle sue forme più semplici e forse più necessarie. Ci ha sorpreso riconoscere, in ciò che la macchina ci restituiva, la misura delle relazioni che vorremmo abitare.</p>
+    <p>Fra la pietra antica e gli abiti del presente, fra la parola condivisa e il silenzio della riflessione, si svolge il nostro lavoro.</p>
+    <p>Sulla pietra rimane un posto libero. È anche il tuo.</p>
+  </div>
+</section>
 </main>
-<footer class="footer"><div class="wrap footer-wrap"><div class="footer-brand"><a href="../">Alessandro Gentili</a></div><nav class="footer-nav" aria-label="Navigazione footer"><section class="footer-group"><h2>Scrittura</h2><ul><li><a href="../saggi.html">Saggi</a></li><li><a href="../temi/">Temi</a></li><li><a href="../poesia.html">Poesia</a></li></ul></section><section class="footer-group"><h2>Cerchi d’inchiostro</h2><ul><li><a href="../cerchi/">Hub e guide</a></li><li><a href="../cerchi/triadi/">Triadi</a></li><li><a href="../archivio.html">Archivio</a></li></ul></section><section class="footer-group"><h2>Autore</h2><ul><li><a href="../autore.html">Chi sono</a></li><li><a href="../portfolio.html">Scrittura civile</a></li><li><a href="../contatti.html">Contatti</a></li></ul></section><section class="footer-group"><h2>International</h2><ul><li><a href="/en/positioning/">Positioning</a></li><li><a href="/en/method/">Method</a></li><li><a href="/en/system/">System</a></li></ul></section></nav><div class="footer-bottom"><span>© Alessandro Gentili</span><span><a href="../privacy.html">Privacy</a> · <a href="/en/">International gateway</a></span></div></div></footer>
-<script src="../assets/script.js"></script><script src="../assets/home-constellation.js"></script>
-</body>
-</html>
+<footer class="footer"><div class="wrap footer-inner"><a class="brand" href="/">Alessandro Gentili</a>
+<nav aria-label="Collegamenti di chiusura"><a href="/archivio.html">Archivio</a><a href="/contatti.html">Contatti</a><a href="/en/">International</a></nav>
+</div></footer>
+<script src="/assets/script.js" defer></script>
+</body></html>
