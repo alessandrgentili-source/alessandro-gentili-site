@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/": { it: "/cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/", en: "/en/cerchi/guides/john-berger-gaze-property-visible-world/" },
+  "/en/cerchi/guides/john-berger-gaze-property-visible-world/": { it: "/cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/", en: "/en/cerchi/guides/john-berger-gaze-property-visible-world/" },
   "/cerchi/guide/walter-benjamin-percezione-tecnica-memoria/": { it: "/cerchi/guide/walter-benjamin-percezione-tecnica-memoria/", en: "/en/cerchi/guides/walter-benjamin-perception-technology-memory/" },
   "/en/cerchi/guides/walter-benjamin-perception-technology-memory/": { it: "/cerchi/guide/walter-benjamin-percezione-tecnica-memoria/", en: "/en/cerchi/guides/walter-benjamin-perception-technology-memory/" },
   "/cerchi/triadi/legge-colpa-punizione/": { it: "/cerchi/triadi/legge-colpa-punizione/", en: "/en/cerchi/triads/law-guilt-punishment/" },
