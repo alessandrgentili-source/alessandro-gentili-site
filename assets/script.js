@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/": { it: "/cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/", en: "/en/cerchi/guides/susan-sontag-images-responsibility-of-looking/" },
+  "/en/cerchi/guides/susan-sontag-images-responsibility-of-looking/": { it: "/cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/", en: "/en/cerchi/guides/susan-sontag-images-responsibility-of-looking/" },
   "/cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/": { it: "/cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/", en: "/en/cerchi/guides/john-berger-gaze-property-visible-world/" },
   "/en/cerchi/guides/john-berger-gaze-property-visible-world/": { it: "/cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/", en: "/en/cerchi/guides/john-berger-gaze-property-visible-world/" },
   "/cerchi/guide/walter-benjamin-percezione-tecnica-memoria/": { it: "/cerchi/guide/walter-benjamin-percezione-tecnica-memoria/", en: "/en/cerchi/guides/walter-benjamin-perception-technology-memory/" },
