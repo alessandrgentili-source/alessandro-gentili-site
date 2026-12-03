@@ -1,5 +1,5 @@
 (() => {
-  const section = document.querySelector('.cerchi-triad-xv .guide-section:has([data-xv-mode="43"], [data-xv-mode="44"])');
+  const section = document.querySelector('.cerchi-triad-xv .guide-section:has([data-xv-mode="43"], [data-xv-mode="44"], [data-xv-mode="45"])');
   if (!section) return;
 
   const form = section.querySelector('[data-xv-mode]');
@@ -50,8 +50,29 @@
     render();
   }
 
+  function enableFenton() {
+    const dimensions = rows('fenton');
+
+    function render() {
+      const row = select.value === '' ? undefined : dimensions[Number(select.value)];
+      markRows(dimensions, row ? [row] : []);
+      status.value = row ? `${label(row)} · ${row.dataset.xvEvidence}` : '';
+      showJump(row);
+    }
+
+    select.addEventListener('change', render);
+    form.addEventListener('reset', () => requestAnimationFrame(render));
+    render();
+  }
+
   if (form.dataset.xvMode === '44') {
     enableBerger();
+    showControls();
+    return;
+  }
+
+  if (form.dataset.xvMode === '45') {
+    enableFenton();
     showControls();
     return;
   }
