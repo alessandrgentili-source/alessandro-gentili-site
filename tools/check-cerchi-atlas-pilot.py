@@ -349,7 +349,16 @@ def check_triad15_profiles():
                 pass
             else:
                 raise AssertionError("Unexpected internal comment count accepted")
-    print("PASS Triad XV pinned comment, index and final-order regression checks")
+    matrix = ["| Dimension | Evidence |", "| --- | --- |", "| 1. Visible content | A and B |"]
+    require(v.manuscript_blocks(matrix) == ["Dimension Evidence Visible content A and B"],
+            "Legacy table normalization changed")
+    require(v.manuscript_blocks(matrix, preserve_table_ordinals=True)
+            == ["Dimension Evidence 1. Visible content A and B"], "Pinned table ordinal was lost")
+    for profile in profiles.values():
+        if profile["number"] == 45:
+            require(profile["final_headings"][profile["progress_offset"]].casefold()
+                    in {"further reading", "prosegui la lettura"}, "Hub link check targets the wrong section")
+    print("PASS Triad XV pinned comments, index, numbered table rows and final-order checks")
 
 
 if __name__ == '__main__':

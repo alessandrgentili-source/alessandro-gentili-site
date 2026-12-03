@@ -182,6 +182,8 @@ TRIAD15_APPROVED = {
     "a2c99e4bf7d2a0f6c19a8eb4ea6cf300574adcdbbfd040fb796db23ced9819f0": {
         "number": 45,
         "language": "it",
+        "progress_offset": -3,
+        "preserve_table_ordinals": True,
         "toc_aliases": {},
         "final_headings": ["Fonti e copyright", "Prosegui la lettura",
                            "Il pensiero in dialogo — Saggi di Alessandro Gentili",
@@ -192,6 +194,8 @@ TRIAD15_APPROVED = {
     "993a14c45fd0c916b67643979b066b738c6943d1740fbc6907ada82309757bd7": {
         "number": 45,
         "language": "en",
+        "progress_offset": -3,
+        "preserve_table_ordinals": True,
         "toc_aliases": {},
         "final_headings": ["Sources and Copyright", "Further Reading",
                            "Thought in Dialogue — Essays by Alessandro Gentili",
@@ -329,7 +333,7 @@ def markdown_plain(value):
     return normalized(value)
 
 
-def manuscript_blocks(lines):
+def manuscript_blocks(lines, *, preserve_table_ordinals=False):
     blocks = []
     for block in re.split(r"\n\s*\n", "\n".join(lines)):
         if block.strip() == "---":
@@ -339,12 +343,14 @@ def manuscript_blocks(lines):
             line = line.strip()
             if not line or line == "---":
                 continue
+            table_row = line.startswith("|") and line.endswith("|")
             if "|" in line:
                 cells = [cell.strip() for cell in line.strip("|").split("|")]
                 if cells and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
                     continue
                 line = " ".join(cells)
-            line = re.sub(r"^\s*(?:#{3,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)", "", line)
+            if not (preserve_table_ordinals and table_row):
+                line = re.sub(r"^\s*(?:#{3,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)", "", line)
             clean.append(line)
         value = markdown_plain(" ".join(clean))
         if value:
@@ -418,6 +424,8 @@ def manuscript_structure(source):
     if not index:
         raise ValueError("manuscript index is empty")
     sections = []
+    profile = approved_source_profile(source) or {}
+    preserve_table_ordinals = profile.get("preserve_table_ordinals", False)
     starts = [i for i in range(first_section, len(lines)) if re.match(r"^## (?!#)", lines[i])]
     for start, end in zip(starts, starts[1:] + [len(lines)]):
         heading = markdown_plain(lines[start][3:])
@@ -452,7 +460,8 @@ def manuscript_structure(source):
                     if not manuscript_blocks(body_lines[offset + 1:boundary]):
                         raise ValueError("FAQ bold question needs a nonempty answer")
                 subheadings = [question for _, question in bold_questions]
-        sections.append((heading, subheadings, manuscript_blocks(body_lines)))
+        sections.append((heading, subheadings, manuscript_blocks(
+            body_lines, preserve_table_ordinals=preserve_table_ordinals)))
     return title, subtitle, intro, index, sections
 
 
@@ -843,7 +852,8 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
         headings.append(heading)
     require(final_headings_valid(headings, language, approved_profile), "final sections must be Fonti → Prosegui la lettura → Chiusura editoriale")
     if len(sections) >= 3:
-        progress_links = list(sections[-2].find("a"))
+        progress_offset = (approved_profile or {}).get("progress_offset", -2)
+        progress_links = list(sections[progress_offset].find("a"))
         require(any(urljoin(canonical, link.attrs.get("href", "")) == BASE + hub_path for link in progress_links), "Prosegui la lettura needs the Cerchi hub link")
         require(not any("lettera-periodica" in link.attrs.get("href", "") for link in progress_links), "newsletter link belongs outside Prosegui la lettura")
 
