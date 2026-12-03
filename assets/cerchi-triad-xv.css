@@ -57,15 +57,23 @@
   font: inherit;
 }
 .cerchi-triad-xv .xv-form button { justify-self: start; }
-.cerchi-triad-xv .xv-explorer :is(a, button, select, input):focus-visible {
+.cerchi-triad-xv .xv-explorer :is(a, button, select, summary, input):focus-visible {
   outline: 2px solid #f5d992;
   outline-offset: 3px;
 }
 .cerchi-triad-xv .xv-form output:empty,
+.cerchi-triad-xv .xv-form dl:empty,
 .cerchi-triad-xv .xv-form [data-xv-related]:empty { display: none; }
 .cerchi-triad-xv .xv-form output { font-weight: 650; }
-.cerchi-triad-xv .xv-explorer a { display: inline-flex; min-height: 44px; align-items: center; }
+.cerchi-triad-xv .xv-explorer :is(dl, dd) { margin: 0; }
+.cerchi-triad-xv .xv-explorer dt { font-weight: 650; }
+.cerchi-triad-xv .xv-explorer dd + dt { margin-top: .65rem; }
+.cerchi-triad-xv .xv-explorer :is(a, summary) { display: inline-flex; min-height: 44px; align-items: center; }
 .cerchi-triad-xv .xv-explorer [data-xv-related] { display: flex; flex-wrap: wrap; gap: 0 .85rem; }
+
+@media screen {
+  .cerchi-triad-xv .xv-static-captions[data-xv-selected="false"] { display: none; }
+}
 
 @media screen and (min-width: 1100px) {
   .cerchi-triad-xv .atlas-main .xv-table table[data-xv-compare] {
@@ -103,4 +111,5 @@
   .cerchi-triad-xv .xv-table :is(th, td) { min-width: 0; padding: .3rem; }
   .cerchi-triad-xv .xv-table tr { break-inside: avoid; }
   .cerchi-triad-xv .xv-table tr[data-xv-current] { outline: none; background: transparent; }
+  .cerchi-triad-xv .xv-static-captions::details-content { content-visibility: visible; }
 }

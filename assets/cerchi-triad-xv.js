@@ -1,8 +1,8 @@
 (() => {
-  const section = document.querySelector('.cerchi-triad-xv .guide-section:has([data-xv-mode="43"])');
+  const section = document.querySelector('.cerchi-triad-xv .guide-section:has([data-xv-mode="43"], [data-xv-mode="44"])');
   if (!section) return;
 
-  const form = section.querySelector('[data-xv-mode="43"]');
+  const form = section.querySelector('[data-xv-mode]');
   const select = form.querySelector('[data-xv-pick]');
   const status = form.querySelector('[data-xv-status]');
   const jump = form.querySelector('[data-xv-jump]');
@@ -17,6 +17,43 @@
   function showJump(row) {
     jump.hidden = !row;
     if (row) jump.hash = row.id;
+  }
+
+  function showControls() {
+    form.hidden = false;
+    form.closest('.xv-explorer').hidden = false;
+  }
+
+  function enableBerger() {
+    const matrix = section.querySelector('[data-xv-table="berger"]');
+    const lenses = rows('berger');
+    const panel = form.querySelector('[data-xv-panel]');
+    const captions = section.querySelector('[data-xv-captions]');
+
+    function render() {
+      const selected = Number(select.value);
+      const row = lenses[selected];
+      status.value = label(row);
+      markRows(lenses, [row]);
+      panel.replaceChildren(...[...row.cells].slice(1).flatMap((cell, index) => {
+        const term = document.createElement('dt');
+        term.textContent = matrix.tHead.rows[0].cells[index + 1].textContent;
+        const description = document.createElement('dd');
+        description.append(...[...cell.childNodes].map(node => node.cloneNode(true)));
+        return [term, description];
+      }));
+      captions.dataset.xvSelected = String(selected === 3);
+      if (selected === 3) captions.open = true;
+    }
+
+    select.addEventListener('change', render);
+    render();
+  }
+
+  if (form.dataset.xvMode === '44') {
+    enableBerger();
+    showControls();
+    return;
   }
 
   const matrix = section.querySelector('[data-xv-table="threshold"]');
@@ -56,6 +93,5 @@
   }));
   form.addEventListener('reset', () => requestAnimationFrame(render));
   render();
-  form.hidden = false;
-  form.closest('.xv-explorer').hidden = false;
+  showControls();
 })();
