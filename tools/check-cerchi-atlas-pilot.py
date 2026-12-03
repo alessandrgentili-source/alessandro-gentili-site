@@ -310,6 +310,48 @@ def self_test(page, cover, source):
         print('PASS legacy alias and final-order regression checks')
 
 
+def check_triad15_profiles():
+    from unittest.mock import patch
+
+    profiles = v.TRIAD15_APPROVED
+    require(len(profiles) == 6 and {(p["number"], p["language"]) for p in profiles.values()}
+            == {(number, language) for number in (43, 44, 45) for language in ("it", "en")},
+            "Expected one pinned master for each Triad XV guide and language")
+    require(not (profiles.keys() & v.TRIAD14_APPROVED.keys()), "A new pin shadows Triad XIV")
+    for profile in profiles.values():
+        tail = profile["final_headings"]
+        language = profile["language"]
+        require(v.final_headings_valid(tail, language, profile), "Exact pinned sequence rejected")
+        require(not v.final_headings_valid(tail[:-1], language, profile), "Missing closing accepted")
+        require(not v.final_headings_valid([tail[0], *tail], language, profile), "Duplicate sources accepted")
+        require(not v.final_headings_valid([tail[1], tail[0], *tail[2:]], language, profile),
+                "Reordered pinned sections accepted")
+        require(not v.final_headings_valid([*tail[:-1], tail[-1] + " altered"], language, profile),
+                "Changed pinned closing accepted")
+        for label, heading in profile["toc_aliases"].items():
+            require(not v.toc_label_matches(label, heading), "Pinned alias escaped into general matching")
+            require(v.toc_label_matches(label, heading, profile), "Pinned alias rejected")
+            require(not v.toc_label_matches(label, heading + " altered", profile), "Altered alias target accepted")
+
+    with tempfile.TemporaryDirectory(prefix="cerchi-pinned-comments-") as directory:
+        source = Path(directory) / "guide.md"
+        public = "# John Berger\n\nPublic paragraph.\n"
+        frozen = "<!-- editorial status -->\n\n" + public + "\n<!-- internal interaction specification -->\n"
+        source.write_text(frozen)
+        require(v.source_text(source) == frozen, "Unpinned source comments were stripped")
+        profile = next(p for p in profiles.values() if p["number"] == 44)
+        with patch.object(v, "approved_source_profile", return_value=profile):
+            require(v.source_text(source).strip() == public.strip(), "Pinned comments leaked into the public text")
+            source.write_text(frozen + "<!-- extra comment -->\n")
+            try:
+                v.source_text(source)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Unexpected internal comment count accepted")
+    print("PASS Triad XV pinned comment, index and final-order regression checks")
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--self-test', action='store_true')
@@ -317,3 +359,4 @@ if __name__ == '__main__':
     paths = verify()
     if args.self_test:
         self_test(*paths)
+        check_triad15_profiles()

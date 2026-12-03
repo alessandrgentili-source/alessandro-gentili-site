@@ -132,16 +132,92 @@ TRIAD14_APPROVED = {
 }
 
 
+# Triad XV profiles preserve approved index labels, nonpublic comments and
+# final sequences without expanding what the generic Atlas validator accepts.
+TRIAD15_APPROVED = {
+    "6c7366fb0d04974595bbf0bbbd1a6ddaee3004e4f3c0e203ba9922fac2798b70": {
+        "number": 43,
+        "language": "it",
+        "toc_aliases": {
+            "Limiti e controversie": "Limiti e controversie interpretative",
+            "Il pensiero in dialogo — Saggi di Alessandro Gentili": "Il pensiero in dialogo",
+        },
+        "final_headings": ["Fonti e copyright", "Prosegui la lettura",
+                           "Chiusura editoriale — Il documento e il tempo"],
+        "cover_name": "cerchi-guida-43-walter-benjamin-percezione-tecnica-memoria-it-1600x900.webp",
+        "cover_sha256": "9f8ad86fdddbcbe1fefeb8f20febc4b10923e1b3d9afed3b4c2289f9038d53d4",
+    },
+    "be891aaebd344b023dd45e144df9b7d3ab4be41f73a5e34eff60ae5142376129": {
+        "number": 43,
+        "language": "en",
+        "toc_aliases": {
+            "Limits and controversies": "Interpretative limits and controversies",
+            "Thought in dialogue — Essays by Alessandro Gentili": "Thought in dialogue",
+        },
+        "final_headings": ["Sources and copyright", "Further reading",
+                           "Editorial conclusion — The document and time"],
+        "cover_name": "cerchi-guida-43-walter-benjamin-perception-technology-memory-en-1600x900.webp",
+        "cover_sha256": "48e6dcb24cce4ad14dfceaf0917c92c7692a4d717dbbd39a455e7b95bc1361ba",
+    },
+    "5e5beb8032b75bce890493ea35bec9012146fefd131f223c46c47e6dcbeb9a61": {
+        "number": 44,
+        "language": "it",
+        "internal_comments": 2,
+        "toc_aliases": {},
+        "final_headings": ["Fonti e copyright", "Il pensiero in dialogo",
+                           "Prosegui la lettura", "Chiusura editoriale"],
+        "cover_name": "cerchi-guida-44-john-berger-sguardo-proprieta-mondo-visibile-it-1600x900.webp",
+        "cover_sha256": "2ed64987075ab5f214a0e7fb1d18dd14ea98188ab07f99b41a14bf65d99bc093",
+    },
+    "59e7b95a4b4719486a13347316f3e1015587e64f0f682fe8a5f64af9cab004de": {
+        "number": 44,
+        "language": "en",
+        "internal_comments": 2,
+        "toc_aliases": {},
+        "final_headings": ["Sources and copyright", "Thought in dialogue",
+                           "Continue reading", "Editorial closing"],
+        "cover_name": "cerchi-guida-44-john-berger-gaze-property-visible-world-en-1600x900.webp",
+        "cover_sha256": "1dec7e81e69cdc486f28165fb7dfa0a4367dceb589ca387ee6f4c4acbdecc066",
+    },
+    "a2c99e4bf7d2a0f6c19a8eb4ea6cf300574adcdbbfd040fb796db23ced9819f0": {
+        "number": 45,
+        "language": "it",
+        "toc_aliases": {},
+        "final_headings": ["Fonti e copyright", "Prosegui la lettura",
+                           "Il pensiero in dialogo — Saggi di Alessandro Gentili",
+                           "Chiusura editoriale — Una città che continua a rappresentarsi"],
+        "cover_name": "cerchi-guida-45-susan-sontag-immagini-responsabilita-sguardo-it-1600x900.webp",
+        "cover_sha256": "4db8a8bb5a6ad69ce1e6cb4cf2b746c3a7e5e8409f10965645c5174aeca534f4",
+    },
+    "993a14c45fd0c916b67643979b066b738c6943d1740fbc6907ada82309757bd7": {
+        "number": 45,
+        "language": "en",
+        "toc_aliases": {},
+        "final_headings": ["Sources and Copyright", "Further Reading",
+                           "Thought in Dialogue — Essays by Alessandro Gentili",
+                           "Editorial Conclusion — A City That Continues to Represent Itself"],
+        "cover_name": "cerchi-guida-45-susan-sontag-images-responsibility-of-looking-en-1600x900.webp",
+        "cover_sha256": "a34020e0870caa11d383ef91bb075d73e2b0816a1273aa7141bcd0ee63b5bddc",
+    },
+}
+
+
 def approved_source_profile(source):
-    return TRIAD14_APPROVED.get(hashlib.sha256(source.read_bytes()).hexdigest())
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    return TRIAD14_APPROVED.get(digest) or TRIAD15_APPROVED.get(digest)
 
 
 def source_text(source):
     text = source.read_text(encoding="utf-8")
     # Only these hash-pinned masters may exclude their original YAML workflow
     # frontmatter. No derived or changed manuscript acquires an exception.
-    if approved_source_profile(source) and text.startswith("---\n"):
+    profile = approved_source_profile(source)
+    if profile and profile["number"] in {40, 41, 42} and text.startswith("---\n"):
         text = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    if profile and "internal_comments" in profile:
+        text, removed = re.subn(r"(?m)^[ \t]*<!--.*?-->[ \t]*(?=\n|\Z)", "", text, flags=re.S)
+        if removed != profile["internal_comments"]:
+            raise ValueError("pinned manuscript internal comments do not match the approved layout")
     return text
 
 
@@ -434,9 +510,13 @@ def final_headings_valid(headings, language="it", approved_profile=None):
     >>> final_headings_valid(["Sources", "Continue reading", "Editorial conclusion —   "], "en")
     False
     """
-    if (approved_profile and approved_profile["language"] == language
-            and list(headings[-3:]) == approved_profile["final_headings"]):
-        return True
+    if approved_profile and approved_profile["language"] == language:
+        expected = approved_profile["final_headings"]
+        if approved_profile["number"] in {43, 44, 45}:
+            return (list(headings[-len(expected):]) == expected
+                    and not any(heading in expected for heading in headings[:-len(expected)]))
+        if list(headings[-3:]) == expected:
+            return True
     if language == "en":
         # Normalize the approved English title before every final-order check.
         headings = ["Closing" if re.fullmatch(r"Editorial conclusion(?: — \S(?:.*\S)?)?", h)
@@ -635,12 +715,16 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
             second_url = urljoin(canonical, hero_links[1].attrs.get("href", ""))
             require(second_url == BASE + triads_path or second_url.startswith(BASE + guide_directory + "/"), "secondary hero CTA must point to Triadi or an existing guide")
 
-    if number in {40, 41, 42}:
+    if number in {40, 41, 42, 43, 44, 45}:
+        triad = 14 if number <= 42 else 15
         require(bool(approved_profile and approved_profile["number"] == number
                      and approved_profile["language"] == language),
-                "Triad 14 requires the hash-pinned original approved master")
+                f"Triad {triad} requires the hash-pinned original approved master")
         require(approved_cover_matches(approved_profile, cover, number, language),
-                "Triad 14 cover must match the approved original filename and SHA-256")
+                f"Triad {triad} cover must match the approved original filename and SHA-256")
+    if approved_profile and approved_profile["number"] in {43, 44, 45}:
+        require(approved_profile["number"] == number and approved_profile["language"] == language,
+                "Triad 15 master must match its guide number and language")
     name_match = COVER_NAME.fullmatch(cover.name)
     require(bool(name_match and number is not None and int(name_match.group(1)) == number)
             or (number == 41 and approved_cover_matches(approved_profile, cover, number, language)), "cover filename must use the standard guide number and 1600x900 WebP naming")
@@ -956,7 +1040,7 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
                     else:
                         cursor = found + len(block)
             if atlas:
-                source_lines = source.read_text(encoding="utf-8").splitlines()
+                source_lines = source_text(source).splitlines()
                 opening_heading = next((markdown_plain(line[3:]) for line in source_lines if re.fullmatch(r"##\s+(?:Introduzione|Introduction)(?:\s*[—:–-].*)?", line, re.I)),
                                        next((markdown_plain(line[3:]) for line in source_lines if line.startswith("## ")), ""))
                 require(bool(headings) and editorial_text_key(headings[0]) == editorial_text_key(opening_heading),
