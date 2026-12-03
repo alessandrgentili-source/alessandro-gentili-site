@@ -266,6 +266,8 @@ const bilingualPairs = {
   "/en/cerchi/guides/walter-benjamin-perception-technology-memory/": { it: "/cerchi/guide/walter-benjamin-percezione-tecnica-memoria/", en: "/en/cerchi/guides/walter-benjamin-perception-technology-memory/" },
   "/cerchi/triadi/legge-colpa-punizione/": { it: "/cerchi/triadi/legge-colpa-punizione/", en: "/en/cerchi/triads/law-guilt-punishment/" },
   "/en/cerchi/triads/law-guilt-punishment/": { it: "/cerchi/triadi/legge-colpa-punizione/", en: "/en/cerchi/triads/law-guilt-punishment/" },
+  "/cerchi/triadi/immagine-sguardo-e-responsabilita/": { it: "/cerchi/triadi/immagine-sguardo-e-responsabilita/", en: "/en/cerchi/triads/images-looking-and-responsibility/" },
+  "/en/cerchi/triads/images-looking-and-responsibility/": { it: "/cerchi/triadi/immagine-sguardo-e-responsabilita/", en: "/en/cerchi/triads/images-looking-and-responsibility/" },
   "/cerchi/guide/cesare-beccaria-limite-diritto-punire/": { it: "/cerchi/guide/cesare-beccaria-limite-diritto-punire/", en: "/en/cerchi/guides/cesare-beccaria-limits-right-to-punish/" },
   "/en/cerchi/guides/cesare-beccaria-limits-right-to-punish/": { it: "/cerchi/guide/cesare-beccaria-limite-diritto-punire/", en: "/en/cerchi/guides/cesare-beccaria-limits-right-to-punish/" },
   "/cerchi/guide/michel-foucault-la-vita-sotto-esame/": { it: "/cerchi/guide/michel-foucault-la-vita-sotto-esame/", en: "/en/cerchi/guides/michel-foucault-life-under-examination/" },

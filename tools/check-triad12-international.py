@@ -1,4 +1,4 @@
-"""Preserve Triads 01–13 and verify the exact approved bilingual Triad 14 pilot."""
+"""Preserve Triads I–XIV and verify the exact approved bilingual Triad XV release."""
 import argparse
 from functools import lru_cache
 from itertools import combinations
@@ -839,6 +839,378 @@ def verify_triad12_it_reading(markup):
     require(section.attrs.get('aria-labelledby') == 'lettura-triade-12-titolo' and len([n for n in section.find('h2') if n.attrs.get('id') == 'lettura-triade-12-titolo']) == 1, 'Italian Triad 12 accessible heading changed')
 
 
+# The cover-only merge is the exact pre-XV release for both indexes and the six guides.
+TRIAD15_BASE = '3d670f00ecaa223ffd335a04f6f994e1a3223160'
+TRIAD15_SITE = 'https://alessandro-gentili.it'
+TRIAD15_AUTHORS = ('Walter Benjamin', 'John Berger', 'Susan Sontag')
+TRIAD15 = {
+    'it': {
+        'index': IT_PAGE,
+        'anchor': 'quindicesima-triade',
+        'page': '/cerchi/triadi/immagine-sguardo-e-responsabilita/',
+        'title': 'Immagine, sguardo e responsabilità',
+        'site_name': 'Cerchi d’inchiostro',
+        'article': 'lettura-triade-15',
+        'toc': ('le-ferite-che-arrivano-fino-a-noi', 'dove-la-domanda-ritorna-nei-saggi',
+                'fuori-dalla-cornice', 'le-tre-guide'),
+        'source_sha': 'efceae0deb63d1656cdd3859e1dd8eb4c8bc2bcf0d24d37d731eb699ecd471dc',
+        'editorial_sha': '6394bb1a84fed12a71a412ad6bfdb2445db4eaacc8766e3ff50092692d3002fc',
+        'index_sha': 'a35a6f94cec148552155e4e52cab57f85e4af9287ee6b39616903bc1923508b4',
+        'method_sha': 'a4c06f0f65e7d013db57dd6dc03096163faf2910c362c2962b83d90df95b52bb',
+        'description': 'Le quindici triadi di Cerchi d’inchiostro: 45 guide e letture autonome, tra cui Immagine, sguardo e responsabilità con Walter Benjamin, John Berger e Susan Sontag.',
+        'cover': 'triade-xv-immagine-sguardo-e-responsabilita-it.webp',
+        'cover_sha': 'ade2c3eeea6a9be02cce1f31c2207c873795ce4c538c48fa5035464f71b9a7ab',
+        'cover_alt': 'Ritratti di Walter Benjamin, John Berger e Susan Sontag sopra tre arcate con una galleria, un paesaggio e un palcoscenico.',
+        'guide_root': '/cerchi/guide/',
+        'guides': (
+            ('walter-benjamin-percezione-tecnica-memoria', 'La percezione, la tecnica e la memoria'),
+            ('john-berger-sguardo-proprieta-mondo-visibile', 'Lo sguardo, la proprietà e il mondo visibile'),
+            ('susan-sontag-immagini-responsabilita-sguardo', 'L’esperienza, le immagini e la responsabilità dello sguardo'),
+        ),
+    },
+    'en': {
+        'index': PAGE,
+        'anchor': 'triad-15',
+        'page': '/en/cerchi/triads/images-looking-and-responsibility/',
+        'title': 'Images, Looking and Responsibility',
+        'site_name': 'Circles of Ink',
+        'article': 'triad15-reading',
+        'toc': ('wounds-that-reach-us', 'where-the-question-returns-in-the-essays',
+                'beyond-the-frame', 'the-three-guides'),
+        'source_sha': '93895fc09cbdb61c35e44de2800ce750ef9ab37d8a42cee3ac7c2a8b5ea1dc72',
+        'editorial_sha': '5ef4e8e0c1751c61d138a373701212e493775bb435872e54fed904ec1b5c74aa',
+        'index_sha': 'eda2555730f619acf52a41145734b231ec0a38fb4f477a4e6004401f18a108e4',
+        'anchor_sha': '2558fed1333b8aae157955b28b9d58c1999a98552c3b8c54bcb2ca9814d6d529',
+        'description': 'Fifteen triads from Cerchi d’inchiostro: three authors placed around one shared question to generate a new reading path through the present, from truth and power to images, looking and responsibility.',
+        'schema_description': 'Fifteen triads: three authors placed in relation around one shared question, from truth and power to images, looking and responsibility.',
+        'cover': 'triad-xv-images-looking-and-responsibility-en.webp',
+        'cover_sha': 'b39cb9079fcd665787c7d64332bb50213f9391b2a9e9d11415cc8b4e063654f8',
+        'cover_alt': 'Portraits of Walter Benjamin, John Berger and Susan Sontag above three arches framing an arcade, a landscape and a stage.',
+        'guide_root': '/en/cerchi/guides/',
+        'guides': (
+            ('walter-benjamin-perception-technology-memory', 'Perception, Technology and Memory'),
+            ('john-berger-gaze-property-visible-world', 'The Gaze, Property and the Visible World'),
+            ('susan-sontag-images-responsibility-of-looking', 'Experience, Images and the Responsibility of Looking'),
+        ),
+    },
+}
+
+
+def triad15_cover(data):
+    return '/assets/img/cerchi/' + data['cover']
+
+
+def triad15_guide_urls(data):
+    return [data['guide_root'] + slug + '/' for slug, _ in data['guides']]
+
+
+def triad15_nodes(node):
+    return [child for child in node.children if isinstance(child, v.Node)]
+
+
+def triad15_restore(markup, new, old='', count=1):
+    require(markup.count(new) == count, 'Triad XV inversion fragment absent or duplicated: ' + new.splitlines()[0][:100])
+    return markup.replace(new, old)
+
+
+def triad15_fragment(fragment, digest, label):
+    require(hashlib.sha256(fragment.encode()).hexdigest() == digest, 'Triad XV ' + label + ' changed')
+
+
+def triad15_collection(markup):
+    match = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', markup, re.S)
+    require(match, 'Triad XV index CollectionPage missing')
+    return json.loads(match[1])
+
+
+def italian_triad_cards(markup):
+    return re.findall(r'^      <details class="triad-entry".*?^      </details>\n', markup, re.S | re.M)
+
+
+def restore_triad15_index(markup, language):
+    """Check the real 15/45 index, then invert only the named XV publication fragments."""
+    data = TRIAD15[language]
+    before = frozen(data['index'], TRIAD15_BASE).decode()
+    historical = triad15_collection(before)
+    actual = triad15_collection(markup)
+    before_parts = historical['hasPart']
+    new_parts = [
+        {'@type': 'CreativeWork', 'name': author + ' — ' + entry[1], 'url': TRIAD15_SITE + url}
+        for author, entry, url in zip(TRIAD15_AUTHORS, data['guides'], triad15_guide_urls(data))
+    ]
+    expected_parts = before_parts + new_parts
+    require(len(before_parts) == 42 and len({part['url'] for part in expected_parts}) == 45,
+            'Triad XV pinned guide inventory is inconsistent')
+    require(actual.get('hasPart') == expected_parts, 'Triad XV CollectionPage must contain the 45 exact ordered guides')
+    page_url = TRIAD15_SITE + data['page']
+    description = data.get('schema_description', data['description'])
+    require(actual == dict(historical, hasPart=expected_parts, description=description, relatedLink=page_url),
+            'Triad XV CollectionPage metadata changed')
+
+    historical_doc = v.Tree(before).root
+    old_description = next(n.attrs['content'] for n in historical_doc.find('meta') if n.attrs.get('name') == 'description')
+    margin = '1rem 0 0' if language == 'it' else '1rem 0'
+    style = ('  <style>.triad-reading-cover{max-width:36rem;margin:' + margin
+             + '}.triad-reading-cover img{display:block;width:100%;height:auto}</style>\n')
+    markup = triad15_restore(markup, style)
+    if language == 'it':
+        parts = ['    ' + json.dumps(part, ensure_ascii=False, separators=(',', ':')) for part in new_parts]
+        markup = triad15_restore(markup, data['description'], old_description, 4)
+        cards = italian_triad_cards(markup)
+        require(len(cards) == 15 and re.match(r'\s*<details[^>]+id="quindicesima-triade"', cards[0]),
+                'Triad XV must open the descending Italian index')
+        triad15_fragment(cards[0], data['index_sha'], 'Italian card')
+        markup = triad15_restore(markup, cards[0] + cards[1], cards[1])
+        method = re.search(r'^        <h4>Immagine, sguardo e responsabilità</h4>\n        <p>.*?</p>\n', markup, re.M)
+        require(method, 'Triad XV Italian sequence excerpt missing')
+        triad15_fragment(method[0], data['method_sha'], 'Italian sequence excerpt')
+        markup = triad15_restore(markup, method[0] + '        <p class="meta">15 triadi italiane · 15 percorsi International.</p>',
+                                 '        <p class="meta">14 triadi italiane · 14 percorsi International.</p>')
+        markup = triad15_restore(markup, 'Le quindici triadi</h2>', 'Le quattordici triadi</h2>')
+        markup = triad15_restore(markup, 'Disegna quindici soglie di lettura:', 'Disegna quattordici soglie di lettura:')
+        markup = triad15_restore(markup, '; legge, colpa, punizione; immagine, sguardo e responsabilità. In questo',
+                                 '; legge, colpa, punizione. In questo')
+    else:
+        parts = ['    ' + json.dumps(part, ensure_ascii=False, indent=2).replace('\n', '\n    ') for part in new_parts]
+        markup = triad15_restore(markup, data['description'], old_description, 3)
+        markup = triad15_restore(markup, description, historical['description'])
+        cards, anchors = sections(markup), index(markup)
+        require(len(cards) == len(anchors) == 15 and cards[-1].startswith('<section class="wrap triad-block" id="triad-15">')
+                and anchors[-1].startswith('<a href="#triad-15">'), 'Triad XV must close the English index and its anchor navigation')
+        triad15_fragment(cards[-1], data['index_sha'], 'English card')
+        triad15_fragment(anchors[-1], data['anchor_sha'], 'English index anchor')
+        markup = triad15_restore(markup, '\n' + cards[-1] + '\n</main>', '\n</main>')
+        markup = triad15_restore(markup, '  ' + anchors[-1] + '\n</nav>', '</nav>')
+        markup = triad15_restore(markup, '<h3>Fifteen triads</h3>', '<h3>Fourteen triads</h3>')
+        markup = triad15_restore(markup, '<p class="kicker">Fifteen tensions</p>', '<p class="kicker">Fourteen tensions</p>')
+        markup = triad15_restore(markup, 'From truth, language and power to images, looking and responsibility.</p>',
+                                 'From truth, language and power to war, decision and limits, and knowledge, consequences and decision.</p>')
+    suffix = ',\n' + ',\n'.join(parts) + '\n  ],\n  "relatedLink": "' + page_url + '"'
+    markup = triad15_restore(markup, suffix, '\n  ]')
+    require(markup == before, 'Triad XV inversion did not restore the ' + language + ' preimage byte for byte')
+    return markup
+
+
+def verify_triad15_reading(markup, language):
+    data = TRIAD15[language]
+    tree = v.Tree(markup)
+    require(not tree.malformed, str(tree.malformed))
+    root = tree.root
+    require(next(root.find('html')).attrs.get('lang') == language, 'Triad XV document language changed')
+    articles = list(root.find('article'))
+    require([article.attrs.get('id') for article in articles] == [data['article']], 'Triad XV article missing or duplicated')
+    article = articles[0]
+    children = triad15_nodes(article)
+    require([child.tag for child in children] == ['header', 'figure', 'nav', 'div'], 'Triad XV source and cover structure changed')
+    opening, cover, covers, grid = children
+    grid_children = triad15_nodes(grid)
+    require([child.tag for child in grid_children] == ['nav', 'div'], 'Triad XV contents or source body missing')
+    toc, body = grid_children
+    require('data-source-opening' in opening.attrs and 'data-source-body' in body.attrs
+            and covers.attrs.get('class') == 'reading-covers' and toc.attrs.get('class') == 'reading-contents',
+            'Triad XV source, guide covers or contents missing')
+    require(not any(isinstance(n, str) and n.strip() for n in article.children + grid.children)
+            and not any(cover.find('p')) and not any(covers.find('p')), 'Additional Triad XV prose outside the approved source')
+    # Source signatures derived using RDoc::Markdown from the approved private files.
+    # Preserve the Markdown blocks, inline emphasis and the five mapped local links.
+    signature = editorial_signature(opening.children + body.children)
+    digest = hashlib.sha256(json.dumps(signature, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+    require(digest == data['editorial_sha'], 'Triad XV differs from approved Markdown ' + data['source_sha'])
+    require([v.content(h) for h in root.find('h1')] == [data['title']], 'Triad XV H1 missing or duplicated')
+    headings = list(body.find('h2'))
+    targets = data['toc']
+    require(tuple(h.attrs.get('id') for h in headings) == targets
+            and [(a.attrs.get('href'), v.content(a)) for a in toc.find('a')]
+            == [('#' + target, v.content(h)) for target, h in zip(targets, headings)]
+            and all(sum(n.attrs.get('id') == target for n in root.find()) == 1 for target in targets),
+            'Triad XV contents anchors changed')
+
+    page_url = TRIAD15_SITE + data['page']
+    alternate = [(lang, TRIAD15_SITE + TRIAD15[lang]['page']) for lang in ('it', 'en')]
+    alternate.append(('x-default', alternate[0][1]))
+    require([n.attrs.get('href') for n in root.find('link') if n.attrs.get('rel') == 'canonical'] == [page_url],
+            'Triad XV canonical changed')
+    require([(n.attrs.get('hreflang'), n.attrs.get('href')) for n in root.find('link') if n.attrs.get('rel') == 'alternate'] == alternate,
+            'Triad XV reciprocal hreflang changed')
+    static_links = [(TRIAD15[lang]['page'], lang, lang) for lang in ('it', 'en')]
+    edition_navs = list(root.find('nav', 'reading-editions'))
+    require(len(edition_navs) == 1 and [(n.attrs.get('href'), n.attrs.get('lang'), n.attrs.get('hreflang'))
+            for n in edition_navs[0].find('a')] == static_links, 'Triad XV static edition links changed')
+    if language == 'en':
+        switches = list(root.find('li', 'language-switcher'))
+        require(len(switches) == 1 and [(n.attrs.get('href'), n.attrs.get('lang'), n.attrs.get('hreflang'))
+                for n in switches[0].find('a')] == static_links, 'Triad XV header edition links changed')
+    index_path = '/' + data['index'].removesuffix('index.html')
+    require([a.attrs.get('href') for n in root.find('div', 'reading-return') for a in n.find('a')]
+            == [index_path + '#' + data['anchor']], 'Triad XV return anchor changed')
+
+    cover_path = triad15_cover(data)
+    image_url = TRIAD15_SITE + cover_path
+    images = list(cover.find('img'))
+    require(len(images) == 1 and all(images[0].attrs.get(key) == value for key, value in
+            {'src': cover_path, 'alt': data['cover_alt'], 'width': '1600', 'height': '900'}.items()),
+            'Triad XV standalone cover markup changed')
+    guide_urls = triad15_guide_urls(data)
+    guide_links = list(covers.find('a'))
+    require([a.attrs.get('href') for a in guide_links] == guide_urls, 'Triad XV reading guide links changed')
+    for href, link in zip(guide_urls, guide_links):
+        guide = v.Tree(frozen(href.lstrip('/') + 'index.html', TRIAD15_BASE).decode()).root
+        expected_image = next(n for n in guide.find('img') if '1600x900' in n.attrs.get('src', ''))
+        displayed_images = list(link.find('img'))
+        require(len(displayed_images) == 1 and all(displayed_images[0].attrs.get(key) == expected_image.attrs.get(key)
+                for key in ('src', 'alt', 'width', 'height')), 'Triad XV guide cover changed: ' + href)
+
+    question = next(opening.find('p', 'reading-question'))
+    description = v.content(question).removeprefix(v.content(next(question.find('strong'))) + ' ')
+    headline = ('Triade XV — ' if language == 'it' else 'Triad XV — ') + data['title']
+    require([v.content(title) for title in root.find('title')] == [headline + ' | ' + data['site_name']],
+            'Triad XV document title changed')
+    meta = {n.attrs.get('name', n.attrs.get('property')): n.attrs.get('content') for n in root.find('meta')}
+    require(meta.get('description') == description and all(meta.get(prefix + ':' + key) == value
+            for prefix in ('og', 'twitter')
+            for key, value in {'description': description, 'title': headline, 'image': image_url, 'url': page_url,
+                               'image:alt': data['cover_alt']}.items()), 'Triad XV social metadata changed')
+    schemas = [json.loads(v.content(n)) for n in root.find('script') if n.attrs.get('type') == 'application/ld+json']
+    require([schema.get('@type') for schema in schemas] == ['Article', 'BreadcrumbList'], 'Triad XV reading schema changed')
+    require(all(schemas[0].get(key) == value for key, value in {
+        'headline': headline, 'description': description, 'inLanguage': language, 'url': page_url,
+        'mainEntityOfPage': page_url, 'image': [image_url],
+    }.items()) and [item.get('item') for item in schemas[1]['itemListElement']] == [
+        TRIAD15_SITE + ('/en/' if language == 'en' else '/'),
+        TRIAD15_SITE + ('/en/cerchi/' if language == 'en' else '/cerchi/'),
+        TRIAD15_SITE + index_path, page_url,
+    ], 'Triad XV reading structured data changed')
+
+
+def verify_triad15_assets(data, read_bytes):
+    cover = triad15_cover(data).lstrip('/')
+    require(hashlib.sha256(read_bytes(cover)).hexdigest() == data['cover_sha'], 'Triad XV approved cover bytes changed: ' + cover)
+    for url in triad15_guide_urls(data):
+        path = url.lstrip('/') + 'index.html'
+        require(read_bytes(path) == frozen(path, TRIAD15_BASE), 'Triad XV published guide changed: ' + path)
+
+
+def verify_triad15_count(markup, path):
+    counts = r'data-corpus-count="en-triads">(\d+)'
+    require(set(re.findall(counts, markup)) == {'15'}, 'Triad XV count stale: ' + path)
+    restored = triad15_restore(markup, 'data-corpus-count="en-triads">15', 'data-corpus-count="en-triads">14',
+                              frozen(path, TRIAD15_BASE).decode().count('data-corpus-count="en-triads">14'))
+    require(re.findall(counts, restored) and set(re.findall(counts, restored)) == {'14'}, 'Triad count stale: ' + path)
+
+
+def verify_triad15_release():
+    for language, data in TRIAD15.items():
+        verify_triad15_assets(data, lambda path: (ROOT / path).read_bytes())
+        verify_triad15_reading((ROOT / data['page'].lstrip('/') / 'index.html').read_text(), language)
+    return (
+        restore_triad15_index((ROOT / PAGE).read_text(), 'en'),
+        restore_triad15_index((ROOT / IT_PAGE).read_text(), 'it'),
+    )
+
+
+def test_triad15():
+    tests = 0
+
+    def reject(check, original, changed, reason):
+        nonlocal tests
+        require(changed != original, 'Ineffective Triad XV mutation: ' + reason)
+        try:
+            check(changed)
+        except AssertionError as error:
+            require(str(error).startswith(reason), 'Unexpected Triad XV mutation failure: ' + str(error))
+            tests += 1
+        else:
+            raise AssertionError('Triad XV accepted mutation: ' + reason)
+
+    def swap(markup, first, second):
+        require(markup.count(first) == markup.count(second) == 1, 'Ambiguous Triad XV order fixture')
+        leading, rest = markup.split(first, 1)
+        middle, trailing = rest.split(second, 1)
+        return leading + second + middle + first + trailing
+
+    for language, data in TRIAD15.items():
+        markup = (ROOT / data['index']).read_text()
+        cards = italian_triad_cards(markup) if language == 'it' else sections(markup)
+        reason = ('Triad XV must open the descending Italian index' if language == 'it'
+                  else 'Triad XV must close the English index and its anchor navigation')
+        check_index = lambda candidate: restore_triad15_index(candidate, language)
+        xv, adjacent = (cards[0], cards[1]) if language == 'it' else (cards[-1], cards[-2])
+        for candidate in (markup.replace(xv, '', 1), markup.replace(xv, xv * 2, 1),
+                          swap(markup, xv, adjacent) if language == 'it' else swap(markup, adjacent, xv)):
+            reject(check_index, markup, candidate, reason)
+        for previous in (cards[1:] if language == 'it' else cards[:-1]):
+            marker = '<strong>' if language == 'it' else '<h2>'
+            altered = previous.replace(marker, marker + 'Changed ', 1)
+            reject(check_index, markup, markup.replace(previous, altered, 1), 'Triad XV inversion did not restore')
+        reject(check_index, markup, markup.replace(triad15_cover(data), '/assets/img/cerchi/other.webp', 1),
+               'Triad XV ' + ('Italian' if language == 'it' else 'English') + ' card changed')
+        if language == 'en':
+            reject(check_index, markup, markup.replace('href="#triad-15"', 'href="#triad-99"', 1), reason)
+
+        schema_match = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', markup, re.S)
+        schema = triad15_collection(markup)
+        parts = schema['hasPart']
+        inventories = (
+            parts[:-1],
+            parts[:-1] + [parts[-2]],
+            parts[:-2] + [parts[-1], parts[-2]],
+            parts[:-1] + [dict(parts[-1], url=TRIAD15_SITE + '/cerchi/')],
+        )
+        for inventory in inventories:
+            changed = json.dumps(dict(schema, hasPart=inventory), ensure_ascii=False)
+            reject(check_index, markup, markup[:schema_match.start(1)] + changed + markup[schema_match.end(1):],
+                   'Triad XV CollectionPage must contain the 45 exact ordered guides')
+
+        for relation in ('canonical', 'alternate'):
+            altered = re.sub(r'(rel="' + relation + r'"[^>]*?href=")[^"]+', r'\g<1>https://alessandro-gentili.it/changed/',
+                             markup, count=1)
+            reject(check_index, markup, altered, 'Triad XV inversion did not restore')
+
+        page = (ROOT / data['page'].lstrip('/') / 'index.html').read_text()
+        reading = re.search(r'<div class="reading-prose" data-source-body>(.*?)</div>', page, re.S)[1]
+        first, second = re.findall(r'<p>.*?</p>', reading, re.S)[:2]
+        signature_reason = 'Triad XV differs from approved Markdown'
+        mutations = [
+            (page.replace(reading, reading.replace(first, first.replace('<p>', '<p>Changed ', 1), 1), 1), signature_reason),
+            (page.replace(reading, reading.replace(first, '', 1), 1), signature_reason),
+            (page.replace(reading, reading + '<p>Additional paragraph.</p>', 1), signature_reason),
+            (page.replace(reading, swap(reading, first, second), 1), signature_reason),
+            (page.replace('<h1>' + data['title'], '<h1>Changed ' + data['title'], 1), signature_reason),
+            (page.replace('<title>', '<title>Changed ', 1), 'Triad XV document title changed'),
+            (page.replace('<em>Walter Benjamin · John Berger · Susan Sontag</em>', 'Walter Benjamin · John Berger · Susan Sontag', 1),
+             signature_reason),
+            (page.replace('href="/saggi/saggio-5-il-reale-in-modalita-scorrimento.html"', 'href="/saggi.html"', 1), signature_reason),
+            (page.replace('src="' + triad15_cover(data) + '"', 'src="/assets/img/cerchi/other.webp"', 1),
+             'Triad XV standalone cover markup changed'),
+            (re.sub(r'(rel="canonical" href=")[^"]+', r'\g<1>https://alessandro-gentili.it/cerchi/', page, count=1),
+             'Triad XV canonical changed'),
+            (re.sub(r'(hreflang="en" href=")[^"]+', r'\g<1>https://alessandro-gentili.it/en/', page, count=1),
+             'Triad XV reciprocal hreflang changed'),
+            (page.replace('href="#' + data['toc'][0] + '"', 'href="#missing"', 1), 'Triad XV contents anchors changed'),
+            (page.replace('href="/' + data['index'].removesuffix('index.html') + '#' + data['anchor'] + '"',
+                          'href="/cerchi/"', 1), 'Triad XV return anchor changed'),
+        ]
+        for changed, expected in mutations:
+            reject(lambda candidate: verify_triad15_reading(candidate, language), page, changed, expected)
+
+        cover = triad15_cover(data).lstrip('/')
+        def read_bytes(path):
+            return (ROOT / path).read_bytes()
+
+        assets = [(cover, 'Triad XV approved cover bytes changed: ')]
+        assets += [(url.lstrip('/') + 'index.html', 'Triad XV published guide changed: ') for url in triad15_guide_urls(data)]
+        for asset, reason in assets:
+            original = read_bytes(asset)
+            reject(lambda changed: verify_triad15_assets(data, lambda path: changed if path == asset else read_bytes(path)),
+                   original, original + b'\n', reason + asset)
+
+    for path in ('en/cerchi/index.html', 'en/index.html', 'archivio.html'):
+        text = (ROOT / path).read_text()
+        reject(lambda candidate: verify_triad15_count(candidate, path), text,
+               text.replace('data-corpus-count="en-triads">15', 'data-corpus-count="en-triads">14', 1), 'Triad XV count stale')
+    return tests
+
+
 def check(source, self_test):
     ei09.verify_release(ROOT, self_test)
     ei07.verify_release(ROOT, self_test)
@@ -847,10 +1219,11 @@ def check(source, self_test):
     raw = source.read_text().strip().split('\n\n')
     blocks = raw[0].splitlines() + raw[1:]
     require(len(blocks) == 9 and blocks[0].startswith('## ') and blocks[1].startswith('### '), 'Frozen source structure changed')
-    markup, before = (ROOT / PAGE).read_text(), original(PAGE).decode()
+    markup, italian = verify_triad15_release()
+    before = original(PAGE).decode()
     verify(markup, before, blocks)
     require(sections(markup)[:13] == sections(frozen(PAGE, TRIAD14_BASE).decode()), 'The thirteen published English triads changed')
-    verify_it((ROOT / IT_PAGE).read_text())
+    verify_it(italian)
     verify_triad14((ROOT / TRIAD14_PAGE).read_text())
     verify_triad14((ROOT / TRIAD14_EN_PAGE).read_text(), 'en')
     # Keep the baseline inventory; only the hub and sitemap may evolve.
@@ -893,6 +1266,8 @@ def check(source, self_test):
     require(ei08.PINS.keys() <= protected.keys(), 'Missing EI08 historical guide')
 
     def read_protected(path):
+        if path == IT_PAGE:
+            return italian.encode()
         if path in sources:
             return sources[path]
         if path in ei08.PINS:
@@ -902,11 +1277,15 @@ def check(source, self_test):
     verify_protected(protected, read_protected)
     for path in ['en/cerchi/index.html', 'en/index.html', 'archivio.html']:
         text = (ROOT / path).read_text()
-        require(re.findall(r'data-corpus-count="en-triads">(\d+)', text) and set(re.findall(r'data-corpus-count="en-triads">(\d+)', text)) == {'14'}, 'Triad count stale: ' + path)
+        verify_triad15_count(text, path)
         require('italian-path-in-progress' not in text, 'Provisional reference remains: ' + path)
     themes = (ROOT / 'en/themes/index.html').read_text()
     require(len(re.findall(r'<article class="theme-(?:foundation|bridge)\b', themes)) == 11, 'Thematic path count must remain eleven')
-    require('English triad reading paths: 14' in (ROOT / 'llms.txt').read_text(), 'Machine-readable inventory stale')
+    llms = (ROOT / 'llms.txt').read_text()
+    require(re.findall(r'^- (?:Italian triads|English triad reading paths): (\d+)$', llms, re.M) == ['15', '15'],
+            'Triad XV machine-readable inventory stale')
+    require('English triad reading paths: 14' in triad15_restore(llms, 'English triad reading paths: 15',
+                                                               'English triad reading paths: 14'), 'Machine-readable inventory stale')
     tests = 0
     if self_test:
         release = protected.copy()
@@ -917,7 +1296,7 @@ def check(source, self_test):
         tests += test_ei01b_gramsci(gramsci_en, gramsci_en_historical,
                                     protected[gramsci_en], gramsci['ei01b_document'])
         tests += test_ei06a(protected)
-        current_alignment = (ROOT / PAGE).read_text()
+        current_alignment = markup
         alignment_baseline = frozen(PAGE, INDEX14_ALIGNMENT_BASE).decode()
         require(restore_index14_alignment(current_alignment) == alignment_baseline, 'Alignment changed a pre-existing index byte outside XIV')
         alignment_card = sections(current_alignment)[13]
@@ -945,7 +1324,7 @@ def check(source, self_test):
             else:
                 raise AssertionError('Invalid index alignment mutation accepted: ' + label)
         print('PASS accepted: exact XIV cover/lens/reading/originals layout, all earlier index bytes restored; all historical assertions retained')
-        italian12 = (ROOT / IT_PAGE).read_text()
+        italian12 = italian
         reading12 = re.search(r'\n<section class="triad12-it-reading" id="lettura-triade-12"[^>]*>.*?</section>', italian12, re.S)[0]
         source12 = re.search(r'<div class="triad12-it-prose">(.*?)</div>', reading12, re.S)[1]
         paragraphs12 = re.findall(r'<p\b.*?</p>', source12, re.S)
@@ -1049,7 +1428,6 @@ def check(source, self_test):
                 tests += 1
             else:
                 raise AssertionError('Invalid mutation accepted: ' + label)
-        italian = (ROOT / IT_PAGE).read_text()
         entries = list(reversed(re.findall(r'      <details class="triad-entry".*?^      </details>', italian, re.S | re.M)))
         last_it = entries[12]
         italian_mutations = [
@@ -1231,6 +1609,8 @@ def check(source, self_test):
             else:
                 raise AssertionError('Invalid Carson mutation accepted: ' + label)
         verify(markup, before, blocks)
+    xv_tests = test_triad15() if self_test else 0
+    print(f'PASS Triad XV: both exact preimages, 15/45 per language, approved readings and covers, six intact guides; {xv_tests} rejected mutations.')
     print(f'PASS: frozen SHA, title/question/seven paragraphs, fourteen English native anchors, frozen twelve IT/EN triads, approved bilingual Triad 13, approved bilingual Triad 14, original covers and exact 42 guide links per language; {tests} rejection regressions and intact positive fixtures.')
 
 
