@@ -72,10 +72,12 @@ const pages = [
   { path: 'en/cerchi/guides/nicolas-de-condorcet-education-progress-decision/index.html', url: `${base}/en/cerchi/guides/nicolas-de-condorcet-education-progress-decision/`, it: `${base}/cerchi/guide/nicolas-de-condorcet-istruzione-progresso-decisione/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/polybius-constitution-power-decline/index.html', url: `${base}/en/cerchi/guides/polybius-constitution-power-decline/`, it: `${base}/cerchi/guide/polibio-costituzione-potenza-decadenza/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/gaetano-mosca-political-class-organization-real-government/index.html', url: `${base}/en/cerchi/guides/gaetano-mosca-political-class-organization-real-government/`, it: `${base}/cerchi/guide/gaetano-mosca-classe-politica-organizzazione-governo-reale/`, type: 'Article', breadcrumb: true },
-  { path: 'en/cerchi/guides/vilfredo-pareto-elites-residues-circulation/index.html', url: `${base}/en/cerchi/guides/vilfredo-pareto-elites-residues-circulation/`, it: `${base}/cerchi/guide/vilfredo-pareto-elite-residui-circolazione/`, type: 'Article', breadcrumb: true }
+  { path: 'en/cerchi/guides/vilfredo-pareto-elites-residues-circulation/index.html', url: `${base}/en/cerchi/guides/vilfredo-pareto-elites-residues-circulation/`, it: `${base}/cerchi/guide/vilfredo-pareto-elite-residui-circolazione/`, type: 'Article', breadcrumb: true },
+  { path: 'en/cerchi/guides/walter-benjamin-perception-technology-memory/index.html', url: `${base}/en/cerchi/guides/walter-benjamin-perception-technology-memory/`, it: `${base}/cerchi/guide/walter-benjamin-percezione-tecnica-memoria/`, type: 'Article', breadcrumb: true }
 ];
 
 const italianPairs = [
+  { path: 'cerchi/guide/walter-benjamin-percezione-tecnica-memoria/index.html', it: `${base}/cerchi/guide/walter-benjamin-percezione-tecnica-memoria/`, en: `${base}/en/cerchi/guides/walter-benjamin-perception-technology-memory/` },
   { path: 'leggere-il-sistema/index.html', it: `${base}/leggere-il-sistema/`, en: `${base}/en/sistema/` },
   { path: 'progetto-editoriale/index.html', it: `${base}/progetto-editoriale/`, en: `${base}/en/editorial-project/` },
   { path: 'cerchi/nodi/index.html', it: `${base}/cerchi/nodi/`, en: `${base}/en/cerchi/knots/` },
@@ -134,7 +136,6 @@ const italianPairs = [
 // Every published page must have an explicit language decision; new guides cannot
 // silently fall outside this inventory. IT-only is valid and does not imply a future URL.
 const italianOnlyGuides = [
-  'cerchi/guide/walter-benjamin-percezione-tecnica-memoria/index.html',
 ];
 const collectHtml = async (directory) => {
   const result = [];
