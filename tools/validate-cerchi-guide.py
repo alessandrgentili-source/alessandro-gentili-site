@@ -206,9 +206,76 @@ TRIAD15_APPROVED = {
 }
 
 
+# These profiles apply only to the six byte-identical Triad XVI editions.
+TRIAD16_APPROVED = {
+    "4007be0229aba9a4553948c178f3ba538dfdec59e5b9b618cdd705415bcc8b8f": {
+        "number": 46,
+        "language": "it",
+        "toc_aliases": {},
+        "final_headings": ["Fonti e nota editoriale", "Il pensiero in dialogo e prosegui la lettura", "Chiusura — Le mura e il mondo"],
+        "cover_name": "cerchi-guida-46-tommaso-campanella-natura-sapere-costruzione-del-mondo-it-1600x900.webp",
+        "cover_sha256": "82cb3662e635ab112c7309608eadc7715a6c2cc78137f5739bbf2f20bd797454",
+        "index_heading": "### Indice",
+        "h4_heading": "Esplorare la città: le superfici del sapere",
+        "internal_workflow_line": "*Cerchi d’inchiostro — Guida 46 · Candidato finale italiano "
+                                  "v0.4, non approvato · destinato al giudizio umano*",
+    },
+    "59c1776c7eb824412bcbb18bfb67fb3b015086ad10bb20570ddce25a8e7bca84": {
+        "number": 46,
+        "language": "en",
+        "toc_aliases": {},
+        "final_headings": ["Sources and editorial note", "Thought in dialogue and further reading", "Closing reflections — The walls and the world"],
+        "cover_name": "cerchi-guida-46-tommaso-campanella-nature-knowledge-making-of-the-world-en-1600x900.webp",
+        "cover_sha256": "3e136c62b5b39b31c7bcc2fc86674b888874e7f000488eaa5da160df041fd667",
+        "index_heading": "### Contents",
+        "h4_heading": "Exploring the city: the surfaces of knowledge",
+        "internal_workflow_line": "*Cerchi d’inchiostro — Guide 46 · International v0.3 — "
+                                  "final candidate for author approval · Alessandro Gentili*",
+    },
+    "2c1f24ec0936d45c2afe9475e81c90ac36e2b93030a563bb9d7c719eef78c3c5": {
+        "number": 47,
+        "language": "it",
+        "toc_aliases": {},
+        "final_headings": ["Fonti e copyright", "Il pensiero in dialogo e prosegui la lettura", "Chiusura editoriale"],
+        "cover_name": "cerchi-guida-47-filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro-it-1600x900.webp",
+        "cover_sha256": "069445b52dd365e08c934d13f0ef35b1bf025f50314ac06c80cb6771f357d3f4",
+        "opening_heading": "La pagina che cambia direzione",
+        "faq_heading": "Domande frequenti su Marinetti",
+    },
+    "b244874d9d122cd51b70875fac0352746f90a7ce3aa1ba93ef966d3870530a50": {
+        "number": 47,
+        "language": "en",
+        "toc_aliases": {},
+        "final_headings": ["Sources and copyright", "Thought in dialogue and further reading", "Closing reflections"],
+        "cover_name": "cerchi-guida-47-filippo-tommaso-marinetti-revolution-of-sensibility-future-en-1600x900.webp",
+        "cover_sha256": "23946889dc32360effc0e3ea1b999ea33947cdcb3aded3dee14827b20d95f5e1",
+        "opening_heading": "The page that changes direction",
+        "faq_heading": "Frequently asked questions about Marinetti",
+    },
+    "bfe47638a20611ae580149929582592163fc3ef2e3e5a764669c2ae8339688d6": {
+        "number": 48,
+        "language": "it",
+        "toc_aliases": {},
+        "final_headings": ["Fonti e copyright", "Il pensiero in dialogo", "Chiusura"],
+        "cover_name": "cerchi-guida-48-ernesto-de-martino-presenza-abitare-il-mondo-it-1600x900.webp",
+        "cover_sha256": "a43ce9e7120f2498ce3a5d9e253844005e934cbe0374988e3828edfd80929c09",
+        "opening_heading": "Il campanile che scompare",
+    },
+    "71473f6672c83b32df6e1de049de8331617578ab3e939943ac185280af97549b": {
+        "number": 48,
+        "language": "en",
+        "toc_aliases": {},
+        "final_headings": ["Sources and copyright", "Thought in dialogue", "Closing reflection"],
+        "cover_name": "cerchi-guida-48-ernesto-de-martino-presence-inhabiting-the-world-en-1600x900.webp",
+        "cover_sha256": "d3835c0bdc937bf97b8b6088745471f4f66ddd1b7695918f6bfdc3cc96cc553b",
+        "opening_heading": "The disappearing bell tower",
+    },
+}
+
+
 def approved_source_profile(source):
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
-    return TRIAD14_APPROVED.get(digest) or TRIAD15_APPROVED.get(digest)
+    return TRIAD14_APPROVED.get(digest) or TRIAD15_APPROVED.get(digest) or TRIAD16_APPROVED.get(digest)
 
 
 def source_text(source):
@@ -222,6 +289,13 @@ def source_text(source):
         text, removed = re.subn(r"(?m)^[ \t]*<!--.*?-->[ \t]*(?=\n|\Z)", "", text, flags=re.S)
         if removed != profile["internal_comments"]:
             raise ValueError("pinned manuscript internal comments do not match the approved layout")
+    if profile and "internal_workflow_line" in profile:
+        # Preserve the frozen source and leave credits to the Atlas byline.
+        lines = text.splitlines(keepends=True)
+        if len(lines) < 4 or lines[3] != profile["internal_workflow_line"] + "\n":
+            raise ValueError("pinned manuscript workflow line does not match the approved layout")
+        del lines[3]
+        text = "".join(lines)
     return text
 
 
@@ -358,10 +432,26 @@ def manuscript_blocks(lines, *, preserve_table_ordinals=False):
     return blocks
 
 
+def manuscript_opening_heading(line, profile):
+    named = profile.get("opening_heading")
+    if named:
+        return line == f"## {named}"
+    return bool(re.fullmatch(r"##\s+(?:Introduzione|Introduction)(?:\s*[—:–-].*)?", line, re.I))
+
+
+def is_faq_heading(heading, profile):
+    return heading == profile.get("faq_heading") or toc_key(heading) in {
+        toc_key("FAQ"), toc_key("Domande frequenti"), toc_key("Frequently asked questions")
+    }
+
+
 def manuscript_structure(source):
     """Parse the supported H1, opening, numbered index and H2/H3 guide layout."""
     lines = source_text(source).splitlines()
-    if any(re.match(r"^\s*(?:```|~~~|<(?!!--)|#{4,6}\s)", line) for line in lines):
+    profile = approved_source_profile(source) or {}
+    allowed_h4 = profile.get("h4_heading")
+    if any(re.match(r"^\s*(?:```|~~~|<(?!!--)|#{4,6}\s)", line)
+           and not (allowed_h4 and line == f"#### {allowed_h4}") for line in lines):
         raise ValueError("unsupported Markdown structure; human review is required")
     nonblank = [index for index, line in enumerate(lines) if line.strip()]
     if not nonblank or not re.fullmatch(r"# (?!#).+", lines[nonblank[0]]):
@@ -378,13 +468,16 @@ def manuscript_structure(source):
     elif re.fullmatch(r"(?:\*\*.+\*\*|\*.+\*|__.+__|_.+_)", subtitle_line):
         subtitle = markdown_plain(subtitle_line)
         intro_heading_at = next((i for i in range(subtitle_at + 1, len(lines))
-                                 if re.fullmatch(r"##\s+(?:Introduzione|Introduction)(?:\s*[—:–-].*)?", lines[i].strip(), re.I)), None)
+                                 if manuscript_opening_heading(lines[i].strip(), profile)), None)
         if intro_heading_at is None:
             raise ValueError("emphasized subtitle needs an explicit Introduzione heading")
         intro_start = intro_heading_at + 1
     else:
         raise ValueError("full manuscript needs an H2 or emphasized subtitle after its H1")
-    indexes = [i for i in range(subtitle_at + 1, len(lines)) if lines[i].strip() in {"## Indice", "## Indice della guida", "## Contents", "## Guide contents"}]
+    index_headings = {"## Indice", "## Indice della guida", "## Contents", "## Guide contents"}
+    if "index_heading" in profile:
+        index_headings = {profile["index_heading"]}
+    indexes = [i for i in range(subtitle_at + 1, len(lines)) if lines[i].strip() in index_headings]
     if len(indexes) != 1:
         raise ValueError("full manuscript needs exactly one numbered contents section")
     index_at = indexes[0]
@@ -401,7 +494,10 @@ def manuscript_structure(source):
         index_lines = lines[index_at + 1:intro_start - 1]
         intro = manuscript_blocks(lines[intro_start:first_section])
     else:
+        # A named opening follows edition/byline lines that are part of the source.
         intro = manuscript_blocks(lines[intro_start:index_at])
+        if "opening_heading" in profile:
+            intro = manuscript_blocks(lines[subtitle_at + 1:intro_start - 1]) + intro
         first_section = next((i for i in range(index_at + 1, len(lines)) if re.match(r"^## (?!#)", lines[i])), None)
         index_lines = lines[index_at + 1:first_section]
     if first_section is None:
@@ -424,7 +520,6 @@ def manuscript_structure(source):
     if not index:
         raise ValueError("manuscript index is empty")
     sections = []
-    profile = approved_source_profile(source) or {}
     preserve_table_ordinals = profile.get("preserve_table_ordinals", False)
     starts = [i for i in range(first_section, len(lines)) if re.match(r"^## (?!#)", lines[i])]
     for start, end in zip(starts, starts[1:] + [len(lines)]):
@@ -432,7 +527,22 @@ def manuscript_structure(source):
         heading = re.sub(r"^\d+[.)]\s*", "", heading)
         body_lines = lines[start + 1:end]
         subheadings = [markdown_plain(line[4:]) for line in body_lines if re.match(r"^### (?!#)", line)]
-        if toc_key(heading) in {toc_key("FAQ"), toc_key("Domande frequenti"), toc_key("Frequently asked questions")}:
+        if allowed_h4:
+            # Keep H4 distinct from H3 in the ordered heading comparison.
+            subheadings = [markdown_plain(line[4:]) if line.startswith("### ")
+                           else "#### " + markdown_plain(line[5:])
+                           for line in body_lines if line.startswith(("### ", "#### "))]
+        if allowed_h4 and heading == "FAQ":
+            questions = []
+            for block in re.split(r"\n\s*\n", "\n".join(body_lines).strip()):
+                match = re.fullmatch(r"\*\*([^*]+\?)\*\* (\S[^\n]*)", block)
+                if not match:
+                    raise ValueError("Campanella FAQ needs a bold question followed by its inline answer")
+                questions.append(markdown_plain(match[1]))
+            if len(questions) != 12 or len(set(questions)) != 12:
+                raise ValueError("Campanella FAQ needs its twelve distinct questions")
+            subheadings = questions
+        elif is_faq_heading(heading, profile):
             # Some definitive manuscripts use isolated, fully bold numbered
             # questions. Interpret those as semantic H3 without altering any
             # source block, and never infer headings outside the FAQ section.
@@ -521,7 +631,7 @@ def final_headings_valid(headings, language="it", approved_profile=None):
     """
     if approved_profile and approved_profile["language"] == language:
         expected = approved_profile["final_headings"]
-        if approved_profile["number"] in {43, 44, 45}:
+        if approved_profile["number"] in {43, 44, 45, 46, 47, 48}:
             return (list(headings[-len(expected):]) == expected
                     and not any(heading in expected for heading in headings[:-len(expected)]))
         if list(headings[-3:]) == expected:
@@ -724,16 +834,16 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
             second_url = urljoin(canonical, hero_links[1].attrs.get("href", ""))
             require(second_url == BASE + triads_path or second_url.startswith(BASE + guide_directory + "/"), "secondary hero CTA must point to Triadi or an existing guide")
 
-    if number in {40, 41, 42, 43, 44, 45}:
-        triad = 14 if number <= 42 else 15
+    if number in {40, 41, 42, 43, 44, 45, 46, 47, 48}:
+        triad = (number - 1) // 3 + 1
         require(bool(approved_profile and approved_profile["number"] == number
                      and approved_profile["language"] == language),
                 f"Triad {triad} requires the hash-pinned original approved master")
         require(approved_cover_matches(approved_profile, cover, number, language),
                 f"Triad {triad} cover must match the approved original filename and SHA-256")
-    if approved_profile and approved_profile["number"] in {43, 44, 45}:
+    if approved_profile and approved_profile["number"] in {43, 44, 45, 46, 47, 48}:
         require(approved_profile["number"] == number and approved_profile["language"] == language,
-                "Triad 15 master must match its guide number and language")
+                f"Triad {(approved_profile['number'] - 1) // 3 + 1} master must match its guide number and language")
     name_match = COVER_NAME.fullmatch(cover.name)
     require(bool(name_match and number is not None and int(name_match.group(1)) == number)
             or (number == 41 and approved_cover_matches(approved_profile, cover, number, language)), "cover filename must use the standard guide number and 1600x900 WebP naming")
@@ -880,7 +990,7 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
         if heroes and images and sections:
             require(main_nodes.index(heroes[0]) < main_nodes.index(images[0]) < main_nodes.index(toc) < main_nodes.index(sections[0]), "required order: hero → cover → TOC → editorial opening")
 
-    faq_headings = {heading for heading in headings if toc_key(heading) in {toc_key("FAQ"), toc_key("Domande frequenti"), toc_key("Frequently asked questions")}}
+    faq_headings = {heading for heading in headings if is_faq_heading(heading, approved_profile or {})}
     faq_visible = bool(faq_headings)
     require(faq_visible == ("FAQPage" in schemas), "FAQPage JSON-LD is required exactly when visible FAQ exists")
     if faq_visible and "FAQPage" in schemas:
@@ -1039,7 +1149,11 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
                 section = sections[position]
                 actual = headings[position]
                 require(editorial_text_key(actual) == editorial_text_key(expected), f"manuscript H2 {position} missing, altered or out of order: {expected}")
-                actual_subheadings = [normalized(content(h)) for h in section.find("h3")]
+                if (approved_profile or {}).get("h4_heading"):
+                    actual_subheadings = [("#### " if h.tag == "h4" else "") + normalized(content(h))
+                                          for h in walk(section) if h.tag in {"h3", "h4"}]
+                else:
+                    actual_subheadings = [normalized(content(h)) for h in section.find("h3")]
                 require(actual_subheadings == subheadings, f"manuscript H3/FAQ list differs in section {position}: {expected}")
                 section_text = normalized(visible_text(section))
                 cursor = 0
@@ -1051,7 +1165,7 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
                         cursor = found + len(block)
             if atlas:
                 source_lines = source_text(source).splitlines()
-                opening_heading = next((markdown_plain(line[3:]) for line in source_lines if re.fullmatch(r"##\s+(?:Introduzione|Introduction)(?:\s*[—:–-].*)?", line, re.I)),
+                opening_heading = next((markdown_plain(line[3:]) for line in source_lines if manuscript_opening_heading(line, approved_profile or {})),
                                        next((markdown_plain(line[3:]) for line in source_lines if line.startswith("## ")), ""))
                 require(bool(headings) and editorial_text_key(headings[0]) == editorial_text_key(opening_heading),
                         "Atlas introduction heading differs from the manuscript")
