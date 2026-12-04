@@ -361,11 +361,203 @@ def check_triad15_profiles():
     print("PASS Triad XV pinned comments, index, numbered table rows and final-order checks")
 
 
+def check_triad16_profiles():
+    profiles = v.TRIAD16_APPROVED
+    expected = {(number, language) for number in (46, 47, 48) for language in ("it", "en")}
+    require(len(profiles) == 6 and {(p["number"], p["language"]) for p in profiles.values()} == expected,
+            "Expected six unique Triad XVI editions")
+    require(not (profiles.keys() & (v.TRIAD14_APPROVED.keys() | v.TRIAD15_APPROVED.keys())),
+            "Triad XVI shadows a previous source hash")
+    for profile in profiles.values():
+        tail = profile["final_headings"]
+        language = profile["language"]
+        require(v.final_headings_valid(tail, language, profile), "Pinned closing rejected")
+        for changed in (tail[:-1], [tail[1], tail[0], tail[2]], [tail[0], *tail],
+                        [*tail[:-1], tail[-1] + " altered"],
+                        ["Fonti", "Prosegui la lettura", "Chiusura editoriale"] if language == "it"
+                        else ["Sources", "Continue reading", "Editorial closing"]):
+            require(not v.final_headings_valid(changed, language, profile), "Unapproved XVI tail accepted")
+    print("PASS Triad XVI: six unique profiles and 30 final-sequence rejection cases")
+
+
+def check_campanella_workflow_line(source, original, profile, altered):
+    from unittest.mock import patch
+
+    text = original.decode("utf-8")
+    lines = text.splitlines(keepends=True)
+    workflow = lines[3]
+    require(workflow == profile["internal_workflow_line"] + "\n", "Approved workflow line mismatch")
+    editorial = "".join(lines[:3] + lines[4:])
+    require(v.source_text(source) == editorial, "Editorial input differs beyond the fourth line")
+
+    for unpinned in (text + "\n", text + workflow):
+        altered.write_text(unpinned, encoding="utf-8")
+        require(v.approved_source_profile(altered) is None and v.source_text(altered) == unpinned,
+                "Unpinned input lost a workflow line")
+
+    with patch.object(v, "approved_source_profile", return_value=profile):
+        for changed in (
+            editorial,
+            "".join(lines[:3] + ["*Different historical status*\n"] + lines[4:]),
+            "".join(lines[:3] + ["\n"] + lines[3:]),
+        ):
+            altered.write_text(changed, encoding="utf-8")
+            try:
+                v.source_text(altered)
+            except ValueError as error:
+                require("workflow line does not match" in str(error), "Unexpected workflow-line error")
+            else:
+                raise AssertionError("Missing, changed or displaced workflow line accepted")
+        # The exact line at another position lies outside the exclusion.
+        altered.write_text(text + workflow, encoding="utf-8")
+        require(v.source_text(altered) == editorial + workflow, "More than the fourth line was excluded")
+
+
+def check_triad16_bundle(bundle):
+    from unittest.mock import patch
+
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
+    packages = manifest["pacchetti"]
+    require(set(packages) == {f"{number}-{lang}" for number in (46, 47, 48) for lang in ("IT", "EN")},
+            "A2 manifest needs all six guides")
+    mutation_count = 0
+    layout_rejections = 0
+    with tempfile.TemporaryDirectory(prefix="cerchi-xvi-source-mutations-") as directory:
+        for edition, package in sorted(packages.items()):
+            record = package["master"]
+            source = bundle / record["copia"]
+            cover = bundle / package["cover"]
+            original = source.read_bytes()
+            digest = hashlib.sha256(original).hexdigest()
+            require(digest == record["sha256"] and digest.startswith(record["prefisso_atteso"]),
+                    f"{edition}: master hash mismatch")
+            number, language = int(edition[:2]), edition[-2:].lower()
+            profile = v.approved_source_profile(source)
+            require(profile and (profile["number"], profile["language"]) == (number, language),
+                    f"{edition}: source profile mismatch")
+            other_language = "en" if language == "it" else "it"
+            require(v.approved_cover_matches(profile, cover, number, language),
+                    f"{edition}: original WebP mismatch")
+            require(not v.approved_cover_matches(profile, cover, number, other_language)
+                    and not v.approved_cover_matches(profile, cover, number + 1, language),
+                    f"{edition}: cover pin accepted on a different edition")
+
+            title, subtitle, intro, index, sections = v.manuscript_structure(source)
+            lines = original.decode("utf-8").splitlines()
+            evidence = package["preflight"]
+            index_at = evidence["riga_indice"] - 1
+            require(lines[0] == "# " + title and lines[index_at] == evidence["titolo_indice"],
+                    f"{edition}: title or index boundary changed")
+            starts = [i for i in range(index_at + 1, len(lines)) if lines[i].startswith("## ")]
+            require(len(starts) == len(index) == len(sections) == evidence["sezioni_h2_dopo_indice"],
+                    f"{edition}: source sections missing")
+            require(index == [v.markdown_plain(line.partition(". ")[2])
+                              for line in lines[index_at + 1:starts[0]] if line.strip()],
+                    f"{edition}: numbered index text changed")
+            subtitle_at = next(i for i, line in enumerate(lines[1:], 1) if line.strip())
+            require(v.markdown_plain(lines[subtitle_at].removeprefix("## ")) == subtitle,
+                    f"{edition}: subtitle changed")
+            opening = lines[subtitle_at + 1:index_at]
+            if number == 46:
+                altered = Path(directory) / source.name
+                check_campanella_workflow_line(source, original, profile, altered)
+                opening = lines[subtitle_at + 1:3] + lines[4:index_at]
+            else:
+                require(v.source_text(source) == original.decode("utf-8"),
+                        f"{edition}: non-Campanella source text changed")
+            if "opening_heading" in profile:
+                heading = "## " + profile["opening_heading"]
+                require(opening.count(heading) == 1, f"{edition}: named opening missing")
+                opening = [line for line in opening if line != heading]
+            require(intro == v.manuscript_blocks(opening), f"{edition}: opening or edition lines lost")
+
+            for label, (heading, _, blocks), start, end in zip(index, sections, starts, starts[1:] + [len(lines)]):
+                require(v.toc_label_matches(label, heading, profile)
+                        and not v.toc_label_matches("Altered index label", heading, profile),
+                        f"{edition}: index-to-heading correspondence lost")
+                require(heading == v.markdown_plain(re.sub(r"^## (?:\d+\. )?", "", lines[start])),
+                        f"{edition}: body H2 changed")
+                require(blocks == v.manuscript_blocks(lines[start + 1:end]),
+                        f"{edition}: content missing, changed or reordered")
+            headings = [heading for heading, _, _ in sections]
+            require(v.final_headings_valid(headings, language, profile), f"{edition}: final headings rejected")
+
+            faq_at = next(i for i, heading in enumerate(headings) if v.is_faq_heading(heading, profile))
+            faq_lines = lines[starts[faq_at] + 1:starts[faq_at + 1]]
+            questions = sections[faq_at][1]
+            if number == 46:
+                faq_rows = [line for line in faq_lines if line.strip()]
+                expected_questions = [v.markdown_plain(line.split("**")[1]) for line in faq_rows]
+                require([v.markdown_plain(line) for line in faq_rows] == sections[faq_at][2],
+                        f"{edition}: inline FAQ answers lost")
+                expected_h4 = "#### " + profile["h4_heading"]
+                require([label for _, labels, _ in sections for label in labels if label.startswith("#### ")]
+                        == [expected_h4] and lines.count(expected_h4) == 1,
+                        f"{edition}: H4 lost or flattened")
+            else:
+                faq_rows = [line for line in faq_lines if line.startswith("### ")]
+                expected_questions = [v.markdown_plain(line[4:]) for line in faq_rows]
+            require(questions == expected_questions and len(questions) == evidence["faq"],
+                    f"{edition}: FAQ questions missing or reordered")
+
+            first_entry = next(line for line in lines[index_at + 1:starts[0]] if line.strip())
+            wrong_ordinal = original.replace(first_entry.encode(), ("2. " + first_entry[3:]).encode(), 1)
+            mutations = [
+                original + b"\n",
+                wrong_ordinal,
+                original.replace(faq_rows[0].encode(), b"Altered FAQ question", 1),
+                original.replace(lines[starts[-1]].encode(), b"## Altered closing", 1),
+                original.replace(lines[index_at].encode(), b"## Altered contents", 1),
+            ]
+            if number == 46:
+                mutations.append(original.replace(expected_h4.encode(), expected_h4[1:].encode(), 1))
+            else:
+                opening_heading = "## " + profile["opening_heading"]
+                mutations.append(original.replace(opening_heading.encode(), b"## Generic opening", 1))
+            for changed in mutations:
+                require(changed != original, f"{edition}: ineffective mutation fixture")
+                altered = Path(directory) / source.name
+                altered.write_bytes(changed)
+                require(v.approved_source_profile(altered) is None, f"{edition}: altered master kept profile")
+                try:
+                    v.manuscript_structure(altered)
+                except ValueError:
+                    mutation_count += 1
+                else:
+                    raise AssertionError(f"{edition}: mutated source acquired compatibility")
+            # Exercise the structure guards independently of the hash rejection.
+            invalid_layouts = [(wrong_ordinal, "consecutive numbered list")]
+            if number == 46:
+                invalid_layouts.append((mutations[2], "bold question followed by its inline answer"))
+                wrong_h4 = original.replace(expected_h4.encode(), b"#### Altered H4", 1)
+                invalid_layouts.append((wrong_h4, "unsupported Markdown structure"))
+            else:
+                invalid_layouts.append((mutations[-1], "emphasized subtitle needs"))
+            with patch.object(v, "approved_source_profile", return_value=profile):
+                for changed, expected_error in invalid_layouts:
+                    altered.write_bytes(changed)
+                    try:
+                        v.manuscript_structure(altered)
+                    except ValueError as error:
+                        require(expected_error in str(error), f"{edition}: unexpected structure error: {error}")
+                        layout_rejections += 1
+                    else:
+                        raise AssertionError(f"{edition}: malformed layout accepted")
+            require(source.read_bytes() == original, f"{edition}: master bytes changed during the tests")
+            print(f"PASS {edition}: {len(sections)} sections, {len(index)} index entries, {len(questions)} FAQs, SHA-256 {digest}")
+    print(f"PASS Triad XVI: {mutation_count} altered-master and {layout_rejections} independent structure rejection cases")
+    print("PASS Campanella: two exact line exclusions, 12 selectivity cases, other four sources unchanged")
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--self-test', action='store_true')
+    parser.add_argument('--triad16-bundle', type=Path, help='Extracted private Triad XVI A2 bundle')
     args = parser.parse_args()
     paths = verify()
     if args.self_test:
         self_test(*paths)
         check_triad15_profiles()
+        check_triad16_profiles()
+    if args.triad16_bundle:
+        check_triad16_bundle(args.triad16_bundle)
