@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/ernesto-de-martino-presenza-abitare-il-mondo/": { it: "/cerchi/guide/ernesto-de-martino-presenza-abitare-il-mondo/", en: "/en/cerchi/guides/ernesto-de-martino-presence-inhabiting-the-world/" },
+  "/en/cerchi/guides/ernesto-de-martino-presence-inhabiting-the-world/": { it: "/cerchi/guide/ernesto-de-martino-presenza-abitare-il-mondo/", en: "/en/cerchi/guides/ernesto-de-martino-presence-inhabiting-the-world/" },
   "/cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/": { it: "/cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/", en: "/en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/" },
   "/en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/": { it: "/cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/", en: "/en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/" },
   "/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/": { it: "/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/", en: "/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/" },
