@@ -1098,17 +1098,17 @@ def verify_triad15_count(markup, path):
     require(re.findall(counts, restored) and set(re.findall(counts, restored)) == {'14'}, 'Triad count stale: ' + path)
 
 
-def verify_triad15_release():
+def verify_triad15_release(indices):
     for language, data in TRIAD15.items():
         verify_triad15_assets(data, lambda path: (ROOT / path).read_bytes())
         verify_triad15_reading((ROOT / data['page'].lstrip('/') / 'index.html').read_text(), language)
     return (
-        restore_triad15_index((ROOT / PAGE).read_text(), 'en'),
-        restore_triad15_index((ROOT / IT_PAGE).read_text(), 'it'),
+        restore_triad15_index(indices['en'], 'en'),
+        restore_triad15_index(indices['it'], 'it'),
     )
 
 
-def test_triad15():
+def test_triad15(indices):
     tests = 0
 
     def reject(check, original, changed, reason):
@@ -1129,7 +1129,7 @@ def test_triad15():
         return leading + second + middle + first + trailing
 
     for language, data in TRIAD15.items():
-        markup = (ROOT / data['index']).read_text()
+        markup = indices[language]
         cards = italian_triad_cards(markup) if language == 'it' else sections(markup)
         reason = ('Triad XV must open the descending Italian index' if language == 'it'
                   else 'Triad XV must close the English index and its anchor navigation')
@@ -1205,10 +1205,243 @@ def test_triad15():
                    original, original + b'\n', reason + asset)
 
     for path in ('en/cerchi/index.html', 'en/index.html', 'archivio.html'):
-        text = (ROOT / path).read_text()
+        text = triad15_count_view((ROOT / path).read_text(), path)
         reject(lambda candidate: verify_triad15_count(candidate, path), text,
                text.replace('data-corpus-count="en-triads">15', 'data-corpus-count="en-triads">14', 1), 'Triad XV count stale')
     return tests
+
+
+TRIAD16_BASE = 'ea55e6efb0913f1194a33622d5ca9100e71d561f'
+TRIAD16 = {'it': {'source_sha': '271e0bd27d6b9c12a77a0dc71b1d1b9d6f2522b354bb50a8495327276ff5d10b',
+        'cover': 'assets/img/cerchi/triade-xvi-orizzonte-e-fine-del-mondo-it.webp',
+        'cover_sha': '1cd2e4a1f667a8bb2ff492441ccf09d333845299cc21d6175644ba7dc9cf7999',
+        'page': 'cerchi/triadi/orizzonte-e-fine-del-mondo/index.html',
+        'guides': ['cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/index.html',
+                   'cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/index.html',
+                   'cerchi/guide/ernesto-de-martino-presenza-abitare-il-mondo/index.html'],
+        'toc': ['cio-che-il-futuro-puo-distruggere',
+                'una-citta-affidata-agli-uomini',
+                'dopo-che-le-case-sono-cadute',
+                'dove-la-domanda-ritorna-nei-saggi',
+                'un-orizzonte-piu-vasto',
+                'le-tre-guide'],
+        'question': 'chi può progettare un mondo nuovo, e che cosa accade agli uomini quando quello in cui hanno '
+                    'imparato a vivere scompare?',
+        'index': 'cerchi/triadi/index.html',
+        'html_sha': '0e69e4119f804515efe5555476cb5675502904a6d0b6678ef471cef6b3f7a254',
+        'index_sha': 'ec2fd14187640d1e9ac7f802c401ddef2b99bfa3505554eb7454f94ff471ab97',
+        'preimage_sha': '1e6394b31a60875b2f7d2ccd6996e561c5208302005823274a75355b1f970b7e',
+        'anchor': 'sedicesima-triade'},
+ 'en': {'source_sha': '1c1fc15caf99c28ba63357e18f9e9469921df0dd6e1f3c3c352c7d8ce2bbd289',
+        'cover': 'assets/img/cerchi/triad-xvi-horizon-and-the-end-of-the-world-en.webp',
+        'cover_sha': '0b9a038e1c48b1f0e89e0743cfb5c9d79f6a9033d4cb01f77591d14ed4172fbc',
+        'page': 'en/cerchi/triads/horizon-and-the-end-of-the-world/index.html',
+        'guides': ['en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/index.html',
+                   'en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/index.html',
+                   'en/cerchi/guides/ernesto-de-martino-presence-inhabiting-the-world/index.html'],
+        'toc': ['what-the-future-can-destroy',
+                'a-city-entrusted-to-human-hands',
+                'after-the-houses-fell',
+                'where-the-question-returns-in-the-essays',
+                'a-wider-horizon',
+                'the-three-guides'],
+        'question': 'Who gets to design a new world, and what happens to people when the one they have learnt to '
+                    'live in disappears?',
+        'index': 'en/cerchi/triads/index.html',
+        'html_sha': 'd417ede976f82b8f0d2cebb13e689b5a3d365f39c34c448449eef9486b8f80be',
+        'index_sha': 'c5ac9059b215d582be46f4f24a88afe1c9aac80041911491b2bdee353518ddc6',
+        'preimage_sha': 'e73dadff51f94414e2aec78b8f875017121e0af22019fff595110777a1cb39b2',
+        'anchor': 'triad-16'}}
+
+
+def verify_triad16_reading(markup, language):
+    data = TRIAD16[language]
+    tree = v.Tree(markup)
+    require(not tree.malformed, 'Malformed Triad XVI reading: ' + language)
+    root = tree.root
+    require(next(root.find('html')).attrs.get('lang') == language, 'Triad XVI language changed')
+    opening = [node for node in root.find('header') if 'data-source-opening' in node.attrs]
+    body = [node for node in root.find('div') if 'data-source-body' in node.attrs]
+    require(len(opening) == len(body) == 1, 'Triad XVI editorial regions missing or duplicated')
+    signature = editorial_signature(opening[0].children + body[0].children)
+
+    def inline(parts):
+        text = []
+        for part in parts:
+            if isinstance(part, str):
+                text.append(part)
+            else:
+                tag, _, children = part
+                content = inline(children)
+                marks = {'em': '*', 'strong': '**', 'a': ''}
+                text.append(marks[tag] + content + marks[tag])
+        return ''.join(text)
+
+    prefixes = {'h1': '# ', 'h2': '## ', 'p': ''}
+    source = '\n\n'.join(prefixes[tag] + inline(parts) for tag, parts in signature) + '\n'
+    require(hashlib.sha256(source.encode()).hexdigest() == data['source_sha'],
+            'Triad XVI differs from approved Markdown: ' + language)
+    toc = list(root.find('nav', 'reading-contents'))
+    headings = list(body[0].find('h2'))
+    require(len(toc) == 1 and
+            [node.attrs.get('id') for node in headings] == data['toc'] and
+            [(link.attrs.get('href'), v.content(link)) for link in toc[0].find('a')] ==
+            [('#' + ident, v.content(heading)) for ident, heading in zip(data['toc'], headings)],
+            'Triad XVI contents changed: ' + language)
+    require(hashlib.sha256(markup.encode()).hexdigest() == data['html_sha'],
+            'Triad XVI reading envelope changed: ' + language)
+    return source.encode()
+
+
+def restore_triad16_index(markup, language):
+    data = TRIAD16[language]
+    before = frozen(data['index'], TRIAD16_BASE).decode()
+    require(hashlib.sha256(before.encode()).hexdigest() == data['preimage_sha'],
+            'Triad XVI index baseline changed: ' + language)
+    require(hashlib.sha256(markup.encode()).hexdigest() == data['index_sha'],
+            'Triad XVI index candidate changed: ' + language)
+
+    previous = triad15_collection(before)
+    actual = triad15_collection(markup)
+    urls = [TRIAD15_SITE + '/' + p.removesuffix('index.html') for p in data['guides']]
+    additions = actual['hasPart'][-3:]
+    require(len(actual['hasPart']) == 48 and actual['hasPart'][:-3] == previous['hasPart']
+            and [part['url'] for part in additions] == urls,
+            'Triad XVI ordered CollectionPage guides changed: ' + language)
+    url = TRIAD15_SITE + '/' + data['page'].removesuffix('index.html')
+    require(actual == dict(previous, hasPart=previous['hasPart'] + additions,
+                           description=actual['description'], relatedLink=url),
+            'Triad XVI CollectionPage metadata changed: ' + language)
+    prefix = '    '
+    serialized = [
+        prefix + (json.dumps(part, ensure_ascii=False, separators=(',', ':')) if language == 'it'
+                  else json.dumps(part, ensure_ascii=False, indent=2).replace('\n', '\n' + prefix))
+        for part in additions
+    ]
+    new_suffix = ',\n' + ',\n'.join(serialized) + '\n  ],\n  "relatedLink": "' + url + '"'
+    old_suffix = '\n  ],\n  "relatedLink": "' + previous['relatedLink'] + '"'
+    markup = triad15_restore(markup, new_suffix, old_suffix)
+
+    def description(page):
+        return next(node.attrs['content'] for node in v.Tree(page).root.find('meta')
+                    if node.attrs.get('name') == 'description')
+
+    markup = triad15_restore(markup, description(markup), description(before), 4 if language == 'it' else 3)
+    if language == 'it':
+        cards = italian_triad_cards(markup)
+        require(len(cards) == 16 and f'id="{data["anchor"]}"' in cards[0],
+                'Triad XVI must open the Italian index')
+        markup = triad15_restore(markup, cards[0])
+        sequence = re.search(r'^        <h4>L’orizzonte e la fine del mondo</h4>\n        <p>[^<]+</p>\n',
+                             markup, re.M)
+        require(sequence, 'Triad XVI Italian sequence entry missing')
+        markup = triad15_restore(markup, sequence[0])
+        for new, old in (
+            ('16 triadi italiane · 16 percorsi International.', '15 triadi italiane · 15 percorsi International.'),
+            ('Le sedici triadi</h2>', 'Le quindici triadi</h2>'),
+            ('Disegna sedici soglie di lettura:', 'Disegna quindici soglie di lettura:'),
+            ('; l’orizzonte e la fine del mondo. In questo', '. In questo'),
+        ):
+            markup = triad15_restore(markup, new, old)
+    else:
+        cards, anchors = sections(markup), index(markup)
+        require(len(cards) == len(anchors) == 16 and cards[0].startswith(f'<section class="wrap triad-block" id="{data["anchor"]}">')
+                and anchors[0].startswith(f'<a href="#{data["anchor"]}">'), 'Triad XVI must open the English index')
+        markup = triad15_restore(markup, cards[0] + '\n')
+        markup = triad15_restore(markup, '  ' + anchors[0] + '\n')
+        markup = triad15_restore(markup, actual['description'], previous['description'])
+        for new, old in (
+            ('<h3>Sixteen triads</h3>', '<h3>Fifteen triads</h3>'),
+            ('<p class="kicker">Sixteen tensions</p>', '<p class="kicker">Fifteen tensions</p>'),
+            ('From truth, language and power to the horizon and the end of the world.</p>',
+             'From truth, language and power to images, looking and responsibility.</p>'),
+        ):
+            markup = triad15_restore(markup, new, old)
+    require(markup == before, 'Triad XVI inversion did not restore the ' + language + ' index')
+    return markup
+
+
+def triad15_count_view(markup, path):
+    before = frozen(path, TRIAD16_BASE).decode()
+    return triad15_restore(markup, 'data-corpus-count="en-triads">16', 'data-corpus-count="en-triads">15',
+                          before.count('data-corpus-count="en-triads">15'))
+
+
+def verify_triad16_assets(data, read_bytes):
+    require(hashlib.sha256(read_bytes(data['cover'])).hexdigest() == data['cover_sha'],
+            'Triad XVI cover changed: ' + data['cover'])
+    for guide in data['guides']:
+        require(read_bytes(guide) == frozen(guide, TRIAD16_BASE), 'Triad XVI guide changed: ' + guide)
+
+
+def verify_triad16_release(self_test):
+    results = {}
+    tests = 0
+
+    def reject(check, original, changed, reason):
+        nonlocal tests
+        require(changed != original, 'Ineffective Triad XVI fixture: ' + reason)
+        try:
+            check(changed)
+        except AssertionError as error:
+            require(str(error).startswith(reason), 'Unexpected Triad XVI rejection: ' + str(error))
+            tests += 1
+        else:
+            raise AssertionError('Triad XVI accepted mutation: ' + reason)
+
+    for language, data in TRIAD16.items():
+        def read_bytes(path):
+            return (ROOT / path).read_bytes()
+
+        markup = (ROOT / data['index']).read_text()
+        reading = (ROOT / data['page']).read_text()
+        results[language] = restore_triad16_index(markup, language)
+        verify_triad16_reading(reading, language)
+        verify_triad16_assets(data, read_bytes)
+        if not self_test:
+            continue
+        cards = italian_triad_cards(markup) if language == 'it' else sections(markup)
+        href = '/' + data['page'].removesuffix('index.html')
+        leading, rest = markup.split(cards[0], 1)
+        gap, trailing = rest.split(cards[1], 1)
+        for changed in (
+            markup.replace(cards[0], '', 1),
+            markup.replace(cards[0], cards[0] * 2, 1),
+            leading + cards[1] + gap + cards[0] + trailing,
+            markup.replace(cards[1], cards[1].replace('guide', 'guides-incorrect', 1), 1),
+            markup.replace(href, '/cerchi/', 1),
+            markup.replace(data['question'], 'Changed question?', 1),
+        ):
+            reject(lambda value: restore_triad16_index(value, language), markup, changed,
+                   'Triad XVI index candidate changed')
+        prose = re.search(r'data-source-body>\n(.*?)</div></div></article>', reading, re.S)[1]
+        first, second = re.findall(r'<p>.*?</p>', prose, re.S)[:2]
+        for changed in (
+            reading.replace(first, '', 1),
+            reading.replace(first, first * 2, 1),
+            reading.replace(first + '\n' + second, second + '\n' + first, 1),
+            reading.replace(first, first.replace('<em>', '', 1).replace('</em>', '', 1), 1),
+            reading.replace(data['question'] + '</p>', 'Changed question?</p>', 1),
+        ):
+            reject(lambda value: verify_triad16_reading(value, language), reading, changed,
+                   'Triad XVI differs from approved Markdown')
+        reject(lambda value: verify_triad16_reading(value, language), reading,
+               reading.replace('href="#' + data['toc'][0] + '"', 'href="#unavailable"', 1),
+               'Triad XVI contents changed')
+        for changed in (
+            re.sub(r'(rel="canonical" href=")[^"]+', r'\g<1>https://alessandro-gentili.it/', reading, count=1),
+            re.sub(r'(rel="alternate" hreflang="en" href=")[^"]+', r'\g<1>https://alessandro-gentili.it/en/', reading, count=1),
+            reading.replace('/saggi/saggio-12-le-periferie-del-potere.html', '/saggi.html', 1),
+        ):
+            reject(lambda value: verify_triad16_reading(value, language), reading, changed,
+                   'Triad XVI reading envelope changed')
+        for path in (data['cover'], *data['guides']):
+            before = read_bytes(path)
+            reject(lambda changed: verify_triad16_assets(data, lambda asset: changed if asset == path else read_bytes(asset)),
+                   before, before + b'\n', 'Triad XVI ' + ('cover' if path == data['cover'] else 'guide') + ' changed')
+    print(f'PASS Triad XVI: two exact index inversions, 16/48 per language, both approved masters and covers, '
+          f'six intact guides; {tests} rejected mutations.')
+    return results
 
 
 def check(source, self_test):
@@ -1219,7 +1452,8 @@ def check(source, self_test):
     raw = source.read_text().strip().split('\n\n')
     blocks = raw[0].splitlines() + raw[1:]
     require(len(blocks) == 9 and blocks[0].startswith('## ') and blocks[1].startswith('### '), 'Frozen source structure changed')
-    markup, italian = verify_triad15_release()
+    xv_indices = verify_triad16_release(self_test)
+    markup, italian = verify_triad15_release(xv_indices)
     before = original(PAGE).decode()
     verify(markup, before, blocks)
     require(sections(markup)[:13] == sections(frozen(PAGE, TRIAD14_BASE).decode()), 'The thirteen published English triads changed')
@@ -1276,12 +1510,14 @@ def check(source, self_test):
 
     verify_protected(protected, read_protected)
     for path in ['en/cerchi/index.html', 'en/index.html', 'archivio.html']:
-        text = (ROOT / path).read_text()
+        text = triad15_count_view((ROOT / path).read_text(), path)
         verify_triad15_count(text, path)
         require('italian-path-in-progress' not in text, 'Provisional reference remains: ' + path)
     themes = (ROOT / 'en/themes/index.html').read_text()
     require(len(re.findall(r'<article class="theme-(?:foundation|bridge)\b', themes)) == 11, 'Thematic path count must remain eleven')
     llms = (ROOT / 'llms.txt').read_text()
+    for label in ('Italian triads', 'English triad reading paths'):
+        llms = triad15_restore(llms, label + ': 16', label + ': 15')
     require(re.findall(r'^- (?:Italian triads|English triad reading paths): (\d+)$', llms, re.M) == ['15', '15'],
             'Triad XV machine-readable inventory stale')
     require('English triad reading paths: 14' in triad15_restore(llms, 'English triad reading paths: 15',
@@ -1609,7 +1845,7 @@ def check(source, self_test):
             else:
                 raise AssertionError('Invalid Carson mutation accepted: ' + label)
         verify(markup, before, blocks)
-    xv_tests = test_triad15() if self_test else 0
+    xv_tests = test_triad15(xv_indices) if self_test else 0
     print(f'PASS Triad XV: both exact preimages, 15/45 per language, approved readings and covers, six intact guides; {xv_tests} rejected mutations.')
     print(f'PASS: frozen SHA, title/question/seven paragraphs, fourteen English native anchors, frozen twelve IT/EN triads, approved bilingual Triad 13, approved bilingual Triad 14, original covers and exact 42 guide links per language; {tests} rejection regressions and intact positive fixtures.')
 
