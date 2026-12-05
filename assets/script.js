@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/": { it: "/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/", en: "/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/" },
+  "/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/": { it: "/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/", en: "/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/" },
   "/cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/": { it: "/cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/", en: "/en/cerchi/guides/susan-sontag-images-responsibility-of-looking/" },
   "/en/cerchi/guides/susan-sontag-images-responsibility-of-looking/": { it: "/cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/", en: "/en/cerchi/guides/susan-sontag-images-responsibility-of-looking/" },
   "/cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/": { it: "/cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/", en: "/en/cerchi/guides/john-berger-gaze-property-visible-world/" },
