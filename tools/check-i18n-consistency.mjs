@@ -15,6 +15,7 @@ const assert = (condition, message) => {
 const read = (path) => readFile(join(root, path), 'utf8');
 
 const pages = [
+  { path: 'en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/index.html', url: `${base}/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/`, it: `${base}/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/`, type: 'Article', breadcrumb: true },
   { path: 'en/sistema/index.html', url: `${base}/en/sistema/`, it: `${base}/leggere-il-sistema/`, type: 'WebPage' },
   { path: 'en/editorial-project/index.html', url: `${base}/en/editorial-project/`, it: `${base}/progetto-editoriale/`, type: 'WebPage' },
   { path: 'en/cerchi/knots/index.html', url: `${base}/en/cerchi/knots/`, it: `${base}/cerchi/nodi/`, type: 'CollectionPage', breadcrumb: true },
@@ -80,6 +81,7 @@ const pages = [
 ];
 
 const italianPairs = [
+  { path: 'cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/index.html', it: `${base}/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/`, en: `${base}/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/` },
   { path: 'cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/index.html', it: `${base}/cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/`, en: `${base}/en/cerchi/guides/susan-sontag-images-responsibility-of-looking/` },
   { path: 'cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/index.html', it: `${base}/cerchi/guide/john-berger-sguardo-proprieta-mondo-visibile/`, en: `${base}/en/cerchi/guides/john-berger-gaze-property-visible-world/` },
   { path: 'cerchi/guide/walter-benjamin-percezione-tecnica-memoria/index.html', it: `${base}/cerchi/guide/walter-benjamin-percezione-tecnica-memoria/`, en: `${base}/en/cerchi/guides/walter-benjamin-perception-technology-memory/` },
@@ -142,7 +144,6 @@ const italianPairs = [
 // Every published page must have an explicit language decision; new guides cannot
 // silently fall outside this inventory. IT-only is valid and does not imply a future URL.
 const italianOnlyGuides = [
-  'cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/index.html',
 ];
 const collectHtml = async (directory) => {
   const result = [];
