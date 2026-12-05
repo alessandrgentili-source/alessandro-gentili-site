@@ -442,13 +442,45 @@ PATCHES = {
     ),
 }
 
+# XVI R3 is an independent revision. EI09 retains its own frozen contract.
+CAMPANELLA_BASELINE = '1455902943674d02760ec3fccd87595d2783478b'
+CAMPANELLA_PINS = {
+    'cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/index.html': (
+        '871b4b8b6c6dced08d40c532752b8b0d8ad2b0717546c000ed12b0b3e135b7bd',
+        '602a9b58df74745b15bcde6bd3eadde7abde7319b0e353a6dc99197669f1722a',
+    ),
+    'en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/index.html': (
+        'f6f7b28d99cd590c48c73914d0f1a4dab97b0c44b09413d4c305e66b6e50e3ae',
+        '90e39eb4da2e16668cfd17d06cc245cf347e25f9044de2708456f14ccf6c164b',
+    ),
+}
+CAMPANELLA_PATCHES = {
+    'cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/index.html': (
+        ('dialogo', 'Il dialogo contrappone i Solarî', 'Il dialogo contrappone i Solari'),
+        ('educazione', 'l&#x27;educazione dei Solarî anche', 'l&#x27;educazione dei Solari anche'),
+        ('religione', 'la religione dei Solarî', 'la religione dei Solari'),
+        ('obiezione', 'i Solarî possano ingannarsi', 'i Solari possano ingannarsi'),
+        ('consuetudini', 'i Solarî si informano sulle consuetudini', 'i Solari si informano sulle consuetudini'),
+        ('cinta IV', 'creature ritenute reali dai Solarî</td>', 'creature ritenute reali dai Solari</td>'),
+        ('glossario', 'role="rowheader">Solarî</th>', 'role="rowheader">Solari</th>'),
+        ('mura e officine', 'per i Solarî l&#x27;educazione', 'per i Solari l&#x27;educazione'),
+    ),
+    'en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/index.html': (
+        ('glossa nel dialogo', 'contrasts the Solarians (<em>Solarî</em>)', 'contrasts the Solarians (<em>Solari</em>)'),
+        ('glossa nel glossario', 'role="rowheader">Solarians (<em>Solarî</em>)</th>', 'role="rowheader">Solarians (<em>Solari</em>)</th>'),
+    ),
+}
+
+
 def require(condition, message):
     if not condition:
         raise AssertionError(f'EI09: {message}')
 
 
 def apply(path, document, *, reverse=False):
-    patches = reversed(PATCHES[path]) if reverse else PATCHES[path]
+    patches = PATCHES.get(path) or CAMPANELLA_PATCHES[path]
+    if reverse:
+        patches = reversed(patches)
     for label, original, approved in patches:
         old, new = (approved, original) if reverse else (original, approved)
         old, new = old.encode(), new.encode()
@@ -458,7 +490,7 @@ def apply(path, document, *, reverse=False):
 
 
 def restore(path, revised):
-    before_pin, after_pin = PINS[path]
+    before_pin, after_pin = PINS.get(path) or CAMPANELLA_PINS[path]
     require(sha256(revised).hexdigest() == after_pin, f'wrong result SHA-256: {path}')
     previous = apply(path, revised, reverse=True)
     require(sha256(previous).hexdigest() == before_pin, f'wrong preimage SHA-256: {path}')
@@ -469,19 +501,29 @@ def restore(path, revised):
 def historical_bytes(root, path):
     """Read a historical preimage only after proving the nominated release exactly."""
     document = (root / path).read_bytes()
-    return restore(path, document) if path in PINS else document
+    return restore(path, document) if path in PINS or path in CAMPANELLA_PINS else document
 
 
 def historical_ref(path, document):
     """A Git base may precede EI09 or already contain its exact approved output."""
-    if path in PINS and sha256(document).hexdigest() == PINS[path][1]:
+    pins = PINS.get(path) or CAMPANELLA_PINS.get(path)
+    if pins and sha256(document).hexdigest() == pins[1]:
         return restore(path, document)
     return document
 
 
 def test_revision(path, before, revised):
     candidates = {'rollback': before, 'outside scope': revised + b'\n'}
-    for label, original, approved in PATCHES[path]:
+    patches = PATCHES.get(path) or CAMPANELLA_PATCHES[path]
+    if path in CAMPANELLA_PINS:
+        language, other = (b'en', b'it') if path.startswith('en/') else (b'it', b'en')
+        candidates['wrong language'] = revised.replace(b'<html lang="' + language + b'">',
+                                                       b'<html lang="' + other + b'">', 1)
+        fragment = patches[0][2].encode()
+        candidates['changed surrounding text'] = revised.replace(
+            fragment, fragment.replace(b'Solari', b' Solari', 1), 1
+        )
+    for label, original, approved in patches:
         fragment = approved.encode()
         candidates[label + ' reverted'] = revised.replace(fragment, original.encode(), 1)
         candidates[label + ' missing'] = revised.replace(fragment, b'', 1)
@@ -497,7 +539,7 @@ def test_revision(path, before, revised):
             continue
         raise AssertionError(f'EI09: accepted {label}: {path}')
 
-    label, _, approved = PATCHES[path][0]
+    label, _, approved = patches[0]
     fragment = approved.encode()
     for invalid in (b'', fragment * 2):
         changed = revised.replace(fragment, invalid, 1)
@@ -522,3 +564,15 @@ def verify_release(root, self_test=False):
         if self_test:
             tests += test_revision(path, before, revised)
     print(f'PASS EI09: 49 edits, 24 exact inversions; {tests} negative regressions')
+
+    require(CAMPANELLA_PINS.keys() == CAMPANELLA_PATCHES.keys()
+            and len(CAMPANELLA_PINS) == 2
+            and sum(map(len, CAMPANELLA_PATCHES.values())) == 10, 'unexpected Campanella scope')
+    campanella_tests = 0
+    for path in CAMPANELLA_PINS:
+        revised = (root / path).read_bytes()
+        before = subprocess.check_output(['git', 'show', f'{CAMPANELLA_BASELINE}:{path}'], cwd=root)
+        require(restore(path, revised) == before, f'Campanella preimage differs from frozen main: {path}')
+        if self_test:
+            campanella_tests += test_revision(path, before, revised)
+    print(f'PASS Campanella R3: 10 edits, 2 exact inversions; {campanella_tests} negative regressions')
