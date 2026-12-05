@@ -15,6 +15,7 @@ const assert = (condition, message) => {
 const read = (path) => readFile(join(root, path), 'utf8');
 
 const pages = [
+  { path: 'en/cerchi/triads/horizon-and-the-end-of-the-world/index.html', url: `${base}/en/cerchi/triads/horizon-and-the-end-of-the-world/`, it: `${base}/cerchi/triadi/orizzonte-e-fine-del-mondo/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/ernesto-de-martino-presence-inhabiting-the-world/index.html', url: `${base}/en/cerchi/guides/ernesto-de-martino-presence-inhabiting-the-world/`, it: `${base}/cerchi/guide/ernesto-de-martino-presenza-abitare-il-mondo/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/index.html', url: `${base}/en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/`, it: `${base}/cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/index.html', url: `${base}/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/`, it: `${base}/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/`, type: 'Article', breadcrumb: true },
@@ -83,6 +84,7 @@ const pages = [
 ];
 
 const italianPairs = [
+  { path: 'cerchi/triadi/orizzonte-e-fine-del-mondo/index.html', it: `${base}/cerchi/triadi/orizzonte-e-fine-del-mondo/`, en: `${base}/en/cerchi/triads/horizon-and-the-end-of-the-world/` },
   { path: 'cerchi/guide/ernesto-de-martino-presenza-abitare-il-mondo/index.html', it: `${base}/cerchi/guide/ernesto-de-martino-presenza-abitare-il-mondo/`, en: `${base}/en/cerchi/guides/ernesto-de-martino-presence-inhabiting-the-world/` },
   { path: 'cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/index.html', it: `${base}/cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/`, en: `${base}/en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/` },
   { path: 'cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/index.html', it: `${base}/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/`, en: `${base}/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/` },
