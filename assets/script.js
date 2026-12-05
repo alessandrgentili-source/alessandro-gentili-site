@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/": { it: "/cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/", en: "/en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/" },
+  "/en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/": { it: "/cerchi/guide/filippo-tommaso-marinetti-rivoluzione-sensibilita-futuro/", en: "/en/cerchi/guides/filippo-tommaso-marinetti-revolution-of-sensibility-future/" },
   "/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/": { it: "/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/", en: "/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/" },
   "/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/": { it: "/cerchi/guide/tommaso-campanella-natura-sapere-costruzione-del-mondo/", en: "/en/cerchi/guides/tommaso-campanella-nature-knowledge-making-of-the-world/" },
   "/cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/": { it: "/cerchi/guide/susan-sontag-immagini-responsabilita-sguardo/", en: "/en/cerchi/guides/susan-sontag-images-responsibility-of-looking/" },
