@@ -31,7 +31,7 @@
 .cerchi-triad-xvi .xvi-module dd { margin: 0 0 .65rem; }
 .cerchi-triad-xvi .xvi-module .xvi-table :is(th, td) { border-color: #687b85; }
 .cerchi-triad-xvi .xvi-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem),1fr)); gap: .55rem; }
-.cerchi-triad-xvi .xvi-fields label { display: grid; gap: .25rem; min-width: 0; align-content: start; }
+.cerchi-triad-xvi .xvi-fields label { display: grid; gap: .25rem; min-width: 0; align-content: space-between; }
 .cerchi-triad-xvi .xvi-module :is(select, button) {
   min-height: 44px;
   max-width: 100%;
@@ -100,4 +100,39 @@
   .cerchi-triad-xvi .xvi-module :is(.xvi-controls,.xvi-result) { display: none; }
   .cerchi-triad-xvi .xvi-table tr { break-inside: avoid; }
   .cerchi-triad-xvi .xvi-table :is(th, td) { padding: .32rem; }
+}
+
+.cerchi-triad-xvi .atlas-main .atlas-reading >
+:is(#fonti-e-nota-editoriale, #fonti-e-copyright) {
+  padding: 1.7rem;
+  background: #eee5d4;
+}
+
+.cerchi-triad-xvi .atlas-main .atlas-reading >
+:is(#fonti-e-nota-editoriale, #fonti-e-copyright) p {
+  font: 400 .9rem/1.8 system-ui, sans-serif;
+}
+
+@media screen and (width > 760px) {
+  .cerchi-triad-xvi [data-module="48"] [data-matrix] .xvi-table {
+    overflow-x: auto;
+  }
+
+  .cerchi-triad-xvi [data-module="48"] [data-matrix] .xvi-table::before {
+    content: "↔" / "";
+    display: block;
+    position: sticky;
+    inset-inline-start: 0;
+    padding-inline: .6rem;
+    color: #172f3d;
+    background: #eae0cc;
+    text-align: end;
+    line-height: 1.4;
+  }
+
+  .cerchi-triad-xvi [data-module="48"] [data-matrix] .xvi-table table {
+    min-inline-size: 1100px;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
 }
