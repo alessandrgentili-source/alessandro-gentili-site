@@ -549,15 +549,153 @@ def check_triad16_bundle(bundle):
     print("PASS Campanella: two exact line exclusions, 12 selectivity cases, other four sources unchanged")
 
 
+def check_triad17_profiles():
+    profiles = v.TRIAD17_APPROVED
+    expected = {(number, lang) for number in (49, 50, 51) for lang in ("it", "en")}
+    historical = v.TRIAD14_APPROVED.keys() | v.TRIAD15_APPROVED.keys() | v.TRIAD16_APPROVED.keys()
+    require(len(profiles) == 6 and {(p["number"], p["language"]) for p in profiles.values()} == expected,
+            "Expected six unique Triad XVII editions")
+    require(not (profiles.keys() & historical), "Triad XVII shadows a previous source hash")
+    require(len({p["slug"] for p in profiles.values()}) == 6, "Triad XVII paths must be unique")
+    for profile in profiles.values():
+        tail, lang = profile["final_headings"], profile["language"]
+        require(v.final_headings_valid(tail, lang, profile), "Pinned XVII closing rejected")
+        for changed in (tail[:-1], [tail[1], tail[0], *tail[2:]], [tail[0], *tail],
+                        [*tail[:-1], tail[-1] + " altered"]):
+            require(not v.final_headings_valid(changed, lang, profile), "Unapproved XVII tail accepted")
+    print("PASS Triad XVII: six named profiles and 24 final-sequence rejection cases")
+
+
+def check_triad17_bundle(bundle):
+    """Run the canonical Publisher and International gates on the private B delivery."""
+    import runpy
+    from shutil import copyfile
+
+    bundle = bundle.resolve()
+    candidate = bundle / "site"
+    editions = {e["edizione"]: e for e in json.loads((bundle / "MANIFEST.json").read_text())["edizioni"]}
+    require(set(editions) == {f"{p['number']}_{p['language'].upper()}" for p in v.TRIAD17_APPROVED.values()},
+            "Private B delivery needs all six named editions")
+    verify_new = runpy.run_path(str(ROOT / "tools/check-international-guide.py"))["verify_new"]
+
+    def overlay(baseline, draft, destination):
+        destination.mkdir()
+        entries = {p.name for p in baseline.iterdir() if not p.name.startswith(".")}
+        for name in sorted(entries | {p.name for p in draft.iterdir()}):
+            old, new, target = baseline / name, draft / name, destination / name
+            if old.is_dir() and new.is_dir():
+                overlay(old, new, target)
+            else:
+                target.symlink_to(new if new.exists() else old)
+
+    with tempfile.TemporaryDirectory(prefix="cerchi-xvii-draft-") as directory:
+        temp = Path(directory).resolve()
+        mirror = temp / "mirror"
+        overlay(ROOT, candidate, mirror)
+        international_root = temp / "international"
+        verify_new.__globals__["ROOT"] = international_root
+        rejected = 0
+        projection_rejections = 0
+        for key, entry in sorted(editions.items()):
+            page, cover, source = candidate / entry["html"], candidate / entry["cover"], bundle / entry["master"]
+            for name, file in (("html", page), ("cover", cover), ("master", source)):
+                require(hashlib.sha256(file.read_bytes()).hexdigest() == entry[f"sha256_{name}"],
+                        f"{key}: private {name} differs from its manifest")
+            number, lang = int(key[:2]), key[-2:].lower()
+            profile = v.approved_source_profile(source)
+            require(bool(profile and profile["number"] == number and profile["language"] == lang),
+                    f"{key}: approved master pin mismatch")
+            html = page.read_text(encoding="utf-8")
+            errors = v.validate(page, cover, source, mirror)
+            require(not errors, f"{key}: Publisher DRAFT rejected {errors}")
+            raw = source.read_bytes()
+            if "workflow_sha256" in profile:
+                lines = raw.splitlines(keepends=True)
+                preimage = lines[6]
+                offset = sum(map(len, lines[:6]))
+                editorial = v.source_text(source).encode("utf-8")
+                require(editorial[:offset] + preimage + editorial[offset:] == raw,
+                        f"{key}: workflow exclusion is not exactly invertible")
+            else:
+                require(v.source_text(source).encode("utf-8") == raw, f"{key}: master text changed")
+
+            wrong_master = temp / source.name
+            wrong_master.write_bytes(raw + b"\n")
+            wrong_cover = temp / cover.name
+            cover_bytes = cover.read_bytes()
+            wrong_cover.write_bytes(cover_bytes[:-1] + bytes([cover_bytes[-1] ^ 1]))
+            other = editions[f"{number}_{'IT' if lang == 'en' else 'EN'}"]
+            for bad_cover, bad_source, error in (
+                (cover, wrong_master, "Triad XVII requires"),
+                (wrong_cover, source, "Triad XVII cover"),
+                (cover, bundle / other["master"], "Triad XVII requires"),
+            ):
+                require(any(error in e for e in v.validate(page, bad_cover, bad_source, mirror)),
+                        f"{key}: Publisher accepted wrong source or cover")
+                rejected += 1
+            cases = (
+                (html.replace("<h1>", "<h1>Altered ", 1), "manuscript H1"),
+                (re.sub(r"(<td\b[^>]*>)", r"\1Altered ", html, count=1), "Atlas section"),
+                (re.sub(r'(<article class="item guide-section xvii-sources".*?</article>)(\s*)'
+                        r'(<article class="item guide-section".*?</article>)',
+                        r"\3\2\1", html, count=1, flags=re.S), "final sections"),
+                (html.replace('"text": "', '"text": "Altered ', 1), "FAQPage"),
+                (re.sub(r'(<nav class="guide-toc".*?<a[^>]*href=")#[^"]+',
+                        r"\1#unavailable", html, count=1, flags=re.S), "TOC"),
+            )
+            for changed, error in cases:
+                require(changed != html and any(error in e for e in
+                        v.validate(page, cover, source, mirror, historical_html=changed)),
+                        f"{key}: Publisher did not reject the intended mutation: {error}")
+                rejected += 1
+            changes = [html.replace(f' id="{anchor}"', "", 1) for anchor in profile.get("anchor_aliases", {})]
+            if "opening_ordinal" in profile:
+                opening = next(line for line in html.splitlines() if "data-atlas-opening " in line)
+                changes.append(html.replace(opening, opening.replace('">1. ', '">2. ', 1), 1))
+            for changed in changes:
+                require(changed != html and any("editorial fragment changed" in e for e in
+                        v.validate(page, cover, source, mirror, historical_html=changed)),
+                        f"{key}: Publisher accepted an altered editorial alias or ordinal")
+                projection_rejections += 1
+            print(f"PASS {key}: Publisher DRAFT, exact source and cover, eight targeted rejections")
+            if lang != "en":
+                continue
+            trial = international_root / entry["html"]
+            trial_cover = international_root / entry["cover"]
+            trial.parent.mkdir(parents=True, exist_ok=True)
+            trial_cover.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(page, trial)
+            copyfile(cover, trial_cover)
+            verify_new(trial)
+            for anchor in ("introduction", "sources"):
+                changed = html.replace(f'id="{anchor}"', f'id="altered-{anchor}"', 1)
+                require(changed != html, f"{key}: ineffective International fixture")
+                trial.write_text(changed, encoding="utf-8")
+                try:
+                    verify_new(trial)
+                except (AssertionError, SystemExit) as exc:
+                    require("opening and sources as static articles" in str(exc),
+                            f"{key}: unexpected International rejection: {exc}")
+                    rejected += 1
+                else:
+                    raise AssertionError(f"{key}: International accepted missing {anchor}")
+    require(rejected == 54, "Expected the 54 private B rejections")
+    print(f"PASS Triad XVII: {rejected} targeted negative cases, {projection_rejections} additional projection rejections")
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--self-test', action='store_true')
     parser.add_argument('--triad16-bundle', type=Path, help='Extracted private Triad XVI A2 bundle')
+    parser.add_argument('--triad17-bundle', type=Path, help='Extracted private Triad XVII B delivery')
     args = parser.parse_args()
     paths = verify()
     if args.self_test:
         self_test(*paths)
         check_triad15_profiles()
         check_triad16_profiles()
+        check_triad17_profiles()
     if args.triad16_bundle:
         check_triad16_bundle(args.triad16_bundle)
+    if args.triad17_bundle:
+        check_triad17_bundle(args.triad17_bundle)

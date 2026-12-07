@@ -273,9 +273,135 @@ TRIAD16_APPROVED = {
 }
 
 
+# Triad XVII: six approved manuscripts. Linked indexes keep their supplied
+# fragments, except for the exact International aliases recorded below.
+TRIAD17_APPROVED = {
+    "12a573acad273f359483bb6ee3914fffc7edfa716512e06df4c1141bdcaaa3a8": {
+        "number": 49,
+        "language": "it",
+        "slug": "alessandro-volta-elettricita-strumenti-costruzione-prova",
+        "cover_name": "cerchi-guida-49-alessandro-volta-elettricita-strumenti-costruzione-prova-it-1600x900.webp",
+        "cover_sha256": "d8446187798115f01f951d79de8a45d0af081842f69ec208c1307ae410bc4c20",
+        "opening_heading": "Una macchina, due conoscenze",
+        "index_heading": "## 2. Indice",
+        "final_headings": [
+            "Fonti e nota editoriale",
+            "Prosegui la lettura",
+            "Il posto della domanda",
+        ],
+        "toc_aliases": {},
+        "preserve_table_ordinals": True,
+        "linked_index": 28,
+        "opening_ordinal": 1,
+        "workflow_sha256": "dce805c48929a60e88122b5ddd356c0da53c5c6910bbadee3061105ff6e2333f",
+        "faq_heading": "FAQ — Domande frequenti su Alessandro Volta",
+    },
+    "90b54a6c99ba2a5b7d18dd81741ea03698ba02f755cf4ab9ad6885611a057836": {
+        "number": 49,
+        "language": "en",
+        "slug": "alessandro-volta-electricity-instruments-experimental-evidence",
+        "cover_name": "cerchi-guida-49-alessandro-volta-electricity-instruments-experimental-evidence-en-1600x900.webp",
+        "cover_sha256": "6b94acc70fdbca59b322bbf6646fe4cf91d5413637701c0396a32e0dbcda5896",
+        "opening_heading": "One instrument, two kinds of knowledge",
+        "index_heading": "## 2. Contents",
+        "final_headings": [
+            "Sources and editorial note",
+            "Continue reading",
+            "Where the question belongs",
+        ],
+        "toc_aliases": {},
+        "preserve_table_ordinals": True,
+        "linked_index": 28,
+        "opening_ordinal": 1,
+        "workflow_sha256": "d43ac334e9a3ec128d6652a0a8f509acdeb8ab018fbc7e377c6f4c216aaf1bf3",
+        "faq_heading": "FAQ — Frequently asked questions about Alessandro Volta",
+        "anchor_aliases": {
+            "1-one-instrument-two-kinds-of-knowledge": "introduction",
+            "27-sources-and-editorial-note": "sources",
+        },
+    },
+    "ac77acf46e7275f125ea0a30491e47ef074ec201f9a4faef50be415e9eb16449": {
+        "number": 50,
+        "language": "it",
+        "slug": "gilbert-simondon-genesi-oggetti-cultura-tecnica",
+        "cover_name": "cerchi-guida-50-gilbert-simondon-genesi-oggetti-cultura-tecnica-it-1600x900.webp",
+        "cover_sha256": "0ade3a6fb69dcaab53e971cc82950fefc98a38615c16948835c7ab92cffea001",
+        "opening_heading": "Introduzione — La forma che lavora",
+        "index_heading": "## Indice",
+        "final_headings": [
+            "Fonti e copyright",
+            "Il pensiero in dialogo — Saggi di Alessandro Gentili",
+            "Prosegui la lettura — Autori e Triade XVII",
+            "Chiusura editoriale",
+        ],
+        "toc_aliases": {},
+        "preserve_table_ordinals": True,
+        "h2_subtitle": True,
+    },
+    "5625ee9d0db86600a4540f784ed92187773bf116296238ec753f0ba28003ffc8": {
+        "number": 50,
+        "language": "en",
+        "slug": "gilbert-simondon-genesis-technical-objects-technical-culture",
+        "cover_name": "cerchi-guida-50-gilbert-simondon-genesis-technical-objects-technical-culture-en-1600x900.webp",
+        "cover_sha256": "8fe5759acde71d03ffa0904770bad92629ecb7ac2f2b72c6c40680aafb0f50a8",
+        "opening_heading": "Introduction — Form at Work",
+        "index_heading": "## Contents",
+        "final_headings": [
+            "Sources and copyright",
+            "Thought in dialogue — Essays by Alessandro Gentili",
+            "Further reading — Authors and Triad XVII",
+            "Closing reflection",
+        ],
+        "toc_aliases": {},
+        "preserve_table_ordinals": True,
+        "h2_subtitle": True,
+    },
+    "f1f84c6e94cf2abb7df1ecf38ec492d87885b1c117857d4ffd781c636e4118dd": {
+        "number": 51,
+        "language": "it",
+        "slug": "ivan-illich-strumenti-autonomia-monopolio-radicale",
+        "cover_name": "cerchi-guida-51-ivan-illich-strumenti-autonomia-monopolio-radicale-it-1600x900.webp",
+        "cover_sha256": "45e331f5f574251e4f264925ea5c1d9f56d1fad8a559d7bd267795aec3437ea0",
+        "opening_heading": "Introduzione — La città dopo l’automobile",
+        "index_heading": "## Indice della guida",
+        "final_headings": [
+            "Fonti e riferimenti",
+            "Il pensiero in dialogo",
+            "Prosegui la lettura",
+            "La durata di una possibilità",
+        ],
+        "toc_aliases": {},
+        "preserve_table_ordinals": True,
+        "linked_index": 34,
+    },
+    "c8e0ceb58185033b1534827d2dd301a11fa87dac325b8dff97420262509230a7": {
+        "number": 51,
+        "language": "en",
+        "slug": "ivan-illich-tools-autonomy-radical-monopoly",
+        "cover_name": "cerchi-guida-51-ivan-illich-tools-autonomy-radical-monopoly-en-1600x900.webp",
+        "cover_sha256": "951e08e7a473664a20befba29697127e3a2693f697b912ae0cc1d310251362f2",
+        "opening_heading": "Introduction — The city after the automobile",
+        "index_heading": "## Contents",
+        "final_headings": [
+            "Sources and references",
+            "Thinking in dialogue",
+            "Further reading",
+            "How long a possibility lasts",
+        ],
+        "toc_aliases": {},
+        "preserve_table_ordinals": True,
+        "linked_index": 34,
+        "anchor_aliases": {
+            "sources-and-references": "sources",
+        },
+    },
+}
+
+
 def approved_source_profile(source):
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
-    return TRIAD14_APPROVED.get(digest) or TRIAD15_APPROVED.get(digest) or TRIAD16_APPROVED.get(digest)
+    return (TRIAD14_APPROVED.get(digest) or TRIAD15_APPROVED.get(digest)
+            or TRIAD16_APPROVED.get(digest) or TRIAD17_APPROVED.get(digest))
 
 
 def source_text(source):
@@ -296,6 +422,16 @@ def source_text(source):
             raise ValueError("pinned manuscript workflow line does not match the approved layout")
         del lines[3]
         text = "".join(lines)
+    if profile and "workflow_sha256" in profile:
+        # Volta has one approved archival blockquote at line seven. Pin the
+        # exact UTF-8 bytes including the line ending and reject ambiguity.
+        lines = source.read_bytes().splitlines(keepends=True)
+        matches = [i for i, line in enumerate(lines)
+                   if hashlib.sha256(line).hexdigest() == profile["workflow_sha256"]]
+        if matches != [6]:
+            raise ValueError("pinned Volta workflow line does not match the approved layout")
+        del lines[6]
+        return b"".join(lines).decode("utf-8")
     return text
 
 
@@ -435,7 +571,8 @@ def manuscript_blocks(lines, *, preserve_table_ordinals=False):
 def manuscript_opening_heading(line, profile):
     named = profile.get("opening_heading")
     if named:
-        return line == f"## {named}"
+        ordinal = f'{profile["opening_ordinal"]}. ' if "opening_ordinal" in profile else ""
+        return line == f"## {ordinal}{named}"
     return bool(re.fullmatch(r"##\s+(?:Introduzione|Introduction)(?:\s*[—:–-].*)?", line, re.I))
 
 
@@ -443,6 +580,34 @@ def is_faq_heading(heading, profile):
     return heading == profile.get("faq_heading") or toc_key(heading) in {
         toc_key("FAQ"), toc_key("Domande frequenti"), toc_key("Frequently asked questions")
     }
+
+
+def manuscript_index(lines, profile):
+    """Read the visible index labels and the original fragments, if supplied."""
+    entries = []
+    supplied = profile.get("linked_index")
+    for line in lines:
+        if not line.strip() or line.strip() == "---":
+            continue
+        if supplied:
+            match = re.fullmatch(r"\s*- \[(.+)\]\(#([^\s)]+)\)\s*", line)
+            if not match:
+                raise ValueError("pinned linked index requires a label and local fragment")
+            entries.append((markdown_plain(match[1]), unquote(match[2])))
+        else:
+            match = re.fullmatch(r"\s*(\d+)\.\s+(.+?)\s*", line)
+            if not match or int(match[1]) != len(entries) + 1:
+                raise ValueError("manuscript index must be a consecutive numbered list")
+            entries.append((markdown_plain(match[2]), None))
+    if supplied and (len(entries) != supplied or len({anchor for _, anchor in entries}) != supplied):
+        raise ValueError("pinned linked index length or fragment uniqueness differs")
+    if "opening_ordinal" in profile:
+        ordinals = [re.match(r"(\d+)\. ", label) for label, _ in entries]
+        if [int(m[1]) if m else None for m in ordinals] != [1, *range(3, 30)]:
+            raise ValueError("pinned Volta index ordinals differ")
+    if not entries:
+        raise ValueError("manuscript index is empty")
+    return entries
 
 
 def manuscript_structure(source):
@@ -462,11 +627,12 @@ def manuscript_structure(source):
     if subtitle_at is None:
         raise ValueError("full manuscript needs a subtitle after its H1")
     subtitle_line = lines[subtitle_at].strip()
-    if re.fullmatch(r"## (?!#).+", subtitle_line):
+    h2_subtitle = re.fullmatch(r"## (?!#).+", subtitle_line)
+    if h2_subtitle and not profile.get("h2_subtitle"):
         subtitle = markdown_plain(subtitle_line[3:])
         intro_start = subtitle_at + 1
-    elif re.fullmatch(r"(?:\*\*.+\*\*|\*.+\*|__.+__|_.+_)", subtitle_line):
-        subtitle = markdown_plain(subtitle_line)
+    elif h2_subtitle or re.fullmatch(r"(?:\*\*.+\*\*|\*.+\*|__.+__|_.+_)", subtitle_line):
+        subtitle = markdown_plain(subtitle_line[3:] if h2_subtitle else subtitle_line)
         intro_heading_at = next((i for i in range(subtitle_at + 1, len(lines))
                                  if manuscript_opening_heading(lines[i].strip(), profile)), None)
         if intro_heading_at is None:
@@ -509,16 +675,13 @@ def manuscript_structure(source):
         intro = intro[1:]
     if contents_first and not intro:
         raise ValueError("contents-first layout needs nonempty introductory prose")
-    index = []
-    for line in index_lines:
-        if not line.strip() or line.strip() == "---":
-            continue
-        match = re.fullmatch(r"\s*(\d+)\.\s+(.+?)\s*", line)
-        if not match or int(match.group(1)) != len(index) + 1:
-            raise ValueError("manuscript index must be a consecutive numbered list")
-        index.append(markdown_plain(match.group(2)))
-    if not index:
-        raise ValueError("manuscript index is empty")
+    entries = manuscript_index(index_lines, profile)
+    if "opening_ordinal" in profile:
+        opening_label, _ = entries.pop(0)
+        if re.sub(r"^1\. ", "", opening_label) != profile["opening_heading"]:
+            raise ValueError("pinned Volta index opening label differs")
+    index = [re.sub(r"^\d+[.)]\s*", "", label) if profile.get("linked_index") else label
+             for label, _ in entries]
     sections = []
     preserve_table_ordinals = profile.get("preserve_table_ordinals", False)
     starts = [i for i in range(first_section, len(lines)) if re.match(r"^## (?!#)", lines[i])]
@@ -631,7 +794,7 @@ def final_headings_valid(headings, language="it", approved_profile=None):
     """
     if approved_profile and approved_profile["language"] == language:
         expected = approved_profile["final_headings"]
-        if approved_profile["number"] in {43, 44, 45, 46, 47, 48}:
+        if approved_profile["number"] in {43, 44, 45, 46, 47, 48, 49, 50, 51}:
             return (list(headings[-len(expected):]) == expected
                     and not any(heading in expected for heading in headings[:-len(expected)]))
         if list(headings[-3:]) == expected:
@@ -844,6 +1007,14 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
     if approved_profile and approved_profile["number"] in {43, 44, 45, 46, 47, 48}:
         require(approved_profile["number"] == number and approved_profile["language"] == language,
                 f"Triad {(approved_profile['number'] - 1) // 3 + 1} master must match its guide number and language")
+    xvii = (number in {49, 50, 51} or (approved_profile or {}).get("slug") is not None
+            or any(p["slug"] == slug for p in TRIAD17_APPROVED.values()))
+    if xvii:
+        require(bool(atlas and approved_profile and approved_profile.get("slug") == slug
+                     and approved_profile["number"] == number and approved_profile["language"] == language),
+                "Triad XVII requires the hash-pinned master at its approved number, language and path")
+        require(approved_cover_matches(approved_profile, cover, number, language),
+                "Triad XVII cover must match the approved original filename and SHA-256")
     name_match = COVER_NAME.fullmatch(cover.name)
     require(bool(name_match and number is not None and int(name_match.group(1)) == number)
             or (number == 41 and approved_cover_matches(approved_profile, cover, number, language)), "cover filename must use the standard guide number and 1600x900 WebP naming")
@@ -1019,6 +1190,9 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
                 visible_answers[question].append(visible_text(node))
         require(isinstance(entries, list) and len(entries) == len(visible_answers), "Atlas FAQ entries must be unique and complete")
         if isinstance(entries, list):
+            if xvii:
+                require([normalized(e.get("name", "")) for e in entries if isinstance(e, dict)]
+                        == list(visible_answers), "Triad XVII FAQPage questions must follow the visible order")
             for entry in entries:
                 if isinstance(entry, dict) and isinstance(entry.get("acceptedAnswer"), dict):
                     question = normalized(entry.get("name", ""))
@@ -1167,6 +1341,26 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
                 source_lines = source_text(source).splitlines()
                 opening_heading = next((markdown_plain(line[3:]) for line in source_lines if manuscript_opening_heading(line, approved_profile or {})),
                                        next((markdown_plain(line[3:]) for line in source_lines if line.startswith("## ")), ""))
+                if (approved_profile or {}).get("opening_ordinal"):
+                    opening_heading = re.sub(r"^1\. ", "", opening_heading)
+                if (approved_profile or {}).get("linked_index") and len(tocs) == 1:
+                    start = source_lines.index(approved_profile["index_heading"]) + 1
+                    end = next(i for i in range(start, len(source_lines)) if source_lines[i].startswith("## "))
+                    supplied = manuscript_index(source_lines[start:end], approved_profile)
+                    linked = list(tocs[0].find("a"))
+                    matching_sections = sections if approved_profile.get("opening_ordinal") else sections[1:]
+                    require(len(linked) == len(supplied), "Triad XVII must retain all linked contents entries")
+                    if approved_profile.get("opening_ordinal"):
+                        require(bool(linked and "data-atlas-opening" in linked[0].attrs),
+                                "Volta must keep its numbered opening in the index")
+                    aliases = approved_profile.get("anchor_aliases", {})
+                    for (label, anchor), link, section in zip(supplied, linked, matching_sections):
+                        target = aliases.get(anchor, anchor)
+                        heading = next(section.find("h2"), None)
+                        require(normalized(content(link)) == label and link.attrs.get("href") == "#" + target
+                                and section.attrs.get("id") == target
+                                and (target == anchor or (heading and heading.attrs.get("id") == anchor)),
+                                f"Triad XVII contents label or editorial fragment changed: #{anchor}")
                 require(bool(headings) and editorial_text_key(headings[0]) == editorial_text_key(opening_heading),
                         "Atlas introduction heading differs from the manuscript")
                 def editorial_only(section):
