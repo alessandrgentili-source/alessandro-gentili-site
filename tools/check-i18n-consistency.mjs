@@ -15,6 +15,7 @@ const assert = (condition, message) => {
 const read = (path) => readFile(join(root, path), 'utf8');
 
 const pages = [
+  { path: 'en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/index.html', url: `${base}/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/`, it: `${base}/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/index.html', url: `${base}/en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/`, it: `${base}/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/index.html', url: `${base}/en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/`, it: `${base}/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/triads/horizon-and-the-end-of-the-world/index.html', url: `${base}/en/cerchi/triads/horizon-and-the-end-of-the-world/`, it: `${base}/cerchi/triadi/orizzonte-e-fine-del-mondo/`, type: 'Article', breadcrumb: true },
@@ -86,6 +87,7 @@ const pages = [
 ];
 
 const italianPairs = [
+  { path: 'cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/index.html', it: `${base}/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/`, en: `${base}/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/` },
   { path: 'cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/index.html', it: `${base}/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/`, en: `${base}/en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/` },
   { path: 'cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/index.html', it: `${base}/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/`, en: `${base}/en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/` },
   { path: 'cerchi/triadi/orizzonte-e-fine-del-mondo/index.html', it: `${base}/cerchi/triadi/orizzonte-e-fine-del-mondo/`, en: `${base}/en/cerchi/triads/horizon-and-the-end-of-the-world/` },
@@ -154,7 +156,6 @@ const italianPairs = [
 // Every published page must have an explicit language decision; new guides cannot
 // silently fall outside this inventory. IT-only is valid and does not imply a future URL.
 const italianOnlyGuides = [
-  'cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/index.html',
 ];
 const collectHtml = async (directory) => {
   const result = [];
