@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/": { it: "/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/", en: "/en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/" },
+  "/en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/": { it: "/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/", en: "/en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/" },
   "/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/": { it: "/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/", en: "/en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/" },
   "/en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/": { it: "/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/", en: "/en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/" },
   "/cerchi/triadi/orizzonte-e-fine-del-mondo/": { it: "/cerchi/triadi/orizzonte-e-fine-del-mondo/", en: "/en/cerchi/triads/horizon-and-the-end-of-the-world/" },
