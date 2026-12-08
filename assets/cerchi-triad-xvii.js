@@ -55,7 +55,7 @@
     for (const name of ['first', 'second']) field(name).addEventListener('change', pairChange);
     form.querySelector('[data-compare]').addEventListener('click', render);
     form.querySelector('[data-reverse]').addEventListener('click', () => { reverse(); render(); });
-    form.addEventListener('reset', () => queueMicrotask(reset));
+    form.addEventListener('reset', () => setTimeout(reset, 0));
   }
 
   status.hidden = false;
