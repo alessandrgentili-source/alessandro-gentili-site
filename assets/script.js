@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/": { it: "/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/", en: "/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/" },
+  "/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/": { it: "/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/", en: "/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/" },
   "/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/": { it: "/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/", en: "/en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/" },
   "/en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/": { it: "/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/", en: "/en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/" },
   "/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/": { it: "/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/", en: "/en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/" },
