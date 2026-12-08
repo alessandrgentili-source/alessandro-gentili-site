@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/": { it: "/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/", en: "/en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/" },
+  "/en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/": { it: "/cerchi/guide/alessandro-volta-elettricita-strumenti-costruzione-prova/", en: "/en/cerchi/guides/alessandro-volta-electricity-instruments-experimental-evidence/" },
   "/cerchi/triadi/orizzonte-e-fine-del-mondo/": { it: "/cerchi/triadi/orizzonte-e-fine-del-mondo/", en: "/en/cerchi/triads/horizon-and-the-end-of-the-world/" },
   "/en/cerchi/triads/horizon-and-the-end-of-the-world/": { it: "/cerchi/triadi/orizzonte-e-fine-del-mondo/", en: "/en/cerchi/triads/horizon-and-the-end-of-the-world/" },
   "/cerchi/guide/ernesto-de-martino-presenza-abitare-il-mondo/": { it: "/cerchi/guide/ernesto-de-martino-presenza-abitare-il-mondo/", en: "/en/cerchi/guides/ernesto-de-martino-presence-inhabiting-the-world/" },
