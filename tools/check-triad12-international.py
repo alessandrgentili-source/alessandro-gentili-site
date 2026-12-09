@@ -1362,6 +1362,7 @@ def restore_triad16_index(markup, language):
 
 
 def triad15_count_view(markup, path):
+    markup = triad17_historical_view(path, markup)
     before = frozen(path, TRIAD16_BASE).decode()
     return triad15_restore(markup, 'data-corpus-count="en-triads">16', 'data-corpus-count="en-triads">15',
                           before.count('data-corpus-count="en-triads">15'))
@@ -1372,6 +1373,101 @@ def verify_triad16_assets(data, read_bytes):
             'Triad XVI cover changed: ' + data['cover'])
     for guide in data['guides']:
         require(read_bytes(guide) == frozen(guide, TRIAD16_BASE), 'Triad XVI guide changed: ' + guide)
+
+
+
+TRIAD17_BASE = '7a6a859bc046b9041cfea5d9efbcabf58680bc3a'
+# For each nominated file: D6 hash, XVII hash and exact old/new line spans.
+TRIAD17 = {'archivio.html': ('d55a180c0240f27ffd09c7aa2c94ee49ba867581f99f253b4548710fbcc97f0d',
+                   '81f03d440c37961c5ebecb8069f79bf1c3a6a41676c7bc296b24eb05c58682bd',
+                   [(171, 172, 171, 172), (200, 201, 200, 201)]),
+ 'assets/script.js': ('cd84ef65cd186b5e5bdd5441bfee0f1406f146be5709738efab965f84753d2bf',
+                      '9c20901f006a8c3aa46d5a3aec12f743aae00eda0b1bd90dd799c71503e9c8cc',
+                      [(267, 267, 267, 268), (268, 268, 269, 270)]),
+ 'cerchi/index.html': ('f005b0cce7cd1738394b02ab661cac8cf5a103b12e85a7291e643f43edd48666',
+                       'b1609bbdac1b254c68167d80a5d198847e0deb3b37cef7954fa0a7786d40dff4',
+                       [(66, 67, 66, 67), (69, 70, 69, 70), (71, 72, 71, 72)]),
+ 'cerchi/triadi/index.html': ('ec2fd14187640d1e9ac7f802c401ddef2b99bfa3505554eb7454f94ff471ab97',
+                              'e439abea327e4e22d64388f5a6fbe53d6528ef0acd28dee8ae3bfcc40299647b',
+                              [(5, 7, 5, 7),
+                               (11, 13, 11, 13),
+                               (17, 19, 17, 19),
+                               (26, 27, 26, 27),
+                               (76, 77, 76, 80),
+                               (78, 79, 81, 82),
+                               (109, 110, 112, 132),
+                               (416, 417, 438, 439),
+                               (436, 437, 458, 461)]),
+ 'cerchi/triadi/uomo-e-destino-degli-strumenti/index.html': (None,
+                                                             'fd1aa81c6106494a64e7f55afde6c5e8205f9dd6324610ecf00755bd19b67805',
+                                                             []),
+ 'en/cerchi/index.html': ('d9ca04d2abf3e5b7249e34c2f485ce513422ad99f879bd14de2415689ccb1d35',
+                          '35576fa31d3d51193ce55b60dbc1221777b2719abec33e5f59cd5fdc3cf9fc2c',
+                          [(61, 62, 61, 62), (151, 153, 151, 153)]),
+ 'en/cerchi/triads/humanity-and-the-fate-of-tools/index.html': (None,
+                                                                'c1db2da8cf2b222e5c600270b2a4093ffee75dfc040df8cc743d3b9ce2c929df',
+                                                                []),
+ 'en/cerchi/triads/index.html': ('c5ac9059b215d582be46f4f24a88afe1c9aac80041911491b2bdee353518ddc6',
+                                 '61004f69c6d05ff340817b96481adb517a18d7a347f0e6b6a099f24231ac54ce',
+                                 [(5, 7, 5, 7),
+                                  (11, 13, 11, 13),
+                                  (18, 20, 18, 20),
+                                  (25, 26, 25, 26),
+                                  (273, 273, 273, 288),
+                                  (275, 276, 290, 291),
+                                  (291, 292, 306, 307),
+                                  (295, 296, 310, 311),
+                                  (297, 297, 312, 313),
+                                  (316, 316, 332, 344)]),
+ 'en/index.html': ('4ea30511cd175e4903f1f89a1c150de552b7e11e7d59d0082c621c5015bc8c0a',
+                   'ca8e168f66abce77057597773269f9114ec383608fbd7c7505d7074e507a9b5b',
+                   [(65, 66, 65, 66), (149, 150, 149, 150), (212, 213, 212, 213)]),
+ 'llms.txt': ('bb53fff9459656865c78e6dc6d1007a27c9eaa7689957eb5167596c178668955',
+              '0d72ccd58cc2615f9591908aacbf33f2a01d267b6c470145300ff1d82cd4b7c6',
+              [(125, 127, 125, 127), (128, 129, 128, 129), (134, 135, 134, 135), (149, 149, 149, 151)]),
+ 'sitemap.xml': ('ef198e2ed439ee2a1d9cf066754f50ce44e03f0dc228c13e56d5c7f812a1df40',
+                 '9bf398bcacdf8c5d227424ac3158c3712fa4dfbdc53cc729f821d0b20d4a17f4',
+                 [(543, 543, 543, 545)]),
+ 'tools/check-i18n-consistency.mjs': ('6ef99b2835b15d6aace68a118d27c68c0781bf5dfdfef467568c69d79eaaf468',
+                                      '1db205ab54d826e40deb051f548e91871f3b51f2b194baa2e3e34ce113c7d17b',
+                                      [(21, 21, 21, 22), (93, 93, 94, 95)])}
+
+
+def restore_triad17(path, candidate):
+    old_sha, new_sha, spans = TRIAD17[path]
+    require(hashlib.sha256(candidate).hexdigest() == new_sha, 'Triad XVII candidate changed: ' + path)
+    if old_sha is None:
+        return None
+
+    before = frozen(path, TRIAD17_BASE)
+    require(hashlib.sha256(before).hexdigest() == old_sha, 'Triad XVII D6 preimage changed: ' + path)
+    previous = before.splitlines(keepends=True)
+    restored = candidate.splitlines(keepends=True)
+    for old_start, old_end, new_start, new_end in reversed(spans):
+        restored[new_start:new_end] = previous[old_start:old_end]
+    data = b''.join(restored)
+    require(data == before, 'Triad XVII inversion did not restore D6: ' + path)
+    return data
+
+
+def triad17_historical_view(path, markup):
+    return restore_triad17(path, markup.encode()).decode()
+
+
+def verify_triad17_release(self_test):
+    for path in TRIAD17:
+        candidate = (ROOT / path).read_bytes()
+        restore_triad17(path, candidate)
+        if self_test:
+            try:
+                restore_triad17(path, candidate + b'\n')
+            except AssertionError as error:
+                require(str(error) == 'Triad XVII candidate changed: ' + path,
+                        'Unexpected Triad XVII rejection: ' + str(error))
+            else:
+                raise AssertionError('Triad XVII accepted mutation: ' + path)
+    tests = len(TRIAD17) if self_test else 0
+    print(f'PASS Triad XVII: two pinned readings and exact D6 catalog preimages; {tests} rejected mutations.')
 
 
 def verify_triad16_release(self_test):
@@ -1393,7 +1489,7 @@ def verify_triad16_release(self_test):
         def read_bytes(path):
             return (ROOT / path).read_bytes()
 
-        markup = (ROOT / data['index']).read_text()
+        markup = triad17_historical_view(data['index'], (ROOT / data['index']).read_text())
         reading = (ROOT / data['page']).read_text()
         results[language] = restore_triad16_index(markup, language)
         verify_triad16_reading(reading, language)
@@ -1445,6 +1541,7 @@ def verify_triad16_release(self_test):
 
 
 def check(source, self_test):
+    verify_triad17_release(self_test)
     ei09.verify_release(ROOT, self_test)
     ei07.verify_release(ROOT, self_test)
     ei08.verify_release(ROOT, self_test)
@@ -1515,7 +1612,7 @@ def check(source, self_test):
         require('italian-path-in-progress' not in text, 'Provisional reference remains: ' + path)
     themes = (ROOT / 'en/themes/index.html').read_text()
     require(len(re.findall(r'<article class="theme-(?:foundation|bridge)\b', themes)) == 11, 'Thematic path count must remain eleven')
-    llms = (ROOT / 'llms.txt').read_text()
+    llms = triad17_historical_view('llms.txt', (ROOT / 'llms.txt').read_text())
     for label in ('Italian triads', 'English triad reading paths'):
         llms = triad15_restore(llms, label + ': 16', label + ': 15')
     require(re.findall(r'^- (?:Italian triads|English triad reading paths): (\d+)$', llms, re.M) == ['15', '15'],
