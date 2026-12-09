@@ -1,5 +1,6 @@
 """Preserve Triads I–XIV and verify the exact approved bilingual Triad XV release."""
 import argparse
+from datetime import date
 from functools import lru_cache
 from itertools import combinations
 import hashlib
@@ -11,6 +12,7 @@ import re
 from runpy import run_path
 import subprocess
 from urllib.parse import urljoin, urlparse
+import xml.etree.ElementTree as ET
 
 import cerchi_ei06b as ei06b
 import cerchi_ei07 as ei07
@@ -1108,7 +1110,7 @@ def verify_triad15_release(indices):
     )
 
 
-def test_triad15(indices):
+def test_triad15(indices, triad17_catalogs):
     tests = 0
 
     def reject(check, original, changed, reason):
@@ -1205,7 +1207,7 @@ def test_triad15(indices):
                    original, original + b'\n', reason + asset)
 
     for path in ('en/cerchi/index.html', 'en/index.html', 'archivio.html'):
-        text = triad15_count_view((ROOT / path).read_text(), path)
+        text = triad15_count_view(path, triad17_catalogs)
         reject(lambda candidate: verify_triad15_count(candidate, path), text,
                text.replace('data-corpus-count="en-triads">15', 'data-corpus-count="en-triads">14', 1), 'Triad XV count stale')
     return tests
@@ -1361,8 +1363,9 @@ def restore_triad16_index(markup, language):
     return markup
 
 
-def triad15_count_view(markup, path):
-    markup = triad17_historical_view(path, markup)
+def triad15_count_view(path, triad17_catalogs):
+    candidate = triad17_catalogs[path].decode() if path in triad17_catalogs else (ROOT / path).read_text()
+    markup = triad17_historical_view(path, candidate)
     before = frozen(path, TRIAD16_BASE).decode()
     return triad15_restore(markup, 'data-corpus-count="en-triads">16', 'data-corpus-count="en-triads">15',
                           before.count('data-corpus-count="en-triads">15'))
@@ -1433,6 +1436,110 @@ TRIAD17 = {'archivio.html': ('d55a180c0240f27ffd09c7aa2c94ee49ba867581f99f253b45
                                       [(21, 21, 21, 22), (93, 93, 94, 95)])}
 
 
+TRIAD17_RELEASE = 'fc09d9316e924c22878d9d16de56f559cf774026'
+ESSAY_ROUTE = rb'saggi/[a-z0-9]+(?:-[a-z0-9]+)*(?:\.html|/)'
+ESSAY_ARCHIVE_ENTRY = re.compile(
+    rb'^        <article class="archive-entry" data-archive-item data-category="saggi"'
+    rb'(?: data-essay-number="(?P<number>[1-9][0-9]*)")?>\n'
+    rb'          <div><h3>(?(number)<span class="entry-number" aria-label="Saggio (?P=number)">'
+    rb'(?P=number)</span> )<a href="(?P<route>' + ESSAY_ROUTE + rb')">(?P<title>[^<>\n]+)</a></h3>'
+    rb'<p class="meta">[^<>\n]+</p></div>\n'
+    rb'          (?:<a class="entry-link" href="(?P=route)">Leggi il saggio</a>|'
+    rb'<div class="actions"><a class="entry-link" href="(?P=route)">Leggi il saggio</a>'
+    rb'<a class="entry-link" href="https://medium\.com/[^"<>\s]+" target="_blank" rel="noopener noreferrer">'
+    rb'Medium \xe2\x86\x97</a></div>)\n'
+    rb'        </article>\n',
+    re.M,
+)
+SITE_ORIGIN = 'https://alessandro-gentili.it/'
+ESSAY_SITEMAP_ENTRY = re.compile(
+    rb'^  <url>[ \t\n]*<loc>https://alessandro-gentili\.it/(?P<route>' + ESSAY_ROUTE +
+    rb')</loc>[ \t\n]*<lastmod>(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})</lastmod>[ \t\n]*</url>\n',
+    re.M,
+)
+SITEMAP_NS = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+
+
+def project_triad17_catalogs(archive, sitemap, read_essay):
+    """Strip only checked essay additions and recover both exact XVII catalogs."""
+    historic_archive = frozen('archivio.html', TRIAD17_RELEASE)
+    historic_sitemap = frozen('sitemap.xml', TRIAD17_RELEASE)
+    historic_routes = set(re.findall(rb'href="(' + ESSAY_ROUTE + rb')"', historic_archive))
+    historic_routes.update(re.findall(rb'<loc>https://alessandro-gentili\.it/(' + ESSAY_ROUTE + rb')</loc>',
+                                      historic_sitemap))
+
+    def project(path, data, historic, pattern):
+        additions = {}
+
+        def remove_addition(match):
+            route = match['route']
+            if route in historic_routes:
+                return match[0]
+            require(route not in additions, 'Duplicate new essay entry in ' + path + ': ' + route.decode())
+            additions[route] = match
+            return b''
+
+        require(pattern.sub(remove_addition, data) == historic, 'Triad XVII catalog changed outside essay additions: ' + path)
+        return additions
+
+    entries = project('archivio.html', archive, historic_archive, ESSAY_ARCHIVE_ENTRY)
+    urls = project('sitemap.xml', sitemap, historic_sitemap, ESSAY_SITEMAP_ENTRY)
+    require(entries.keys() == urls.keys(), 'New essays must have matching archive and sitemap entries')
+    projected = {'archivio.html': historic_archive, 'sitemap.xml': historic_sitemap}
+    if not entries:
+        return projected
+
+    archive_tree = v.Tree(archive.decode())
+    sections = [node for node in archive_tree.root.find('section') if node.attrs.get('aria-labelledby') == 'saggi']
+    require(len(sections) == 1, 'Expected one Saggi archive section')
+    direct_archive_routes = [
+        link.attrs.get('href') for entry in sections[0].children
+        if isinstance(entry, v.Node) and entry.tag == 'article' and entry.attrs.get('data-category') == 'saggi'
+        for heading in entry.find('h3') for link in heading.find('a')
+    ]
+    sitemap_tree = ET.fromstring(sitemap)
+    require(sitemap_tree.tag == '{' + SITEMAP_NS['s'] + '}urlset', 'Invalid sitemap root')
+    sitemap_urls = [node.findtext('s:loc', namespaces=SITEMAP_NS)
+                    for node in sitemap_tree.findall('s:url', SITEMAP_NS)]
+    numbers = re.findall(rb'data-essay-number="([0-9]+)"', archive)
+    require(numbers == sorted(set(numbers), key=int, reverse=True), 'Invalid or duplicate archive essay numbers')
+
+    for route, entry in entries.items():
+        relative = route.decode()
+        canonical = SITE_ORIGIN + relative
+        require(direct_archive_routes.count(relative) == 1, 'New essay must be a direct Saggi archive entry: ' + relative)
+        require(sitemap_urls.count(canonical) == 1, 'New essay must have a unique top-level sitemap URL: ' + relative)
+        numbered_route = re.fullmatch(rb'saggi/saggio-([1-9][0-9]*)-.+', route)
+        require(entry['number'] == (numbered_route[1] if numbered_route else None),
+                'Archive essay number does not match route: ' + relative)
+        try:
+            date.fromisoformat(urls[route]['date'].decode())
+        except ValueError as error:
+            raise AssertionError('Invalid sitemap lastmod: ' + relative) from error
+
+        file = relative + 'index.html' if relative.endswith('/') else relative
+        try:
+            page = v.Tree(read_essay(file))
+        except FileNotFoundError as error:
+            raise AssertionError('New essay page missing: ' + relative) from error
+        head = list(page.root.find('head'))
+        require(len(head) == 1, 'New essay must have one head: ' + relative)
+        links = [node.attrs.get('href') for node in head[0].find('link')
+                 if 'canonical' in node.attrs.get('rel', '').lower().split()]
+        require(links == [canonical], 'New essay canonical mismatch: ' + relative)
+        require(not any(
+            re.search(r'\b(?:noindex|none)\b', node.attrs.get('content', ''), re.I)
+            for node in head[0].find('meta') if node.attrs.get('name', '').lower() in {'robots', 'googlebot', 'bingbot'}
+        ), 'New essay is not indexable: ' + relative)
+        main = list(page.root.find('main'))
+        headings = list(main[0].find('h1')) if len(main) == 1 else []
+        title = html.unescape(entry['title'].decode()).removeprefix('Micro-saggio — ')
+        require(len(headings) == 1 and title.strip() and v.normalized(title) == v.normalized(v.content(headings[0])),
+                'New essay archive title does not match its H1: ' + relative)
+
+    return projected
+
+
 def restore_triad17(path, candidate):
     old_sha, new_sha, spans = TRIAD17[path]
     require(hashlib.sha256(candidate).hexdigest() == new_sha, 'Triad XVII candidate changed: ' + path)
@@ -1454,9 +1561,104 @@ def triad17_historical_view(path, markup):
     return restore_triad17(path, markup.encode()).decode()
 
 
+
+def test_triad17_essay_catalogs():
+    archive = frozen('archivio.html', TRIAD17_RELEASE)
+    sitemap = frozen('sitemap.xml', TRIAD17_RELEASE)
+    archive_slot = b'        <h2 id="saggi">Saggi</h2>\n'
+    archive_entry = (
+        b'        <article class="archive-entry" data-archive-item data-category="saggi" data-essay-number="999">\n'
+        b'          <div><h3><span class="entry-number" aria-label="Saggio 999">999</span> '
+        b'<a href="saggi/saggio-999-prova-catalogo.html">Prova di catalogo</a></h3>'
+        b'<p class="meta">1 gennaio 2030 \xc2\xb7 Testo integrale</p></div>\n'
+        b'          <a class="entry-link" href="saggi/saggio-999-prova-catalogo.html">Leggi il saggio</a>\n'
+        b'        </article>\n'
+    )
+    sitemap_entry = (
+        b'  <url>\n    <loc>https://alessandro-gentili.it/saggi/saggio-999-prova-catalogo.html</loc>\n'
+        b'    <lastmod>2030-01-01</lastmod>\n  </url>\n'
+    )
+    file = 'saggi/saggio-999-prova-catalogo.html'
+    page = f'<html lang="it"><head><link rel="canonical" href="{SITE_ORIGIN}{file}"></head>' \
+           '<body><main><h1>Prova di catalogo</h1></main></body></html>'
+    archive_added = archive.replace(archive_slot, archive_slot + archive_entry, 1)
+    sitemap_added = sitemap.replace(b'</urlset>', sitemap_entry + b'</urlset>', 1)
+
+    def verify_projection(candidate_archive, candidate_sitemap, pages):
+        def read(file):
+            if file not in pages:
+                raise FileNotFoundError(file)
+            return pages[file]
+
+        projected = project_triad17_catalogs(candidate_archive, candidate_sitemap, read)
+        require(projected == {'archivio.html': archive, 'sitemap.xml': sitemap}, 'Wrong Triad XVII catalog projection')
+        for path, catalog in projected.items():
+            require(restore_triad17(path, catalog) == frozen(path, TRIAD17_BASE), 'Wrong D6 output: ' + path)
+
+    pages = {file: page}
+    verify_projection(archive, sitemap, {})
+    verify_projection(archive_added, sitemap_added, pages)
+    micro_route = 'saggi/prova-micro-saggio/'
+    micro_archive = re.sub(rb' data-essay-number="999"|<span class="entry-number" aria-label="Saggio 999">999</span> ',
+                           b'', archive_entry).replace(file.encode(), micro_route.encode())
+    micro_sitemap = sitemap_entry.replace(file.encode(), micro_route.encode())
+    verify_projection(archive_added.replace(archive_entry, archive_entry + micro_archive, 1),
+                      sitemap_added.replace(sitemap_entry, sitemap_entry + micro_sitemap, 1),
+                      {**pages, micro_route + 'index.html': page.replace(file, micro_route)})
+
+    old_entry = next(ESSAY_ARCHIVE_ENTRY.finditer(archive))[0]
+    old_url = next(ESSAY_SITEMAP_ENTRY.finditer(sitemap))[0]
+    triad_route = b'cerchi/triadi/uomo-e-destino-degli-strumenti/'
+    cases = [
+        ('historical archive edit', archive_added.replace(old_entry, old_entry.replace(b'Leggi il saggio', b'Leggi'), 1),
+         sitemap_added, pages, 'Triad XVII catalog changed outside essay additions: archivio.html'),
+        ('historical archive deletion', archive_added.replace(old_entry, b'', 1), sitemap_added,
+         pages, 'Triad XVII catalog changed outside essay additions: archivio.html'),
+        ('historical sitemap edit', archive_added, sitemap_added.replace(old_url, old_url.replace(b'<lastmod>', b'<lastmod> '), 1),
+         pages, 'Triad XVII catalog changed outside essay additions: sitemap.xml'),
+        ('historical sitemap deletion', archive_added, sitemap_added.replace(old_url, b'', 1),
+         pages, 'Triad XVII catalog changed outside essay additions: sitemap.xml'),
+        ('Triad XVII entry edit', archive_added, sitemap_added.replace(triad_route, triad_route + b'alterata/', 1),
+         pages, 'Triad XVII catalog changed outside essay additions: sitemap.xml'),
+        ('duplicate new sitemap URL', archive_added, sitemap_added.replace(sitemap_entry, sitemap_entry * 2, 1),
+         pages, 'Duplicate new essay entry in sitemap.xml'),
+        ('duplicate existing sitemap URL', archive_added, sitemap_added.replace(sitemap_entry, sitemap_entry + old_url, 1),
+         pages, 'Triad XVII catalog changed outside essay additions: sitemap.xml'),
+        ('missing essay page', archive_added, sitemap_added, {}, 'New essay page missing'),
+        ('unpaired catalog addition', archive_added, sitemap, pages, 'New essays must have matching archive and sitemap entries'),
+        ('wrong canonical', archive_added, sitemap_added, {file: page.replace(file, 'saggi.html')},
+         'New essay canonical mismatch'),
+        ('noindex', archive_added, sitemap_added, {file: page.replace('</head>', '<meta name="robots" content="noindex"></head>')},
+         'New essay is not indexable'),
+        ('wrong lastmod', archive_added, sitemap_added.replace(b'2030-01-01', b'2030-02-31'),
+         pages, 'Invalid sitemap lastmod'),
+        ('essay entry under Cerchi',
+         archive.replace(b'        <h2 id="cerchi">Cerchi d\xe2\x80\x99inchiostro</h2>\n',
+                         b'        <h2 id="cerchi">Cerchi d\xe2\x80\x99inchiostro</h2>\n' + micro_archive, 1),
+         sitemap.replace(b'</urlset>', micro_sitemap + b'</urlset>', 1), {},
+         'New essay must be a direct Saggi archive entry'),
+        ('non-essay sitemap addition', archive, sitemap_added.replace(file.encode(), b'cerchi/guida-non-autorizzata/'),
+         pages, 'Triad XVII catalog changed outside essay additions: sitemap.xml'),
+        ('arbitrary archive markup', archive_added + b'<!-- edit -->\n', sitemap_added,
+         pages, 'Triad XVII catalog changed outside essay additions: archivio.html'),
+    ]
+    for label, candidate_archive, candidate_sitemap, candidate_pages, reason in cases:
+        require((candidate_archive, candidate_sitemap, candidate_pages) != (archive_added, sitemap_added, pages),
+                'Ineffective Triad XVII catalog fixture: ' + label)
+        try:
+            verify_projection(candidate_archive, candidate_sitemap, candidate_pages)
+        except AssertionError as error:
+            require(str(error).startswith(reason), f'Unexpected Triad XVII catalog rejection ({label}): {error}')
+        else:
+            raise AssertionError('Triad XVII catalog accepted mutation: ' + label)
+    print(f'PASS Triad XVII essay catalogs: original, numbered and micro-essay additions; {len(cases)} rejected mutations.')
+
+
 def verify_triad17_release(self_test):
+    projected = project_triad17_catalogs((ROOT / 'archivio.html').read_bytes(), (ROOT / 'sitemap.xml').read_bytes(),
+                                         lambda file: (ROOT / file).read_text(encoding='utf-8'))
     for path in TRIAD17:
-        candidate = (ROOT / path).read_bytes()
+        candidate = projected[path] if path in projected else (ROOT / path).read_bytes()
         restore_triad17(path, candidate)
         if self_test:
             try:
@@ -1468,6 +1670,9 @@ def verify_triad17_release(self_test):
                 raise AssertionError('Triad XVII accepted mutation: ' + path)
     tests = len(TRIAD17) if self_test else 0
     print(f'PASS Triad XVII: two pinned readings and exact D6 catalog preimages; {tests} rejected mutations.')
+    if self_test:
+        test_triad17_essay_catalogs()
+    return projected
 
 
 def verify_triad16_release(self_test):
@@ -1541,7 +1746,7 @@ def verify_triad16_release(self_test):
 
 
 def check(source, self_test):
-    verify_triad17_release(self_test)
+    triad17_catalogs = verify_triad17_release(self_test)
     ei09.verify_release(ROOT, self_test)
     ei07.verify_release(ROOT, self_test)
     ei08.verify_release(ROOT, self_test)
@@ -1607,7 +1812,7 @@ def check(source, self_test):
 
     verify_protected(protected, read_protected)
     for path in ['en/cerchi/index.html', 'en/index.html', 'archivio.html']:
-        text = triad15_count_view((ROOT / path).read_text(), path)
+        text = triad15_count_view(path, triad17_catalogs)
         verify_triad15_count(text, path)
         require('italian-path-in-progress' not in text, 'Provisional reference remains: ' + path)
     themes = (ROOT / 'en/themes/index.html').read_text()
@@ -1942,7 +2147,7 @@ def check(source, self_test):
             else:
                 raise AssertionError('Invalid Carson mutation accepted: ' + label)
         verify(markup, before, blocks)
-    xv_tests = test_triad15(xv_indices) if self_test else 0
+    xv_tests = test_triad15(xv_indices, triad17_catalogs) if self_test else 0
     print(f'PASS Triad XV: both exact preimages, 15/45 per language, approved readings and covers, six intact guides; {xv_tests} rejected mutations.')
     print(f'PASS: frozen SHA, title/question/seven paragraphs, fourteen English native anchors, frozen twelve IT/EN triads, approved bilingual Triad 13, approved bilingual Triad 14, original covers and exact 42 guide links per language; {tests} rejection regressions and intact positive fixtures.')
 
