@@ -398,10 +398,59 @@ TRIAD17_APPROVED = {
 }
 
 
+# Triad XVIII EN profiles bind the approved closing sections to the exact
+# manuscript, canonical guide identity and original cover.
+TRIAD18_APPROVED = {
+    "d6b935932c0aadcee6ac25fd1d6fd8d6deae4b9ff1b7aa55eee3756f88fa1912": {
+        "number": 52,
+        "language": "en",
+        "slug": "benedict-of-nursia-search-for-god-life-in-common",
+        "cover_name": "cerchi-guida-52-benedict-of-nursia-en-1600x900.webp",
+        "cover_sha256": "896f07998b44e0140372ff377f2a7182a812edf808826e02acea967edd51a3bb",
+        "final_headings": [
+            "Thought in dialogue",
+            "Sources and copyright",
+            "Further reading",
+            "Closing reflection",
+        ],
+        "toc_aliases": {},
+    },
+    "b987057d6d9c71dc1de5f172f9bc6834ebbe740c2ff286a68f8cf0ebdd76f9d3": {
+        "number": 53,
+        "language": "en",
+        "slug": "francis-of-assisi-search-that-strips-itself-bare",
+        "cover_name": "cerchi-guida-53-francis-of-assisi-en-1600x900.webp",
+        "cover_sha256": "620f456ba529910faf026cb525e965df680bcdaf9ab8b1cd674d72401927bef9",
+        "final_headings": [
+            "Thought in dialogue",
+            "Sources and copyright",
+            "Further reading",
+            "Editorial conclusion",
+        ],
+        "toc_aliases": {},
+    },
+    "ebc185363de3fe2fe6ea603f39991e16ab635918bb96cb9de9cd6d4f47f163e1": {
+        "number": 54,
+        "language": "en",
+        "slug": "saint-sylvester-guzzolini",
+        "cover_name": "cerchi-guida-54-saint-sylvester-guzzolini-en-1600x900.webp",
+        "cover_sha256": "616cf2b31aaae1d3c7ddc6faad4a674cd3051c5e8500527c8b75e562a1dff823",
+        "final_headings": [
+            "Thought in dialogue",
+            "Sources and copyright",
+            "Further reading",
+            "Editorial conclusion",
+        ],
+        "toc_aliases": {},
+    },
+}
+
+
 def approved_source_profile(source):
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     return (TRIAD14_APPROVED.get(digest) or TRIAD15_APPROVED.get(digest)
-            or TRIAD16_APPROVED.get(digest) or TRIAD17_APPROVED.get(digest))
+            or TRIAD16_APPROVED.get(digest) or TRIAD17_APPROVED.get(digest)
+            or TRIAD18_APPROVED.get(digest))
 
 
 def source_text(source):
@@ -794,7 +843,8 @@ def final_headings_valid(headings, language="it", approved_profile=None):
     """
     if approved_profile and approved_profile["language"] == language:
         expected = approved_profile["final_headings"]
-        if approved_profile["number"] in {43, 44, 45, 46, 47, 48, 49, 50, 51}:
+        if (approved_profile in TRIAD18_APPROVED.values()
+                or approved_profile["number"] in {43, 44, 45, 46, 47, 48, 49, 50, 51}):
             return (list(headings[-len(expected):]) == expected
                     and not any(heading in expected for heading in headings[:-len(expected)]))
         if list(headings[-3:]) == expected:
@@ -1007,7 +1057,18 @@ def validate(page, cover, source, root, mode="DRAFT", release_guides=(), report=
     if approved_profile and approved_profile["number"] in {43, 44, 45, 46, 47, 48}:
         require(approved_profile["number"] == number and approved_profile["language"] == language,
                 f"Triad {(approved_profile['number'] - 1) // 3 + 1} master must match its guide number and language")
-    xvii = (number in {49, 50, 51} or (approved_profile or {}).get("slug") is not None
+    xviii_profile = approved_profile in TRIAD18_APPROVED.values()
+    xviii_en = (xviii_profile or (is_english and number in {52, 53, 54})
+                or any(p["slug"] == slug for p in TRIAD18_APPROVED.values()))
+    if xviii_en:
+        require(atlas and xviii_profile
+                and approved_profile["slug"] == slug and approved_profile["number"] == number
+                and approved_profile["language"] == language,
+                "Triad XVIII requires the hash-pinned master at its approved number, language and path")
+        require(approved_cover_matches(approved_profile, cover, number, language),
+                "Triad XVIII cover must match the approved original filename and SHA-256")
+    xvii = (number in {49, 50, 51}
+            or (not xviii_profile and (approved_profile or {}).get("slug") is not None)
             or any(p["slug"] == slug for p in TRIAD17_APPROVED.values()))
     if xvii:
         require(bool(atlas and approved_profile and approved_profile.get("slug") == slug
