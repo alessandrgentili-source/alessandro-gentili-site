@@ -15,6 +15,7 @@ const assert = (condition, message) => {
 const read = (path) => readFile(join(root, path), 'utf8');
 
 const pages = [
+  { path: 'en/cerchi/guides/saint-sylvester-guzzolini/index.html', url: `${base}/en/cerchi/guides/saint-sylvester-guzzolini/`, it: `${base}/cerchi/guide/san-silvestro-guzzolini/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/francis-of-assisi-search-that-strips-itself-bare/index.html', url: `${base}/en/cerchi/guides/francis-of-assisi-search-that-strips-itself-bare/`, it: `${base}/cerchi/guide/francesco-d-assisi-la-ricerca-che-si-spoglia/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/index.html', url: `${base}/en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/`, it: `${base}/cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/index.html', url: `${base}/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/`, it: `${base}/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/`, type: 'Article', breadcrumb: true },
@@ -90,6 +91,7 @@ const pages = [
 ];
 
 const italianPairs = [
+  { path: 'cerchi/guide/san-silvestro-guzzolini/index.html', it: `${base}/cerchi/guide/san-silvestro-guzzolini/`, en: `${base}/en/cerchi/guides/saint-sylvester-guzzolini/` },
   { path: 'cerchi/guide/francesco-d-assisi-la-ricerca-che-si-spoglia/index.html', it: `${base}/cerchi/guide/francesco-d-assisi-la-ricerca-che-si-spoglia/`, en: `${base}/en/cerchi/guides/francis-of-assisi-search-that-strips-itself-bare/` },
   { path: 'cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/index.html', it: `${base}/cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/`, en: `${base}/en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/` },
   { path: 'cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/index.html', it: `${base}/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/`, en: `${base}/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/` },
@@ -162,7 +164,6 @@ const italianPairs = [
 // Every published page must have an explicit language decision; new guides cannot
 // silently fall outside this inventory. IT-only is valid and does not imply a future URL.
 const italianOnlyGuides = [
-  'cerchi/guide/san-silvestro-guzzolini/index.html',
 ];
 const collectHtml = async (directory) => {
   const result = [];
