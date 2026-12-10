@@ -1654,9 +1654,184 @@ def test_triad17_essay_catalogs():
     print(f'PASS Triad XVII essay catalogs: original, numbered and micro-essay additions; {len(cases)} rejected mutations.')
 
 
+TRIAD18_BASE = 'de1fd7d764223ed602f5132a1b9e18adf8299631'
+# Publication order is IT then EN for each author, as in D1–D6 of Triad XVII.
+TRIAD18_GUIDES = (
+    (52, 'it', '/cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/', 'Benedetto da Norcia'),
+    (52, 'en', '/en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/', 'Benedict of Nursia'),
+    (53, 'it', '/cerchi/guide/francesco-d-assisi-la-ricerca-che-si-spoglia/', 'Francesco d’Assisi'),
+    (53, 'en', '/en/cerchi/guides/francis-of-assisi-search-that-strips-itself-bare/', 'Francis of Assisi'),
+    (54, 'it', '/cerchi/guide/san-silvestro-guzzolini/', 'San Silvestro Guzzolini'),
+    (54, 'en', '/en/cerchi/guides/saint-sylvester-guzzolini/', 'Saint Sylvester Guzzolini'),
+)
+
+
+def triad18_guides(read_bytes):
+    guides = []
+    for order, (number, language, route, name) in enumerate(TRIAD18_GUIDES):
+        path = route.lstrip('/') + 'index.html'
+        try:
+            page = v.Tree(read_bytes(path).decode())
+        except FileNotFoundError:
+            continue
+        require(len(guides) == order, 'Triad XVIII guide sequence is incomplete: ' + path)
+        require(not page.malformed, 'Malformed Triad XVIII guide: ' + path)
+        nodes = page.root
+        canonical = SITE_ORIGIN.rstrip('/') + route
+        links = [node.attrs.get('href') for node in nodes.find('link')
+                 if 'canonical' in node.attrs.get('rel', '').lower().split()]
+        require(links == [canonical], 'Triad XVIII guide canonical mismatch: ' + path)
+        require([node.attrs.get('lang') for node in nodes.find('html')] == [language],
+                'Triad XVIII guide language mismatch: ' + path)
+        require(not any(
+            re.search(r'\b(?:noindex|none)\b', node.attrs.get('content', ''), re.I)
+            for node in nodes.find('meta') if node.attrs.get('name', '').lower() in {'robots', 'googlebot', 'bingbot'}
+        ), 'Triad XVIII guide is not indexable: ' + path)
+        hero = list(nodes.find('section', 'guide-hero'))
+        require(len(hero) == 1, 'Expected one Triad XVIII guide hero: ' + path)
+        require([v.normalized(v.content(node)) for node in nodes.find('h1')] == [name],
+                'Triad XVIII guide identity mismatch: ' + path)
+        eyebrow = f'Guide {number} · Circles of Ink' if language == 'en' else f'Guida {number} · Cerchi d’inchiostro'
+        require([v.normalized(v.content(node)) for node in hero[0].find('p', 'eyebrow')] == [eyebrow],
+                'Triad XVIII guide number mismatch: ' + path)
+        leads = [v.normalized(v.content(node)) for node in hero[0].find('p', 'lead')]
+        descriptions = [node.attrs.get('content') for node in nodes.find('meta')
+                        if node.attrs.get('name') == 'description']
+        covers = [image.attrs for figure in nodes.find('figure', 'guide-cover') for image in figure.find('img')]
+        require(len(leads) == len(descriptions) == len(covers) == 1 and leads[0] and descriptions[0],
+                'Triad XVIII guide card metadata missing: ' + path)
+        cover = covers[0]
+        src, alt = cover.get('src', ''), cover.get('alt', '')
+        require(re.fullmatch(rf'/assets/img/cerchi/cerchi-guida-{number}-[a-z0-9-]+-1600x900\.webp', src)
+                and alt and cover.get('width') == '1600' and cover.get('height') == '900',
+                'Triad XVIII guide cover metadata mismatch: ' + path)
+        guides.append((number, language, route, name, leads[0], descriptions[0], src, alt))
+    return guides
+
+
+def triad18_catalog_edits(guides):
+    """Use the XVII publication shapes and exact slots for this named sequence."""
+    it_guides = guides[::2]
+    en_guides = guides[1::2]
+    it_count, en_count = 51 + len(it_guides), 51 + len(en_guides)
+    it_marker = '      <div class="actions"><a class="btn-secondary" href="guide/ivan-illich-strumenti-autonomia-monopolio-radicale/">Guida su Ivan Illich</a></div>\n    </article>\n'
+    en_marker = '</div><p class="atlas-no-results" hidden>No matching author. Try a broader idea, or clear the search to explore every triad.</p></section>'
+    it_cards = []
+    en_cards = []
+    for number, language, route, name, lead, description, cover, alt in guides:
+        title, subtitle, note, alt = [html.escape(value, quote=False) for value in (name, lead, description, alt)]
+        alt = alt.replace('"', '&quot;')
+        if language == 'it':
+            it_cards.append(
+                '    <article class="essay-card">\n'
+                f'      <figure class="essay-cover"><img src="{cover}" alt="{alt}" loading="lazy" decoding="async" width="1600" height="900" /></figure>\n'
+                f'      <p class="essay-number">Guida {number}</p>\n'
+                f'      <h3>{title}</h3>\n'
+                f'      <p class="essay-subtitle">{subtitle}</p>\n'
+                f'      <p class="meta">{note}</p>\n'
+                f'      <div class="actions"><a class="btn-secondary" href="{route.removeprefix("/cerchi/")}">Guida su {title}</a></div>\n'
+                '    </article>\n'
+            )
+        else:
+            search = html.escape(f'{name} {lead}').replace('&#x27;', "'")
+            en_cards.append(
+                f'<article class="atlas-author" data-atlas-search="{search}" data-guide-status="published">\n'
+                f'  <img src="{cover}" alt="{alt}" width="1600" height="900" loading="lazy" decoding="async" />\n'
+                f'  <div><span class="atlas-label">Guide {number}</span><h4><a href="{route}">{title}</a></h4><p>{subtitle}</p></div><span aria-hidden="true">↗</span>\n'
+                '</article>\n'
+            )
+    en_section = ('<section class="atlas-group" id="individual-guide-benedict">\n'
+                  '<div class="atlas-group-heading"><div><h3>Individual guides</h3></div></div>\n'
+                  '<div class="atlas-author-list">\n' + ''.join(en_cards) + '</div></section>\n') if en_cards else ''
+    switches, pairs, pages = [], [], []
+    for it, en in reversed(list(zip(it_guides, en_guides))):
+        it_route, en_route = it[2], en[2]
+        switches.extend(f'  "{route}": {{ it: "{it_route}", en: "{en_route}" }},\n' for route in (it_route, en_route))
+        relation = f'it: `${{base}}{it_route}`, en: `${{base}}{en_route}`'
+        pairs.append(f"  {{ path: '{it_route.lstrip('/')}index.html', {relation} }},\n")
+        pages.append(f"  {{ path: '{en_route.lstrip('/')}index.html', url: `${{base}}{en_route}`, "
+                     f"it: `${{base}}{it_route}`, type: 'Article', breadcrumb: true }},\n")
+    it_only = f"  '{it_guides[-1][2].lstrip('/')}index.html',\n" if len(it_guides) > len(en_guides) else ''
+    # These two masters already link to their Triads index. Publisher requires
+    # a return link, and i18n also requires the IT-only route on the EN index.
+    en_by_number = {guide[0]: guide for guide in en_guides}
+    it_links = [guide for guide in it_guides if guide[0] in {53, 54}]
+    en_links = [en_by_number.get(guide[0], guide) for guide in it_links]
+
+    def triads_links(guides, label):
+        if not guides:
+            return ''
+        links = ''.join(f'  <li><a href="{route}" lang="{language}">{html.escape(name)}</a></li>\n'
+                        for _, language, route, name, *_ in guides)
+        return f'<nav class="wrap" aria-label="{label}"><ul>\n{links}</ul></nav>\n'
+
+    en_count_field = 'data-corpus-count="en-guides">51<'
+    en_new_field = f'data-corpus-count="en-guides">{en_count}<'
+    return {
+        'archivio.html': [('data-corpus-count="it-guides">51<', f'data-corpus-count="it-guides">{it_count}<', 1),
+                          (en_count_field, en_new_field, 1)],
+        'assets/script.js': [('const bilingualPairs = {\n', 'const bilingualPairs = {\n' + ''.join(switches), 1)],
+        'cerchi/index.html': [('Le 51 guide restano', f'Le {it_count} guide restano', 1),
+                              (it_marker, it_marker + ''.join(it_cards), 1)],
+        'en/cerchi/index.html': [(en_count_field, en_new_field, 1), (en_marker, en_section + en_marker, 1)],
+        'en/index.html': [(en_count_field, en_new_field, 2), ('with 51 author guides', f'with {en_count} author guides', 1)],
+        IT_PAGE: [('</main>\n', triads_links(it_links, 'Guide individuali') + '</main>\n', 1)],
+        PAGE: [('</main>\n', triads_links(en_links, 'Individual guides') + '</main>\n', 1)],
+        'llms.txt': [('- Italian author guides: 51\n', f'- Italian author guides: {it_count}\n', 1),
+                     ('- English author guides: 51\n', f'- English author guides: {en_count}\n', 1),
+                     ('The Italian archive has 51 author guides', f'The Italian archive has {it_count} author guides', 1),
+                     ('The English edition has 51 author guides', f'The English edition has {en_count} author guides', 1),
+                     ('The English edition offers 51 autonomous author guides', f'The English edition offers {en_count} autonomous author guides', 1)],
+        'tools/check-i18n-consistency.mjs': [
+            ('const pages = [\n', 'const pages = [\n' + ''.join(pages), 1),
+            ('const italianPairs = [\n', 'const italianPairs = [\n' + ''.join(pairs), 1),
+            ('const italianOnlyGuides = [\n', 'const italianOnlyGuides = [\n' + it_only, 1),
+        ],
+    }
+
+
+def triad18_sitemap_entry(route):
+    return f'  <url>\n    <loc>{SITE_ORIGIN.rstrip("/")}{route}</loc>\n  </url>\n'.encode()
+
+
+def project_triad18_catalogs(read_bytes):
+    """Restore the C1.2 baseline, leaving future essays for the XVII contract."""
+    guides = triad18_guides(read_bytes)
+    projected = {}
+    essay_patterns = {'archivio.html': ESSAY_ARCHIVE_ENTRY, 'sitemap.xml': ESSAY_SITEMAP_ENTRY}
+    sitemap_rows = [triad18_sitemap_entry(guide[2]) for guide in guides]
+    edits = triad18_catalog_edits(guides)
+    edits['sitemap.xml'] = [('</urlset>\n', b''.join(sitemap_rows).decode() + '</urlset>\n', 1)]
+    for path, replacements in edits.items():
+        before = frozen(path, TRIAD18_BASE)
+        actual = read_bytes(path)
+        expected = before
+        for old, new, count in replacements:
+            require(expected.count(old.encode()) == count, 'Ambiguous Triad XVIII baseline slot: ' + path)
+            expected = expected.replace(old.encode(), new.encode())
+        observed = actual
+        if path in essay_patterns:
+            # Existing essay rows, including Saggio 22, remain byte-exact and in
+            # position. Future essay rows can appear anywhere allowed by #437.
+            pattern = essay_patterns[path]
+            historic_routes = {match['route'] for match in pattern.finditer(before)}
+            observed = pattern.sub(lambda match: match[0] if match['route'] in historic_routes else b'', actual)
+        require(observed == expected, 'Triad XVIII catalog differs from the exact publication state: ' + path)
+        inversions = [(new.encode(), old.encode(), count) for old, new, count in reversed(replacements)]
+        if path == 'sitemap.xml':
+            inversions = [(row, b'', 1) for row in sitemap_rows]
+        for old, new, count in inversions:
+            require(actual.count(old) == count, 'Ambiguous Triad XVIII inversion: ' + path)
+            actual = actual.replace(old, new)
+        projected[path] = actual
+    return projected, len(guides)
+
+
 def verify_triad17_release(self_test):
-    projected = project_triad17_catalogs((ROOT / 'archivio.html').read_bytes(), (ROOT / 'sitemap.xml').read_bytes(),
-                                         lambda file: (ROOT / file).read_text(encoding='utf-8'))
+    projected, editions = project_triad18_catalogs(lambda path: (ROOT / path).read_bytes())
+    projected.update(project_triad17_catalogs(projected['archivio.html'], projected['sitemap.xml'],
+                                             lambda file: (ROOT / file).read_text(encoding='utf-8')))
+    print(f'PASS Triad XVIII: {editions} registered guide editions; exact catalog inversion.')
     for path in TRIAD17:
         candidate = projected[path] if path in projected else (ROOT / path).read_bytes()
         restore_triad17(path, candidate)
@@ -1675,7 +1850,7 @@ def verify_triad17_release(self_test):
     return projected
 
 
-def verify_triad16_release(self_test):
+def verify_triad16_release(self_test, triad17_catalogs):
     results = {}
     tests = 0
 
@@ -1694,7 +1869,7 @@ def verify_triad16_release(self_test):
         def read_bytes(path):
             return (ROOT / path).read_bytes()
 
-        markup = triad17_historical_view(data['index'], (ROOT / data['index']).read_text())
+        markup = triad17_historical_view(data['index'], triad17_catalogs[data['index']].decode())
         reading = (ROOT / data['page']).read_text()
         results[language] = restore_triad16_index(markup, language)
         verify_triad16_reading(reading, language)
@@ -1754,7 +1929,7 @@ def check(source, self_test):
     raw = source.read_text().strip().split('\n\n')
     blocks = raw[0].splitlines() + raw[1:]
     require(len(blocks) == 9 and blocks[0].startswith('## ') and blocks[1].startswith('### '), 'Frozen source structure changed')
-    xv_indices = verify_triad16_release(self_test)
+    xv_indices = verify_triad16_release(self_test, triad17_catalogs)
     markup, italian = verify_triad15_release(xv_indices)
     before = original(PAGE).decode()
     verify(markup, before, blocks)
@@ -1817,7 +1992,7 @@ def check(source, self_test):
         require('italian-path-in-progress' not in text, 'Provisional reference remains: ' + path)
     themes = (ROOT / 'en/themes/index.html').read_text()
     require(len(re.findall(r'<article class="theme-(?:foundation|bridge)\b', themes)) == 11, 'Thematic path count must remain eleven')
-    llms = triad17_historical_view('llms.txt', (ROOT / 'llms.txt').read_text())
+    llms = triad17_historical_view('llms.txt', triad17_catalogs['llms.txt'].decode())
     for label in ('Italian triads', 'English triad reading paths'):
         llms = triad15_restore(llms, label + ': 16', label + ': 15')
     require(re.findall(r'^- (?:Italian triads|English triad reading paths): (\d+)$', llms, re.M) == ['15', '15'],
