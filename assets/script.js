@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/san-silvestro-guzzolini/": { it: "/cerchi/guide/san-silvestro-guzzolini/", en: "/en/cerchi/guides/saint-sylvester-guzzolini/" },
+  "/en/cerchi/guides/saint-sylvester-guzzolini/": { it: "/cerchi/guide/san-silvestro-guzzolini/", en: "/en/cerchi/guides/saint-sylvester-guzzolini/" },
   "/cerchi/guide/francesco-d-assisi-la-ricerca-che-si-spoglia/": { it: "/cerchi/guide/francesco-d-assisi-la-ricerca-che-si-spoglia/", en: "/en/cerchi/guides/francis-of-assisi-search-that-strips-itself-bare/" },
   "/en/cerchi/guides/francis-of-assisi-search-that-strips-itself-bare/": { it: "/cerchi/guide/francesco-d-assisi-la-ricerca-che-si-spoglia/", en: "/en/cerchi/guides/francis-of-assisi-search-that-strips-itself-bare/" },
   "/cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/": { it: "/cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/", en: "/en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/" },
