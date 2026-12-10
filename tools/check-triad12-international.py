@@ -1827,8 +1827,136 @@ def project_triad18_catalogs(read_bytes):
     return projected, len(guides)
 
 
+
+TRIAD18_E_BASE = "4e2890b4d01f37bd8b6712160acac845f429d6d7"
+TRIAD18_E_READINGS = {'cerchi/triadi/lasciare-il-mondo-la-ricerca-di-dio/index.html': '719bcfe13f53886ad9d5b49fe0f6438fdcd16785d1e6e86271d253ff363dd932',
+ 'en/cerchi/triads/leaving-the-world-the-search-for-god/index.html': '5ce259c9cfbd478ee68a9ee66525271ed616df95ec1b6a8dbe83459b0fee8d8b'}
+TRIAD18_E_COVERS = {'assets/img/cerchi/triade-xviii-lasciare-il-mondo-la-ricerca-di-dio-it-1600x900.webp': '90efb9d4875ba2ffa43b06095a83a6aaed3005c2296e69f542940ea4db312f86',
+ 'assets/img/cerchi/triad-xviii-leaving-the-world-the-search-for-god-en-1600x900.webp': '76079df6bd0f8ffc2d34f6d7a4fef80f4d5056ec4f987aeb2c1d8151cc31f882'}
+TRIAD18_E_CATALOGS = {'archivio.html': ('4d3626489b4c3485d39b7e3c8cccd3908ecf6d8c84bf3d47241f60dc7455cd48',
+                   '95464335eff4c77d126b76d2e6b5e97b6f6730596487cf761cd526fe46affa57',
+                   [(175, 176, 175, 176), (204, 205, 204, 205)]),
+ 'assets/script.js': ('99d34c0ac30150e93b2f6f623998d68c1f2d4be021068cadb23b034a36201fd0',
+                      '18446ffd1f6c65a099ded0d152a1b807fdfe63ffb1892b2ce6d93801e766d13f',
+                      [(274, 274, 274, 275), (276, 276, 277, 278)]),
+ 'cerchi/index.html': ('46ee483e7e235b65a35fbf4fe25cfa11b116015c6e278ef508f1365a4b53c4d5',
+                       'f26ffa1cc12c2730cf2947744767b10d25c1372acc27b9e7aa617725706ca93f',
+                       [(66, 67, 66, 67), (69, 70, 69, 70), (71, 72, 71, 72)]),
+ 'cerchi/triadi/index.html': ('1c9f8d0dd772451590d2be2033785a8e18930d3b1e7b29cfc4bb881e68fb096d',
+                              '3dd2f0722d4beea3df5a4cd35e3083865981f69efb89e335c3984e1464c77cec',
+                              [(5, 7, 5, 7),
+                               (11, 13, 11, 13),
+                               (17, 19, 17, 19),
+                               (26, 27, 26, 27),
+                               (79, 80, 79, 83),
+                               (81, 82, 84, 85),
+                               (112, 113, 115, 135),
+                               (438, 439, 460, 461),
+                               (460, 461, 482, 485),
+                               (465, 469, 489, 489)]),
+ 'en/cerchi/index.html': ('3fc3c6d8270a718d7d8e24cd25b88a511cbf3586095d58fb7451c51edaf15269',
+                          '7ae46a610b04da032f14e76d4cd9f93ccbec86a84bd8afec9458b5395c902fed',
+                          [(61, 62, 61, 62), (167, 169, 167, 169)]),
+ 'en/cerchi/triads/index.html': ('5dc7f7843a30a9430fd3eb2f01cbe4beda9f0ea68c0adc64b87b7d9dad7de371',
+                                 'bf5d51f91ccf8e65f9b14138d24b236583f8b721ed9b3f52c2160de7271bde60',
+                                 [(5, 7, 5, 7),
+                                  (11, 13, 11, 13),
+                                  (18, 20, 18, 20),
+                                  (25, 26, 25, 26),
+                                  (288, 288, 288, 303),
+                                  (290, 291, 305, 306),
+                                  (306, 307, 321, 322),
+                                  (310, 311, 325, 326),
+                                  (312, 312, 327, 328),
+                                  (332, 332, 348, 359),
+                                  (394, 398, 421, 421)]),
+ 'en/index.html': ('b830c4bb71ed52825664e9a97b2158e4a441608ac5f422e97bd41085ada3283e',
+                   '27b0fe6033aeccae4e4063f0710b8476a8c95d4777553b4ad16a414b55de2d72',
+                   [(65, 66, 65, 66), (149, 150, 149, 150), (212, 213, 212, 213)]),
+ 'llms.txt': ('ce9bbecfbf4320eb1956de86b7ad9085d57be046d25f8097d168935f81f5e5cc',
+              '215fe36fd0c68417481d41f746803c5773d8e56591d61de567bdcec20127ced8',
+              [(125, 127, 125, 129),
+               (128, 129, 130, 131),
+               (134, 135, 136, 137),
+               (151, 151, 153, 156)]),
+ 'sitemap.xml': ('3a7f1a10668e93653161cf641bdafb3231486683bcd48ef6b4f740ffae5af7e8',
+                 '5765e6df78189e3908e8b31c77cfc6a1ee753648ec200181c3a2c473ee25569b',
+                 [(585, 585, 585, 587)]),
+ 'tools/check-i18n-consistency.mjs': ('51fdc9f86cb98a1ad1372b5192860262aa7ff43fdf001ee3d9073f6b7a24ba3a',
+                                      '5cc14530df433d34172a6e86ed2f78b1d06637755e98d5c0c75ce2bcb32140b6',
+                                      [(25, 25, 25, 26), (101, 101, 102, 103)])}
+
+# Private E2 pins contain the exact undated readings. A dated publication
+# candidate must be reviewed and pinned again on its exact release bytes.
+def project_triad18_closure(read_bytes):
+    """Check the named E state and return the D6 view to the historical gates."""
+    def present(path):
+        try:
+            return read_bytes(path)
+        except FileNotFoundError:
+            return None
+
+    # Check every present asset before deciding which state the catalog is in.
+    cover_count = 0
+    for path, digest in TRIAD18_E_COVERS.items():
+        data = present(path)
+        if data is not None:
+            require(hashlib.sha256(data).hexdigest() == digest, 'Triad XVIII closure cover changed: ' + path)
+            cover_count += 1
+    require(cover_count in (0, len(TRIAD18_E_COVERS)), 'Triad XVIII closure requires both covers')
+
+    reading_count = 0
+    for path, digest in TRIAD18_E_READINGS.items():
+        data = present(path)
+        if data is not None:
+            require(hashlib.sha256(data).hexdigest() == digest, 'Triad XVIII closure reading changed: ' + path)
+            reading_count += 1
+    if not reading_count:
+        # The unchanged C1.2 check still rejects any premature catalog edits.
+        return read_bytes, 'covers only' if cover_count else 'guides only'
+    require(reading_count == len(TRIAD18_E_READINGS) and cover_count == len(TRIAD18_E_COVERS),
+            'Triad XVIII closure requires both readings and both covers')
+
+    essay_patterns = {'archivio.html': ESSAY_ARCHIVE_ENTRY, 'sitemap.xml': ESSAY_SITEMAP_ENTRY}
+    restored = {}
+    for path, (baseline_hash, release_hash, spans) in TRIAD18_E_CATALOGS.items():
+        baseline = frozen(path, TRIAD18_E_BASE)
+        require(hashlib.sha256(baseline).hexdigest() == baseline_hash, 'Triad XVIII closure baseline changed: ' + path)
+        actual = read_bytes(path)
+        observed = actual
+        if path in essay_patterns:
+            # Leave every future essay in the returned D6 view. The existing
+            # #437 projection validates both registrations and the real page.
+            pattern = essay_patterns[path]
+            historic = {match['route'] for match in pattern.finditer(baseline)}
+            observed = pattern.sub(lambda m: m[0] if m['route'] in historic else b'', actual)
+        require(hashlib.sha256(observed).hexdigest() == release_hash, 'Triad XVIII closure catalog changed: ' + path)
+        old_lines = baseline.splitlines(keepends=True)
+        new_lines = observed.splitlines(keepends=True)
+        if path in essay_patterns:
+            for i, j, k, l in reversed(spans):
+                # Apply each one-line replacement independently so a valid new
+                # essay between two entries cannot affect the inverse anchors.
+                if i == j:
+                    edits = [(line, b'') for line in new_lines[k:l]]
+                else:
+                    require(j-i == l-k, 'Triad XVIII closure catalogue span shape changed: ' + path)
+                    edits = list(zip(new_lines[k:l], old_lines[i:j]))
+                for new, old in reversed(edits):
+                    require(actual.count(new) == 1, 'Triad XVIII closure ambiguous inverse: ' + path)
+                    actual = actual.replace(new, old, 1)
+            restored[path] = actual
+        else:
+            for i, j, k, l in reversed(spans):
+                new_lines[k:l] = old_lines[i:j]
+            restored[path] = b''.join(new_lines)
+            require(restored[path] == baseline, 'Triad XVIII closure inverse failed: ' + path)
+    return lambda path: restored[path] if path in restored else read_bytes(path), 'complete bilingual reading'
+
 def verify_triad17_release(self_test):
-    projected, editions = project_triad18_catalogs(lambda path: (ROOT / path).read_bytes())
+    read_bytes, closure = project_triad18_closure(lambda path: (ROOT / path).read_bytes())
+    projected, editions = project_triad18_catalogs(read_bytes)
+    print(f'PASS Triad XVIII closure: {closure}.')
     projected.update(project_triad17_catalogs(projected['archivio.html'], projected['sitemap.xml'],
                                              lambda file: (ROOT / file).read_text(encoding='utf-8')))
     print(f'PASS Triad XVIII: {editions} registered guide editions; exact catalog inversion.')
