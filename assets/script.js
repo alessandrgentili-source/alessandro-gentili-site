@@ -258,6 +258,8 @@ if (['/contatti.html', '/en/contact/'].includes(contactPage)) {
 
 
 const bilingualPairs = {
+  "/cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/": { it: "/cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/", en: "/en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/" },
+  "/en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/": { it: "/cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/", en: "/en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/" },
   "/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/": { it: "/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/", en: "/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/" },
   "/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/": { it: "/cerchi/guide/ivan-illich-strumenti-autonomia-monopolio-radicale/", en: "/en/cerchi/guides/ivan-illich-tools-autonomy-radical-monopoly/" },
   "/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/": { it: "/cerchi/guide/gilbert-simondon-genesi-oggetti-cultura-tecnica/", en: "/en/cerchi/guides/gilbert-simondon-genesis-technical-objects-technical-culture/" },
