@@ -83,6 +83,7 @@
 .latest-essay .essay-card-meta, .latest-essay .meta,
 .latest-essay .essay-status a, .latest-essay .essay-subtitle,
 .latest-essay .essay-card h3 a:hover { color: #eee1c5; }
+.latest-essay .essay-kind-pill { background: transparent; border-color: #b7a688; color: inherit; }
 .latest-essay { --button-text: var(--night); --muted: #d5cdbd; }
 .latest-essay .essay-card .btn { background: #f6efdf; color: var(--night); border-color: transparent; }
 .index-jumps { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
