@@ -472,13 +472,36 @@ CAMPANELLA_PATCHES = {
 }
 
 
+# The Sofocle IT social-cover pilot is independent of the frozen editorial revisions.
+SOFOCLE_OG_BASELINE = '729a60c5a6add56b10b6ec93548858798774b696'
+SOFOCLE_OG_PAGE = 'cerchi/guide/sofocle-legge-colpa-limite-citta/index.html'
+SOFOCLE_OG_PINS = {
+    SOFOCLE_OG_PAGE: (
+        'ea8c1144a916b44ca66c8bd1c964bcb2cd9986a80456116de79a9a9326419991',
+        '15231a9da8e46082e79335104278cc55237e4be278a4fab1573f179c6a63f3c6',
+    ),
+}
+SOFOCLE_OG_IMAGE = (
+    '<meta property="og:image" content="https://alessandro-gentili.it/assets/img/cerchi/'
+    'cerchi-guida-40-sofocle-legge-colpa-limite-citta-1600x900.webp">\n'
+)
+SOFOCLE_OG_WIDTH = '<meta property="og:image:width" content="1600">\n'
+SOFOCLE_OG_HEIGHT = '<meta property="og:image:height" content="900">\n'
+SOFOCLE_OG_PATCHES = {
+    SOFOCLE_OG_PAGE: (
+        ('social cover dimensions', SOFOCLE_OG_IMAGE,
+         SOFOCLE_OG_IMAGE + SOFOCLE_OG_WIDTH + SOFOCLE_OG_HEIGHT),
+    ),
+}
+
+
 def require(condition, message):
     if not condition:
         raise AssertionError(f'EI09: {message}')
 
 
 def apply(path, document, *, reverse=False):
-    patches = PATCHES.get(path) or CAMPANELLA_PATCHES[path]
+    patches = PATCHES.get(path) or CAMPANELLA_PATCHES.get(path) or SOFOCLE_OG_PATCHES[path]
     if reverse:
         patches = reversed(patches)
     for label, original, approved in patches:
@@ -490,7 +513,7 @@ def apply(path, document, *, reverse=False):
 
 
 def restore(path, revised):
-    before_pin, after_pin = PINS.get(path) or CAMPANELLA_PINS[path]
+    before_pin, after_pin = PINS.get(path) or CAMPANELLA_PINS.get(path) or SOFOCLE_OG_PINS[path]
     require(sha256(revised).hexdigest() == after_pin, f'wrong result SHA-256: {path}')
     previous = apply(path, revised, reverse=True)
     require(sha256(previous).hexdigest() == before_pin, f'wrong preimage SHA-256: {path}')
@@ -501,12 +524,14 @@ def restore(path, revised):
 def historical_bytes(root, path):
     """Read a historical preimage only after proving the nominated release exactly."""
     document = (root / path).read_bytes()
-    return restore(path, document) if path in PINS or path in CAMPANELLA_PINS else document
+    if path in PINS or path in CAMPANELLA_PINS or path in SOFOCLE_OG_PINS:
+        return restore(path, document)
+    return document
 
 
 def historical_ref(path, document):
     """A Git base may precede EI09 or already contain its exact approved output."""
-    pins = PINS.get(path) or CAMPANELLA_PINS.get(path)
+    pins = PINS.get(path) or CAMPANELLA_PINS.get(path) or SOFOCLE_OG_PINS.get(path)
     if pins and sha256(document).hexdigest() == pins[1]:
         return restore(path, document)
     return document
@@ -514,7 +539,7 @@ def historical_ref(path, document):
 
 def test_revision(path, before, revised):
     candidates = {'rollback': before, 'outside scope': revised + b'\n'}
-    patches = PATCHES.get(path) or CAMPANELLA_PATCHES[path]
+    patches = PATCHES.get(path) or CAMPANELLA_PATCHES.get(path) or SOFOCLE_OG_PATCHES[path]
     if path in CAMPANELLA_PINS:
         language, other = (b'en', b'it') if path.startswith('en/') else (b'it', b'en')
         candidates['wrong language'] = revised.replace(b'<html lang="' + language + b'">',
@@ -523,6 +548,26 @@ def test_revision(path, before, revised):
         candidates['changed surrounding text'] = revised.replace(
             fragment, fragment.replace(b'Solari', b' Solari', 1), 1
         )
+    if path == SOFOCLE_OG_PAGE:
+        for label, tag, value, wrong_value in (
+            ('width', SOFOCLE_OG_WIDTH, b'1600', b'1601'),
+            ('height', SOFOCLE_OG_HEIGHT, b'900', b'901'),
+        ):
+            fragment = tag.encode()
+            candidates[label + ' partial rollback'] = revised.replace(fragment, b'', 1)
+            candidates[label + ' duplicated'] = revised.replace(fragment, fragment * 2, 1)
+            wrong_tag = fragment.replace(value, wrong_value, 1)
+            candidates[label + ' incorrect'] = revised.replace(fragment, wrong_tag, 1)
+        candidates.update({
+            'changed cover URL': revised.replace(SOFOCLE_OG_IMAGE.encode(),
+                                                 SOFOCLE_OG_IMAGE.replace('.webp', '-other.webp').encode(), 1),
+            'changed title': revised.replace(b'<title>', b'<title>Changed ', 1),
+            'changed description': revised.replace(b'<meta name="description" content="',
+                                                   b'<meta name="description" content="Changed ', 1),
+            'changed editorial body': revised.replace(b'<h2>Sofocle in breve</h2>',
+                                                      b'<h2>Sofocle in sintesi</h2>', 1),
+            'changed JSON-LD': revised.replace(b'"@type": "Article"', b'"@type": "WebPage"', 1),
+        })
     for label, original, approved in patches:
         fragment = approved.encode()
         candidates[label + ' reverted'] = revised.replace(fragment, original.encode(), 1)
@@ -576,3 +621,11 @@ def verify_release(root, self_test=False):
         if self_test:
             campanella_tests += test_revision(path, before, revised)
     print(f'PASS Campanella R3: 10 edits, 2 exact inversions; {campanella_tests} negative regressions')
+
+    require(SOFOCLE_OG_PINS.keys() == SOFOCLE_OG_PATCHES.keys() == {SOFOCLE_OG_PAGE}
+            and len(SOFOCLE_OG_PATCHES[SOFOCLE_OG_PAGE]) == 1, 'unexpected Sofocle Open Graph scope')
+    revised = (root / SOFOCLE_OG_PAGE).read_bytes()
+    before = subprocess.check_output(['git', 'show', f'{SOFOCLE_OG_BASELINE}:{SOFOCLE_OG_PAGE}'], cwd=root)
+    require(historical_bytes(root, SOFOCLE_OG_PAGE) == before, 'Sofocle preimage differs from frozen main')
+    sofocle_tests = test_revision(SOFOCLE_OG_PAGE, before, revised) if self_test else 0
+    print(f'PASS Sofocle IT Open Graph: 2 metadata additions, exact inversion; {sofocle_tests} negative regressions')
