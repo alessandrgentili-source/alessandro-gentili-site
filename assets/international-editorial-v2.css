@@ -113,9 +113,6 @@
   text-decoration-color:var(--line);
   text-underline-offset:.2em;
 }
-.theme-bridge--triad11{
-  grid-column:1 / -1;
-}
 .theme-bridge--triad11>div{
   max-width:54ch;
 }

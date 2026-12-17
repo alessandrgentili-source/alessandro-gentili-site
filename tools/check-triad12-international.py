@@ -1458,6 +1458,19 @@ ESSAY_SITEMAP_ENTRY = re.compile(
     re.M,
 )
 SITEMAP_NS = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+PAESE_ARCHIVE_HISTORIC = (
+    b'        <article class="archive-entry" data-archive-item data-category="saggi">\n'
+    b'          <div><h3><a href="saggi/il-giorno-in-cui-un-paese-torna/">Micro-saggio \xe2\x80\x94 Il giorno in cui un paese torna</a></h3><p class="meta">4 settembre 2026 \xc2\xb7 Testo integrale \xc2\xb7 Territorio e comunit\xc3\xa0</p></div>\n'
+)
+PAESE_ARCHIVE_NUMBERED = (
+    b'        <article class="archive-entry" data-archive-item data-category="saggi" data-essay-number="17">\n'
+    b'          <div><h3><span class="entry-number" aria-label="Saggio 17">17</span> <a href="saggi/il-giorno-in-cui-un-paese-torna/">Il giorno in cui un paese torna</a></h3><p class="meta">4 settembre 2026 \xc2\xb7 Testo integrale \xc2\xb7 Territorio e comunit\xc3\xa0</p></div>\n'
+)
+
+
+def restore_pinned_archive_entry(archive):
+    """Recognize only the approved Saggio 17 entry before comparing historical catalogs."""
+    return archive.replace(PAESE_ARCHIVE_NUMBERED, PAESE_ARCHIVE_HISTORIC, 1)
 
 
 def project_triad17_catalogs(archive, sitemap, read_essay):
@@ -1504,14 +1517,17 @@ def project_triad17_catalogs(archive, sitemap, read_essay):
     numbers = re.findall(rb'data-essay-number="([0-9]+)"', archive)
     require(numbers == sorted(set(numbers), key=int, reverse=True), 'Invalid or duplicate archive essay numbers')
 
+    numbers_by_route = json.loads((ROOT / 'tools/essay-numbers-by-route.json').read_text(encoding='utf-8'))
     for route, entry in entries.items():
         relative = route.decode()
         canonical = SITE_ORIGIN + relative
         require(direct_archive_routes.count(relative) == 1, 'New essay must be a direct Saggi archive entry: ' + relative)
         require(sitemap_urls.count(canonical) == 1, 'New essay must have a unique top-level sitemap URL: ' + relative)
         numbered_route = re.fullmatch(rb'saggi/saggio-([1-9][0-9]*)-.+', route)
-        require(entry['number'] == (numbered_route[1] if numbered_route else None),
-                'Archive essay number does not match route: ' + relative)
+        expected_number = numbered_route[1] if numbered_route else None
+        if relative in numbers_by_route:
+            expected_number = str(numbers_by_route[relative]).encode('ascii')
+        require(entry['number'] == expected_number, 'Archive essay number does not match route: ' + relative)
         try:
             date.fromisoformat(urls[route]['date'].decode())
         except ValueError as error:
@@ -1590,7 +1606,7 @@ def test_triad17_essay_catalogs():
                 raise FileNotFoundError(file)
             return pages[file]
 
-        projected = project_triad17_catalogs(candidate_archive, candidate_sitemap, read)
+        projected = project_triad17_catalogs(restore_pinned_archive_entry(candidate_archive), candidate_sitemap, read)
         require(projected == {'archivio.html': archive, 'sitemap.xml': sitemap}, 'Wrong Triad XVII catalog projection')
         for path, catalog in projected.items():
             require(restore_triad17(path, catalog) == frozen(path, TRIAD17_BASE), 'Wrong D6 output: ' + path)
@@ -1598,6 +1614,9 @@ def test_triad17_essay_catalogs():
     pages = {file: page}
     verify_projection(archive, sitemap, {})
     verify_projection(archive_added, sitemap_added, pages)
+    require(archive_added.count(PAESE_ARCHIVE_HISTORIC) == 1, 'Expected one historical Saggio 17 entry')
+    numbered_archive = archive_added.replace(PAESE_ARCHIVE_HISTORIC, PAESE_ARCHIVE_NUMBERED, 1)
+    verify_projection(numbered_archive, sitemap_added, pages)
     micro_route = 'saggi/prova-micro-saggio/'
     micro_archive = re.sub(rb' data-essay-number="999"|<span class="entry-number" aria-label="Saggio 999">999</span> ',
                            b'', archive_entry).replace(file.encode(), micro_route.encode())
@@ -1609,7 +1628,21 @@ def test_triad17_essay_catalogs():
     old_entry = next(ESSAY_ARCHIVE_ENTRY.finditer(archive))[0]
     old_url = next(ESSAY_SITEMAP_ENTRY.finditer(sitemap))[0]
     triad_route = b'cerchi/triadi/uomo-e-destino-degli-strumenti/'
+    archive_error = 'Triad XVII catalog changed outside essay additions: archivio.html'
     cases = [
+        ('wrong Saggio 17 number', numbered_archive.replace(PAESE_ARCHIVE_NUMBERED,
+             PAESE_ARCHIVE_NUMBERED.replace(b'17', b'18'), 1), sitemap_added, pages, archive_error),
+        ('Saggio 17 date edit', numbered_archive.replace(PAESE_ARCHIVE_NUMBERED,
+             PAESE_ARCHIVE_NUMBERED.replace(b'4 settembre', b'5 settembre'), 1), sitemap_added, pages, archive_error),
+        ('Saggio 17 link edit', numbered_archive.replace(PAESE_ARCHIVE_NUMBERED,
+             PAESE_ARCHIVE_NUMBERED.replace(b'paese-torna/', b'paese-torna.html'), 1),
+         sitemap_added, pages, archive_error),
+        ('duplicate Saggio 17 entry',
+         numbered_archive.replace(PAESE_ARCHIVE_NUMBERED, PAESE_ARCHIVE_NUMBERED * 2, 1),
+         sitemap_added, pages, archive_error),
+        ('editorial change alongside approved numbering',
+         numbered_archive.replace(old_entry, old_entry.replace(b'Leggi il saggio', b'Leggi'), 1),
+         sitemap_added, pages, archive_error),
         ('historical archive edit', archive_added.replace(old_entry, old_entry.replace(b'Leggi il saggio', b'Leggi'), 1),
          sitemap_added, pages, 'Triad XVII catalog changed outside essay additions: archivio.html'),
         ('historical archive deletion', archive_added.replace(old_entry, b'', 1), sitemap_added,
@@ -1954,7 +1987,11 @@ def project_triad18_closure(read_bytes):
     return lambda path: restored[path] if path in restored else read_bytes(path), 'complete bilingual reading'
 
 def verify_triad17_release(self_test):
-    read_bytes, closure = project_triad18_closure(lambda path: (ROOT / path).read_bytes())
+    def read_catalog_source(path):
+        data = (ROOT / path).read_bytes()
+        return restore_pinned_archive_entry(data) if path == 'archivio.html' else data
+
+    read_bytes, closure = project_triad18_closure(read_catalog_source)
     projected, editions = project_triad18_catalogs(read_bytes)
     print(f'PASS Triad XVIII closure: {closure}.')
     projected.update(project_triad17_catalogs(projected['archivio.html'], projected['sitemap.xml'],

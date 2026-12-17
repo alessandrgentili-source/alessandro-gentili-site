@@ -8,23 +8,37 @@ const read = (path) => readFile(join(root, path), 'utf8');
 const listDirs = async (path) => (await readdir(join(root, path), { withFileTypes: true }))
   .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
 
-const [home, essayIndex, itHub, itTriads, enHome, enHub, enTriads, enPositioning, essayFiles, itGuideSlugs, enGuideSlugs] = await Promise.all([
+const [home, essayIndex, itHub, itTriads, enHome, enHub, enTriads, enPositioning, essayFiles,
+  itGuideSlugs, enGuideSlugs, essayNumbersByRoute] = await Promise.all([
   read('index.html'), read('saggi.html'), read('cerchi/index.html'),
   read('cerchi/triadi/index.html'), read('en/index.html'),
   read('en/cerchi/index.html'), read('en/cerchi/triads/index.html'),
   read('en/positioning/index.html'), readdir(join(root, 'saggi')),
-  listDirs('cerchi/guide'), listDirs('en/cerchi/guides')
+  listDirs('cerchi/guide'), listDirs('en/cerchi/guides'), read('tools/essay-numbers-by-route.json').then(JSON.parse)
 ]);
 
-const essays = essayFiles
-  .map((name) => ({ name, number: Number(name.match(/^saggio-(\d+)-.*\.html$/)?.[1]) }))
-  .filter((item) => Number.isInteger(item.number) && item.number >= 0)
-  .sort((a, b) => b.number - a.number);
+const essays = [
+  ...essayFiles.flatMap((name) => {
+    const number = name.match(/^saggio-(\d+)-.*\.html$/)?.[1];
+    return number === undefined ? [] : [{ route: 'saggi/' + name, number: Number(number) }];
+  }),
+  ...Object.entries(essayNumbersByRoute).map(([route, number]) => ({ route, number }))
+].sort((a, b) => b.number - a.number);
 if (essays.length === 0) throw Error('No numbered essay files found');
+if (new Set(essays.map(({ number }) => number)).size !== essays.length) throw Error('Duplicate published essay number');
+
 const latest = essays[0];
 const previous = essays[1];
-const previousPage = previous ? await read('saggi/' + previous.name) : '';
-const latestPage = await read('saggi/' + latest.name);
+const readEssay = ({ route }) => read(route.endsWith('/') ? route + 'index.html' : route);
+const previousPage = previous ? await readEssay(previous) : '';
+const latestPage = await readEssay(latest);
+
+const linksToEssay = (markup, from, to) => {
+  const origin = 'https://alessandro-gentili.it/';
+  const source = new URL(from.route, origin);
+  return [...markup.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)]
+    .some(([, href]) => new URL(href, source).href === origin + to.route);
+};
 
 const englishNumber = (number) => {
   const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven',
@@ -42,7 +56,7 @@ const data = { latest, previous, itGuideSlugs, enGuideSlugs };
 function check(s, d) {
   const errors = [];
   const require = (ok, message) => { if (!ok) errors.push(message); };
-  const latestLink = 'saggi/' + d.latest.name;
+  const latestLink = d.latest.route;
 
   // "Ultimi saggi" is strictly chronological: the three newest PUBLISHED works,
   // including micro-saggi. The rest of Home may remain an editorial selection.
@@ -84,9 +98,9 @@ function check(s, d) {
   require(s.essayIndex.includes('href="' + latestLink + '"'),
     'Saggi index: missing latest numbered essay ' + latestLink);
   if (d.previous) {
-    require(s.previousPage.includes('href="' + d.latest.name + '"'),
+    require(linksToEssay(s.previousPage, d.previous, d.latest),
       'Previous numbered essay ' + d.previous.number + ': missing forward link to ' + d.latest.number);
-    require(s.latestPage.includes('href="' + d.previous.name + '"'),
+    require(linksToEssay(s.latestPage, d.latest, d.previous),
       'Latest numbered essay ' + d.latest.number + ': missing backward link to ' + d.previous.number);
   }
 
@@ -155,7 +169,7 @@ if (process.argv.includes('--self-test')) {
   // the first item if it is newer than the latest numbered essay.
   const indexedCardPattern = /<article class="essay-card"[^>]*>[\s\S]*?<\/article>/g;
   const indexedCards = [...state.essayIndex.matchAll(indexedCardPattern)];
-  const microCard = indexedCards.find(([card]) => /\bdata-micro-saggio-[\w-]+(?=[\s>])/.test(card));
+  const microCard = indexedCards.slice(1).find(([card]) => card.includes('<span class="essay-kind-pill">MICRO</span>'));
   if (!microCard) throw Error('Micro-saggio regression fixture: no identified micro-saggio found');
   const months = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
     'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];

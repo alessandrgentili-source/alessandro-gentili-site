@@ -60,8 +60,9 @@ for (const path of ['en/', 'en/cerchi/', 'en/cerchi/triads/', 'en/themes/', 'en/
   assert(sitemapUrls.has(baseUrl + path), `International archive target missing from sitemap: ${path}`);
 }
 
+const numbersByRoute = JSON.parse(await readText('tools/essay-numbers-by-route.json'));
 const saggiPages = (await collectHtml('saggi'))
-  .filter((path) => /saggio-\d+/.test(path) || path.includes('il-giorno-in-cui-un-paese-torna/'));
+  .filter((path) => /saggio-\d+/.test(path) || Object.hasOwn(numbersByRoute, publicUrlForFile(path).slice(baseUrl.length)));
 const portfolioProjects = (await collectHtml('portfolio'))
   .filter((path) => /portfolio\/[^/]+\/index\.html$/.test(path));
 
@@ -75,23 +76,26 @@ for (const page of [...saggiPages, ...portfolioProjects]) {
   );
 }
 
-const essayNumbers = [...archive.matchAll(/data-essay-number="(\d+)"/g)]
-  .map((match) => Number(match[1]));
-const expectedEssayNumbers = [...new Set(
-  saggiPages
-    .map((path) => path.match(/saggio-(\d+)/)?.[1])
-    .filter(Boolean)
-    .map(Number)
-)].sort((a, b) => b - a);
-assert(
-  essayNumbers.join(',') === expectedEssayNumbers.join(','),
-  `Archive essay sequence must match published numbered essay pages in descending order. Expected: ${expectedEssayNumbers.join(',')}. Found: ${essayNumbers.join(',')}`
-);
-
-assert(
-  archive.includes('href="saggi/il-giorno-in-cui-un-paese-torna/"'),
-  'Micro-saggio is missing from archive'
-);
+const expectedEssays = saggiPages.map((path) => {
+  const route = publicUrlForFile(path).slice(baseUrl.length);
+  const number = numbersByRoute[route] ?? Number(path.match(/saggio-(\d+)/)?.[1]);
+  return { number, route };
+}).sort((first, second) => second.number - first.number);
+for (const route of Object.keys(numbersByRoute)) {
+  assert(expectedEssays.some((essay) => essay.route === route), `Numbered essay page missing: ${route}`);
+}
+assert(new Set(expectedEssays.map(({ number }) => number)).size === expectedEssays.length, 'Duplicate published essay number');
+const numberedEntries = [...archive.matchAll(/<article\b[^>]*data-essay-number="(\d+)"[^>]*>[\s\S]*?<\/article>/g)];
+assert([...archive.matchAll(/data-essay-number="(\d+)"/g)].length === numberedEntries.length,
+  'Every archive essay number must belong to one numbered article');
+assert(numberedEntries.length === expectedEssays.length, 'Wrong number of numbered essay entries in archive');
+numberedEntries.forEach(([entry, number], index) => {
+  const expected = expectedEssays[index];
+  const heading = entry.match(/<h3><span class="entry-number" aria-label="Saggio (\d+)">(\d+)<\/span> <a href="([^"]+)"/);
+  assert(Number(number) === expected.number && heading?.[1] === number
+    && heading[2] === number && heading[3] === expected.route,
+  `Wrong archive essay at position ${index + 1}: expected Saggio ${expected.number} → ${expected.route}`);
+});
 assert(
   archive.includes('href="portfolio/le-figure-di-pinocchio/"'),
   'Pinocchio portfolio is missing from archive'
