@@ -69,6 +69,38 @@ Do not publicly promote `IN|SUPERFICIE` as a brand or project name.
 
 Do not use `Delos` as a public operating name.
 
+## Standard di navigazione IT/EN — decisione autoriale del 21 dicembre 2026
+
+La navigazione approvata con la PR #460 (commit di merge `626bcab`) costituisce lo standard vincolante per entrambe le edizioni del sito.
+
+Menu Cerchi IT, in ordine:
+
+1. Cerchi d’inchiostro — Autori, idee e sistemi (`/cerchi/`)
+2. Triadi — Relazioni che generano senso (`/cerchi/triadi/`)
+3. Nodi — Trame del pensiero (`/cerchi/nodi/`)
+4. SISTEMA — L’architettura della ricerca (`/leggere-il-sistema/`)
+5. Archivio — Memoria trasversale (`/archivio.html`)
+
+Menu Cerchi EN, in ordine:
+
+1. Circles of Ink — Authors, ideas and systems (`/en/cerchi/`)
+2. Triads — Relationships that generate meaning (`/en/cerchi/triads/`)
+3. Knots — Threads of thought (`/en/cerchi/knots/`)
+4. SISTEMA — The architecture of an inquiry (`/en/sistema/`)
+
+Menu Autore IT, in ordine:
+
+1. Chi sono — Identità e percorso (`/autore.html`)
+2. Verso una nuova opera — Il percorso editoriale (`/progetto-editoriale/`)
+3. Scrittura civile — Presenza pubblica (`/portfolio.html`)
+4. Contatti — Relazioni e collaborazioni (`/contatti.html`)
+
+* Nei footer IT/EN, mantenere Nodi/Knots nella colonna Cerchi d’inchiostro, seguiti da SISTEMA. Nel footer IT, Verso una nuova opera segue Chi sono nella colonna Autore. Nel footer EN, Towards a new work (`/en/editorial-project/`) compare nella colonna English, dopo Themes.
+* SISTEMA conserva il nome in maiuscolo anche in EN, la propria autonomia editoriale e la funzione trasversale di architettura della ricerca. La collocazione nel menu Cerchi è una scelta esclusivamente navigazionale. È vietato introdurre SISTEMA come voce autonoma del menu principale.
+* Mantenere la distinzione vincolante tra SISTEMA culturale e System professionale (`/en/system/`), che resta nella navigazione International.
+* Conservare gli URL esistenti, le altre voci dei menu e dei footer e il comportamento responsive approvato su desktop e mobile. Riutilizzare i componenti condivisi.
+* Qualsiasi modifica a questa architettura navigazionale richiede l’esplicita autorizzazione dell’autore.
+
 ## Home page rules
 
 The Home page must remain sober, proprietary and site-oriented.
