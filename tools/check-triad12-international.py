@@ -1986,9 +1986,33 @@ def project_triad18_closure(read_bytes):
             require(restored[path] == baseline, 'Triad XVIII closure inverse failed: ' + path)
     return lambda path: restored[path] if path in restored else read_bytes(path), 'complete bilingual reading'
 
+# Invert only the approved Contrappunto registrations before checking
+# the frozen Triad XVIII catalogs. Keep both historical digests unchanged.
+CONTRAPPUNTO_ROWS = {
+    'archivio.html': """        <article class="archive-entry single-destination" data-archive-item data-category="eventi">
+          <div><h3><a href="/leggere-il-sistema/al-secondo-sguardo/">Al secondo sguardo</a></h3><p class="meta">SISTEMA · Contrappunto · Parola e immagine</p></div>
+          <span class="entry-hint">Leggi l’opera</span>
+        </article>
+""".encode(),
+    'sitemap.xml': """  <url>
+    <loc>https://alessandro-gentili.it/leggere-il-sistema/al-secondo-sguardo/</loc>
+  </url>
+""".encode(),
+}
+
+
+def restore_contrappunto_catalog(path, data):
+    row = CONTRAPPUNTO_ROWS[path]
+    require(data.count(row) == 1 and data.count(b'/leggere-il-sistema/al-secondo-sguardo/') == 1,
+            'Missing, changed or duplicate Contrappunto entry: ' + path)
+    return data.replace(row, b'', 1)
+
+
 def verify_triad17_release(self_test):
     def read_catalog_source(path):
         data = (ROOT / path).read_bytes()
+        if path in CONTRAPPUNTO_ROWS:
+            data = restore_contrappunto_catalog(path, data)
         return restore_pinned_archive_entry(data) if path == 'archivio.html' else data
 
     read_bytes, closure = project_triad18_closure(read_catalog_source)
