@@ -2008,9 +2008,43 @@ def restore_contrappunto_catalog(path, data):
     return data.replace(row, b'', 1)
 
 
+# Verify the exact Circolo portfolio registration and restore the former
+# Manifesto link only for the historical Triad XVIII comparison.
+CIRCOLO_ROWS = {
+    'archivio.html': (
+        """        <article class="archive-entry single-destination" data-archive-item data-category="eventi">
+          <div><h3><a href="portfolio/il-circolo-aps/">Il Circolo APS</a></h3><p class="meta">Castelletta · Manifesto, incontri e memoria dei luoghi</p></div>
+          <span class="entry-hint">Apri la pagina</span>
+        </article>
+""".encode(),
+        """        <article class="archive-entry single-destination" data-archive-item data-category="eventi">
+          <div><h3><a href="assets/docs/manifesto-il-circolo-aps.pdf" target="_blank" rel="noopener noreferrer">Il Circolo APS</a></h3><p class="meta">Carta fondativa e manifesto</p></div>
+          <span class="entry-hint">Documento PDF</span>
+        </article>
+""".encode(),
+    ),
+    'sitemap.xml': (
+        """  <url>
+    <loc>https://alessandro-gentili.it/portfolio/il-circolo-aps/</loc>
+  </url>
+""".encode(),
+        b'',
+    ),
+}
+
+
+def restore_circolo_catalog(path, data):
+    row, previous = CIRCOLO_ROWS[path]
+    require(data.count(row) == 1 and data.count(b'portfolio/il-circolo-aps/') == 1,
+            'Missing, changed or duplicate Circolo entry: ' + path)
+    return data.replace(row, previous, 1)
+
+
 def verify_triad17_release(self_test):
     def read_catalog_source(path):
         data = (ROOT / path).read_bytes()
+        if path in CIRCOLO_ROWS:
+            data = restore_circolo_catalog(path, data)
         if path in CONTRAPPUNTO_ROWS:
             data = restore_contrappunto_catalog(path, data)
         return restore_pinned_archive_entry(data) if path == 'archivio.html' else data
