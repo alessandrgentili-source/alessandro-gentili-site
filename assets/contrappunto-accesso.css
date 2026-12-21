@@ -1,0 +1,10 @@
+.cp-accesso{display:grid;align-items:center;gap:clamp(2rem,5vw,5rem);grid-template-columns:1.06fr 1fr;margin-block:clamp(2.5rem,5vw,5rem);padding-block:clamp(2.5rem,5vw,4.2rem);border-block:1px solid rgba(133,105,66,.35);scroll-margin-top:6rem}
+.cp-accesso img{display:block;width:100%;height:auto}
+.cp-accesso .cp-etichetta{font:600 .75rem system-ui,sans-serif;letter-spacing:.15em;color:#812c35;margin:0 0 1.15rem}
+.cp-accesso .cp-titolo{font:400 clamp(2.5rem,4.4vw,4.5rem)/1.04 Baskerville,Georgia,serif;color:var(--ink);letter-spacing:-.035em;margin:0 0 1.2rem}
+.cp-accesso .cp-titolo a{color:inherit;text-decoration:none}
+.cp-accesso .cp-riga{font:1.15rem/1.55 "Iowan Old Style",Georgia,serif;max-width:43ch;margin:0}
+.cp-accesso .cp-link{display:flex;flex-wrap:wrap;gap:1.25rem 1.65rem;margin:1.6rem 0 0}
+.cp-accesso .cp-link a{color:#812c35;text-decoration:underline;text-underline-offset:.35em;font:600 .91rem/1.5 system-ui,sans-serif}
+.cp-accesso a:focus-visible{outline:2px solid #812c35;outline-offset:5px}
+@media(max-width:800px){.cp-accesso{grid-template-columns:1fr;gap:1.65rem}}
