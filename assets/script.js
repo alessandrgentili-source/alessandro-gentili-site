@@ -8,6 +8,51 @@ if (!document.head.querySelector('link[rel~="icon"]')) {
   document.head.appendChild(favicon);
 }
 
+// Keep the editorial navigation consistent across the existing IT/EN page shells.
+const editorialNavigationEnglish = document.documentElement.lang.startsWith('en');
+const editorialCerchiLinks = editorialNavigationEnglish
+  ? [['/en/cerchi/knots/', 'Knots'], ['/en/sistema/', 'SISTEMA']]
+  : [['/cerchi/nodi/', 'Nodi'], ['/leggere-il-sistema/', 'SISTEMA']];
+
+const syncEditorialLinks = (list, afterPath, entries, dropdown = false) => {
+  if (!list) return;
+  const findLink = (path) => Array.from(list.querySelectorAll('a')).find(link =>
+    new URL(link.href).pathname === path);
+  let previous = findLink(afterPath)?.closest('li');
+  if (!previous) return;
+  for (const [path, label] of entries) {
+    let item = findLink(path)?.closest('li');
+    if (!item) {
+      item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = path;
+      link.textContent = label;
+      if (dropdown) link.className = 'primary-nav-dropdown-link';
+      item.appendChild(link);
+    }
+    previous.after(item);
+    previous = item;
+  }
+};
+
+const editorialTriadsPath = editorialNavigationEnglish ? '/en/cerchi/triads/' : '/cerchi/triadi/';
+syncEditorialLinks(document.querySelector('.primary-nav-dropdown[aria-label="Cerchi"]'),
+  editorialTriadsPath, editorialCerchiLinks, true);
+
+const editorialFooterGroups = Array.from(document.querySelectorAll('.footer-nav .footer-group'));
+const footerGroupWithLink = (path) => editorialFooterGroups.find(group =>
+  Array.from(group.querySelectorAll('a')).some(link => new URL(link.href).pathname === path))?.querySelector('ul');
+syncEditorialLinks(footerGroupWithLink(editorialTriadsPath), editorialTriadsPath, editorialCerchiLinks);
+
+if (editorialNavigationEnglish) {
+  syncEditorialLinks(footerGroupWithLink('/en/themes/'), '/en/themes/',
+    [['/en/editorial-project/', 'Towards a new work']]);
+} else {
+  const projectLink = [['/progetto-editoriale/', 'Verso una nuova opera']];
+  syncEditorialLinks(document.querySelector('.primary-nav-dropdown[aria-label="Autore"]'), '/autore.html', projectLink, true);
+  syncEditorialLinks(footerGroupWithLink('/autore.html'), '/autore.html', projectLink);
+}
+
 const mobileNavQuery = window.matchMedia('(max-width: 760px)');
 const dropdownNavItems = document.querySelectorAll('.primary-nav-item--dropdown');
 document.documentElement.classList.add('nav-enhanced');
