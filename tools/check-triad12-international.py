@@ -2051,9 +2051,28 @@ CONTRAPPUNTO_I18N = (
     b"  { path: 'leggere-il-sistema/al-secondo-sguardo/index.html', it: `${base}/leggere-il-sistema/al-secondo-sguardo/`, en: `${base}/en/sistema/at-second-glance/` },\n",
 )
 
+# The navigation hotfix adds one shared block before the existing dropdown
+# controller. Pin its exact bytes and remove it only for the historical view.
+EDITORIAL_NAVIGATION_START = b'// Keep the editorial navigation consistent across the existing IT/EN page shells.\n'
+EDITORIAL_NAVIGATION_END = b"const mobileNavQuery = window.matchMedia('(max-width: 760px)');"
+EDITORIAL_NAVIGATION_HASH = 'feb184a090a2a1bf159543b82cbbf469f034e73a417e0e1866b26ab83dbe7d86'
+
+
+def restore_editorial_navigation(data):
+    require(data.count(EDITORIAL_NAVIGATION_START) == 1 and data.count(EDITORIAL_NAVIGATION_END) == 1,
+            'Expected one exact editorial navigation block')
+    start = data.index(EDITORIAL_NAVIGATION_START)
+    end = data.index(EDITORIAL_NAVIGATION_END)
+    require(hashlib.sha256(data[start:end]).hexdigest() == EDITORIAL_NAVIGATION_HASH,
+            'Editorial navigation block changed')
+    return data[:start] + data[end:]
+
+
 def verify_triad17_release(self_test):
     def read_catalog_source(path):
         data = (ROOT / path).read_bytes()
+        if path == 'assets/script.js':
+            data = restore_editorial_navigation(data)
         if path == 'tools/check-i18n-consistency.mjs':
             for entry in CONTRAPPUNTO_I18N:
                 require(data.count(entry) == 1, 'Expected one exact Contrappunto language record')
