@@ -1997,12 +1997,17 @@ CONTRAPPUNTO_ROWS = {
     'sitemap.xml': """  <url>
     <loc>https://alessandro-gentili.it/leggere-il-sistema/al-secondo-sguardo/</loc>
   </url>
+  <url>
+    <loc>https://alessandro-gentili.it/en/sistema/at-second-glance/</loc>
+  </url>
 """.encode(),
 }
 
 
 def restore_contrappunto_catalog(path, data):
     row = CONTRAPPUNTO_ROWS[path]
+    if path == 'sitemap.xml':
+        require(data.count(b'/en/sistema/at-second-glance/') == 1, 'Expected one English Contrappunto URL')
     require(data.count(row) == 1 and data.count(b'/leggere-il-sistema/al-secondo-sguardo/') == 1,
             'Missing, changed or duplicate Contrappunto entry: ' + path)
     return data.replace(row, b'', 1)
@@ -2040,9 +2045,19 @@ def restore_circolo_catalog(path, data):
     return data.replace(row, previous, 1)
 
 
+# Only these two new language records postdate the frozen catalog.
+CONTRAPPUNTO_I18N = (
+    b"  { path: 'en/sistema/at-second-glance/index.html', url: `${base}/en/sistema/at-second-glance/`, it: `${base}/leggere-il-sistema/al-secondo-sguardo/`, type: 'Article' },\n",
+    b"  { path: 'leggere-il-sistema/al-secondo-sguardo/index.html', it: `${base}/leggere-il-sistema/al-secondo-sguardo/`, en: `${base}/en/sistema/at-second-glance/` },\n",
+)
+
 def verify_triad17_release(self_test):
     def read_catalog_source(path):
         data = (ROOT / path).read_bytes()
+        if path == 'tools/check-i18n-consistency.mjs':
+            for entry in CONTRAPPUNTO_I18N:
+                require(data.count(entry) == 1, 'Expected one exact Contrappunto language record')
+                data = data.replace(entry, b'', 1)
         if path in CIRCOLO_ROWS:
             data = restore_circolo_catalog(path, data)
         if path in CONTRAPPUNTO_ROWS:
