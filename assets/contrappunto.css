@@ -1,0 +1,47 @@
+/* Contrappunto — regole locali per la pagina di lettura */
+.cp {--tit:Baskerville,"Baskerville Old Face",Georgia,serif;--tinta:#882c30;--notte:#191815;--panna:#faf6ed; font-size:clamp(1.09rem,1.35vw,1.24rem);background:var(--panna)}
+.cp .masthead{background:var(--paper)}
+.cp .masthead details[open] {z-index:5}
+.cp main{outline:none}
+.cp figure,.cp blockquote{margin:0}
+.cp h1,.cp h2,.cp blockquote,.cp figcaption,.cp .firma{font-family:var(--tit)}
+.cp a:not(.brand){text-decoration-thickness:1px;text-underline-offset:.25em}
+.cp main a{color:var(--tinta)}
+.cp main a:hover{color:var(--ink)}
+.cp .titolo,.cp .notte{background:var(--notte);color:var(--panna)}
+.cp .notte p,.cp .titolo p{color:inherit}
+.cp .notte a,.cp .titolo a{color:#eccfa8}
+.cp .notte a:hover,.cp .titolo a:hover{color:white}
+.cp .notte :focus-visible,.cp .titolo :focus-visible{outline-color:#eccfa8}
+.cp .titolo{padding:clamp(2rem,4vw,4rem) 0 clamp(3rem,5vw,5rem)}
+.cp .testata,.cp .dorso{display:flex;align-items:baseline;justify-content:space-between;gap:1em;flex-wrap:wrap}
+.cp .testata a{font:600 .85rem var(--sans);letter-spacing:.28em;color:inherit;text-decoration:none}
+.cp .testata em{font:italic clamp(1.4rem,2.4vw,2rem) var(--tit);color:#e1c39b}
+.cp h1 {font-size:clamp(4.5rem,9.5vw,9.6rem);letter-spacing:-.046em;line-height:.98;font-weight:400;margin:clamp(2.4rem,5vw,4.7rem) 0 2rem -.035em}
+.cp h1 em {letter-spacing:-.052em}
+.cp .firma{font-size:clamp(1.25rem,2vw,1.85rem);line-height:1.28;max-width:38ch;text-wrap:balance}
+.cp .dorso a,.cp cite,.cp .fine a{font:500 .9rem/1.5 var(--sans)}
+.cp .dorso{align-items:flex-end}
+.cp .duetto{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2.2rem,5.4vw,5.5rem);padding-block:clamp(3.2rem,7vw,7.5rem);align-items:start}
+.cp .ampio{grid-template-columns:1.16fr 1fr}
+.cp .duetto>div{min-width:0}
+.cp .duetto+.duetto {border-top:1px solid var(--rule)}
+.cp h2{font-size:clamp(2.5rem,4vw,4rem);font-weight:400;line-height:1.06;letter-spacing:-.03em;margin:0 0 .58em}
+.cp figure{margin-bottom:2.2rem}
+.cp figcaption{font-size:1.3rem;font-style:italic;margin-top:.6rem}
+.cp figure a{display:block}
+.cp figure img{height:auto; width:100%}
+.cp .scrittura p{max-width:58ch;line-height:1.61;hyphens:auto;text-wrap:pretty}
+.cp .scrittura p+p{margin-top:1em}
+.cp blockquote{font-size:clamp(1.6rem,2.4vw,2.25rem);font-style:italic;line-height:1.22;margin:1.25em 0}
+.cp blockquote p{color:inherit}
+.cp cite{display:block;margin-top:1rem}
+.cp .nodo{padding-top:0}
+.cp .nota{border-top:1px solid var(--rule);padding:4rem 0}
+.cp .nota>div{width:min(100%,42rem);margin:auto}
+.cp .nota h3{margin:2em 0 .6em;font:600 .83rem/1.4 var(--sans);color:var(--red);letter-spacing:.07em}
+.cp .fine{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin-top:2.5rem}
+@media(min-width:961px){.cp .ferma{position:sticky;top:3rem}}
+@media(max-width:960px){.cp .duetto{grid-template-columns:minmax(0,1fr);gap:2.3rem}.cp .duetto,.cp .nota{max-width:42rem}.cp h1{max-width:10ch}.cp blockquote:last-child,.cp figure:last-child{margin-bottom:0}.cp .duetto.nodo{padding-top:2.8rem}}
+@media(max-width:560px){.cp .wrap{width:calc(100% - 2.5rem)}.cp h1{font-size:16.5vw}.cp .testata{gap:.7rem}.cp .testata a{font-size:.76rem}.cp .testata em{font-size:1.36rem}.cp .duetto{padding-block:2.8rem}.cp figure{margin-bottom:1.6rem}.cp .duetto>div+div{margin-top:.4rem}}
+@media print{.cp .masthead,.cp .footer,.cp .fine,.cp .dorso a{display:none}.cp .ferma{position:static}.cp .notte,.cp .titolo{color:#111;background:white}.cp img,.cp blockquote{break-inside:avoid}.cp .duetto{display:block}}
