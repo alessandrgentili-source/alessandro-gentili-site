@@ -1,0 +1,71 @@
+/* The contribution layout shares the typography and colours of Verso una nuova opera. */
+.opera .work-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+.opera .work-contribution {
+  display: grid;
+  grid-template-columns: minmax(0, .68fr) minmax(0, 1.32fr);
+  grid-template-areas: "portrait heading" "portrait prose";
+  grid-template-rows: auto 1fr;
+  gap: 1.4rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(2.4rem, 5vw, 4.4rem);
+}
+.opera .contribution-heading {
+  grid-area: heading;
+  margin: 0;
+}
+.opera .contribution-portrait {
+  grid-area: portrait;
+  width: 100%;
+  max-width: 24rem;
+  margin: 0;
+}
+.opera .contribution-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.opera .contribution-prose {
+  grid-area: prose;
+  max-width: 62ch;
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 1.58vw, 1.3rem);
+  line-height: 1.65;
+}
+.opera .contribution-prose p { margin: 0; }
+.opera .contribution-prose p + p { margin-top: 1.1em; }
+.opera .contribution-prose .contribution-signature {
+  margin-top: 1.75em;
+  text-align: right;
+}
+.opera .contribution-prose .action { margin-top: 1.35rem; }
+.opera .work-contribution--access { grid-template-rows: 1fr 1fr; }
+.opera .work-contribution--access .contribution-heading { align-self: end; }
+html[lang="en"] .opera :is(.work-contribution, #nota-arte) {
+  scroll-margin-top: var(--site-header-height, 70px);
+}
+@media (max-width: 760px) {
+  .opera .work-contribution {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "portrait" "prose";
+    grid-template-rows: auto auto auto;
+    row-gap: 1.4rem;
+  }
+  .opera .contribution-portrait { max-width: min(100%, 24rem); }
+  .opera .work-contribution--access {
+    grid-template-areas: "heading" "prose" "portrait";
+  }
+  html[lang="en"] .opera :is(.work-contribution, #nota-arte) {
+    scroll-margin-top: var(--site-header-height, 200px);
+  }
+}
+@media print {
+  .opera .work-jumps { display: none; }
+  .opera .work-contribution { display: block; padding-block: 1rem; }
+  .opera .contribution-portrait { max-width: 7cm; margin-block: 1rem; break-inside: avoid; }
+  .opera .contribution-prose { font-size: 11pt; }
+}
