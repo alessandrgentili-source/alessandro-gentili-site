@@ -2058,7 +2058,24 @@ EDITORIAL_NAVIGATION_END = b"const mobileNavQuery = window.matchMedia('(max-widt
 EDITORIAL_NAVIGATION_HASH = 'feb184a090a2a1bf159543b82cbbf469f034e73a417e0e1866b26ab83dbe7d86'
 THEMES_NAVIGATION_START = b'// EN Themes uses the same disclosure controller as Cerchi (2026-12-23).\n'
 THEMES_NAVIGATION_HASH = '00bcf0fbfe51f3e3696cb50534eceb955c198ccaaae88563328c73096c265d68'
+CONSOLIDATED_NAVIGATION_END = b"const mainContent = document.querySelector('main');"
+CONSOLIDATED_NAVIGATION_BASE = 'd9c1f8f85ed7812c095df0d044de211fb82cf184'
+CONSOLIDATED_NAVIGATION_HASH = 'c2c4a17cceaea6e02fa52d903448fedf70078ba327760004701dcc9f63d6a0a5'
 
+
+
+def restore_consolidated_navigation(data):
+    require(data.count(EDITORIAL_NAVIGATION_START) == 1 and data.count(CONSOLIDATED_NAVIGATION_END) == 1,
+            'Expected one consolidated navigation region')
+    start = data.index(EDITORIAL_NAVIGATION_START)
+    end = data.index(CONSOLIDATED_NAVIGATION_END)
+    require(start < end and hashlib.sha256(data[start:end]).hexdigest() == CONSOLIDATED_NAVIGATION_HASH,
+            'Consolidated navigation region changed')
+    # Restore the exact approved #464 region before applying its older pins.
+    approved = frozen('assets/script.js', CONSOLIDATED_NAVIGATION_BASE)
+    approved_start = approved.index(EDITORIAL_NAVIGATION_START)
+    approved_end = approved.index(CONSOLIDATED_NAVIGATION_END)
+    return data[:start] + approved[approved_start:approved_end] + data[end:]
 
 def restore_editorial_navigation(data):
     require(data.count(EDITORIAL_NAVIGATION_START) == 1 and data.count(EDITORIAL_NAVIGATION_END) == 1,
@@ -2076,10 +2093,23 @@ def restore_editorial_navigation(data):
 
 
 def verify_triad17_release(self_test):
+    if self_test:
+        candidate = (ROOT / 'assets/script.js').read_bytes()
+        marker = b'if (submenu) submenu.inert = !open;'
+        require(candidate.count(marker) == 1, 'Expected one consolidated focus state')
+        for mutation in (candidate.replace(marker, b'if (submenu) submenu.inert = open;', 1),
+                         candidate.replace(CONSOLIDATED_NAVIGATION_END, b'', 1)):
+            try:
+                restore_consolidated_navigation(mutation)
+            except AssertionError:
+                continue
+            raise AssertionError('Consolidated navigation mutation was not rejected')
+        print('PASS consolidated navigation: altered focus state and missing region boundary rejected.')
+
     def read_catalog_source(path):
         data = (ROOT / path).read_bytes()
         if path == 'assets/script.js':
-            data = restore_editorial_navigation(data)
+            data = restore_editorial_navigation(restore_consolidated_navigation(data))
         if path == 'tools/check-i18n-consistency.mjs':
             for entry in CONTRAPPUNTO_I18N:
                 require(data.count(entry) == 1, 'Expected one exact Contrappunto language record')

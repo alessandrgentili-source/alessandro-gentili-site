@@ -1079,6 +1079,10 @@ html{scroll-padding-top:calc(var(--site-header-height, 70px) + 16px)}
 .skip-link:focus{transform:none;outline:2px solid var(--gold);outline-offset:3px}
 .nav-enhanced .primary-nav-item--dropdown:not(.is-open) .primary-nav-dropdown{opacity:0;visibility:hidden;transform:translateY(-4px);pointer-events:none}
 .nav-enhanced .primary-nav-item--dropdown.is-open .primary-nav-dropdown{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+/* Make the links focusable as soon as the disclosure opens; retain its fade and movement. */
+.nav-enhanced .primary-nav-item--dropdown.is-open .primary-nav-dropdown,
+.nav-enhanced .primary-nav-item--dropdown.is-open .primary-nav-dropdown li,
+.nav-enhanced .primary-nav-item--dropdown.is-open .primary-nav-dropdown-link{transition-property:opacity,transform}
 @media(min-width:761px){
   /* Bridge the existing .45rem gap so pointer travel does not fire mouseleave. */
   .primary-nav-dropdown::after{

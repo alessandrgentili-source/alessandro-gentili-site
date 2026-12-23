@@ -80,35 +80,38 @@ if (editorialNavigationEnglish) {
       submenu.appendChild(entry);
     }
     item.appendChild(submenu);
-
-    // Keep an open mobile disclosure in place until the next tap is dispatched.
-    // Limit this to switches to or from Themes so existing menus are unaffected.
-    const list = item.closest('.primary-nav-list');
-    let transferTrigger = null;
-    list.addEventListener('pointerdown', (event) => {
-      transferTrigger = null;
-      if (!mobileNavQuery.matches || !event.isPrimary || event.button !== 0) return;
-      const target = event.target.closest('.primary-nav-item--dropdown > .primary-nav-link');
-      const opened = list.querySelector('.primary-nav-item--dropdown.is-open');
-      if (!target || !opened || opened.contains(target) || (target !== themes && opened !== item)) return;
-      transferTrigger = target;
-      event.preventDefault();
-    });
-    list.addEventListener('click', (event) => {
-      if (transferTrigger?.contains(event.target)) transferTrigger.focus({ preventScroll: true });
-      transferTrigger = null;
-    });
-    list.addEventListener('pointercancel', () => { transferTrigger = null; });
   }
 }
 
 const mobileNavQuery = window.matchMedia('(max-width: 760px)');
 const dropdownNavItems = document.querySelectorAll('.primary-nav-item--dropdown');
+// Preserve the mobile target until the click is dispatched: closing the old
+// disclosure on pointer-induced focusout would otherwise move the new trigger.
+const mobileDropdownList = document.querySelector('.primary-nav-list');
+if (mobileDropdownList) {
+  let transferTrigger = null;
+  mobileDropdownList.addEventListener('pointerdown', (event) => {
+    transferTrigger = null;
+    if (!mobileNavQuery.matches || !event.isPrimary || event.button !== 0) return;
+    const target = event.target.closest('.primary-nav-item--dropdown > .primary-nav-link');
+    const opened = mobileDropdownList.querySelector('.primary-nav-item--dropdown.is-open');
+    if (!target || !opened || opened.contains(target)) return;
+    transferTrigger = target;
+    event.preventDefault();
+  });
+  mobileDropdownList.addEventListener('click', (event) => {
+    if (transferTrigger?.contains(event.target)) transferTrigger.focus({ preventScroll: true });
+    transferTrigger = null;
+  });
+  mobileDropdownList.addEventListener('pointercancel', () => { transferTrigger = null; });
+}
 document.documentElement.classList.add('nav-enhanced');
 
 const setPrimaryNavState = (item, open) => {
   item.classList.toggle('is-open', open);
   item.querySelector('.primary-nav-link')?.setAttribute('aria-expanded', String(open));
+  const submenu = item.querySelector('.primary-nav-dropdown');
+  if (submenu) submenu.inert = !open;
 };
 const closePrimaryNavDropdowns = (exceptItem) => {
   dropdownNavItems.forEach(item => { if (item !== exceptItem) setPrimaryNavState(item, false); });
@@ -155,7 +158,11 @@ document.addEventListener('keydown', (event) => {
   if (item?.classList.contains('is-open')) item.querySelector('.primary-nav-link')?.focus();
   closePrimaryNavDropdowns();
 });
-mobileNavQuery.addEventListener('change', () => closePrimaryNavDropdowns());
+mobileNavQuery.addEventListener('change', () => {
+  const item = document.activeElement?.closest('.primary-nav-item--dropdown');
+  if (item?.classList.contains('is-open')) item.querySelector('.primary-nav-link')?.focus({ preventScroll: true });
+  closePrimaryNavDropdowns();
+});
 
 const mainContent = document.querySelector('main');
 if (mainContent) {
