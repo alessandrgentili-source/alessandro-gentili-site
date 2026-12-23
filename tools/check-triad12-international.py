@@ -2056,6 +2056,8 @@ CONTRAPPUNTO_I18N = (
 EDITORIAL_NAVIGATION_START = b'// Keep the editorial navigation consistent across the existing IT/EN page shells.\n'
 EDITORIAL_NAVIGATION_END = b"const mobileNavQuery = window.matchMedia('(max-width: 760px)');"
 EDITORIAL_NAVIGATION_HASH = 'feb184a090a2a1bf159543b82cbbf469f034e73a417e0e1866b26ab83dbe7d86'
+THEMES_NAVIGATION_START = b'// EN Themes uses the same disclosure controller as Cerchi (2026-12-23).\n'
+THEMES_NAVIGATION_HASH = '00bcf0fbfe51f3e3696cb50534eceb955c198ccaaae88563328c73096c265d68'
 
 
 def restore_editorial_navigation(data):
@@ -2063,8 +2065,13 @@ def restore_editorial_navigation(data):
             'Expected one exact editorial navigation block')
     start = data.index(EDITORIAL_NAVIGATION_START)
     end = data.index(EDITORIAL_NAVIGATION_END)
-    require(hashlib.sha256(data[start:end]).hexdigest() == EDITORIAL_NAVIGATION_HASH,
+    block = data[start:end]
+    require(block.count(THEMES_NAVIGATION_START) == 1, 'Expected one EN Themes navigation extension')
+    extension_start = block.index(THEMES_NAVIGATION_START)
+    require(hashlib.sha256(block[:extension_start]).hexdigest() == EDITORIAL_NAVIGATION_HASH,
             'Editorial navigation block changed')
+    require(hashlib.sha256(block[extension_start:]).hexdigest() == THEMES_NAVIGATION_HASH,
+            'EN Themes navigation extension changed')
     return data[:start] + data[end:]
 
 

@@ -904,6 +904,8 @@ a:focus-visible,button:focus-visible{outline-color:rgba(141,109,55,.82)}
 .primary-nav-dropdown-link[href$="cerchi/triadi/"]::after{content:"Relazioni che generano senso";}
 html[lang="en"] .primary-nav-dropdown-link[href$="/en/cerchi/"]::after{content:"Authors, ideas and systems";}
 html[lang="en"] .primary-nav-dropdown-link[href$="/en/cerchi/triads/"]::after{content:"Relationships that generate meaning";}
+html[lang="en"] .primary-nav-dropdown-link[href$="/en/themes/"]::after{content:"Recurring questions and connections";}
+html[lang="en"] .primary-nav-dropdown-link[href$="/en/editorial-project/"]::after{content:"The author's creative journey";}
 .primary-nav-dropdown-link[href$="/cerchi/nodi/"]::after{content:"Trame del pensiero";}
 .primary-nav-dropdown-link[href$="/en/cerchi/knots/"]::after{content:"Threads of thought";}
 .primary-nav-dropdown-link[href$="/leggere-il-sistema/"]::after{content:"L’architettura della ricerca";}
