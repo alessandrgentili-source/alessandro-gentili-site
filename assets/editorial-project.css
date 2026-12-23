@@ -42,9 +42,6 @@
   margin-top: 1.75em;
   text-align: right;
 }
-.opera .contribution-prose .action { margin-top: 1.35rem; }
-.opera .work-contribution--access { grid-template-rows: 1fr 1fr; }
-.opera .work-contribution--access .contribution-heading { align-self: end; }
 html[lang="en"] .opera :is(.work-contribution, #nota-arte) {
   scroll-margin-top: var(--site-header-height, 70px);
 }
@@ -56,9 +53,6 @@ html[lang="en"] .opera :is(.work-contribution, #nota-arte) {
     row-gap: 1.4rem;
   }
   .opera .contribution-portrait { max-width: min(100%, 24rem); }
-  .opera .work-contribution--access {
-    grid-template-areas: "heading" "prose" "portrait";
-  }
   html[lang="en"] .opera :is(.work-contribution, #nota-arte) {
     scroll-margin-top: var(--site-header-height, 200px);
   }
