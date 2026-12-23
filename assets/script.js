@@ -53,6 +53,55 @@ if (editorialNavigationEnglish) {
   syncEditorialLinks(footerGroupWithLink('/autore.html'), '/autore.html', projectLink);
 }
 
+// EN Themes uses the same disclosure controller as Cerchi (2026-12-23).
+if (editorialNavigationEnglish) {
+  const themes = document.querySelector('.primary-nav-list > .primary-nav-item > .primary-nav-link[href$="/en/themes/"]');
+  const item = themes?.closest('.primary-nav-item');
+  if (item && !item.classList.contains('primary-nav-item--dropdown')) {
+    item.classList.add('primary-nav-item--dropdown');
+    const indicator = document.createElement('span');
+    indicator.setAttribute('aria-hidden', 'true');
+    indicator.textContent = '▾';
+    themes.append(' ', indicator);
+
+    const submenu = document.createElement('ul');
+    submenu.className = 'primary-nav-dropdown';
+    submenu.setAttribute('aria-label', 'Themes');
+    for (const [href, label] of [
+      [themes.getAttribute('href'), 'Themes'],
+      ['/en/editorial-project/', 'Towards a new work']
+    ]) {
+      const entry = document.createElement('li');
+      const link = document.createElement('a');
+      link.className = 'primary-nav-dropdown-link';
+      link.href = href;
+      link.textContent = label;
+      entry.appendChild(link);
+      submenu.appendChild(entry);
+    }
+    item.appendChild(submenu);
+
+    // Keep an open mobile disclosure in place until the next tap is dispatched.
+    // Limit this to switches to or from Themes so existing menus are unaffected.
+    const list = item.closest('.primary-nav-list');
+    let transferTrigger = null;
+    list.addEventListener('pointerdown', (event) => {
+      transferTrigger = null;
+      if (!mobileNavQuery.matches || !event.isPrimary || event.button !== 0) return;
+      const target = event.target.closest('.primary-nav-item--dropdown > .primary-nav-link');
+      const opened = list.querySelector('.primary-nav-item--dropdown.is-open');
+      if (!target || !opened || opened.contains(target) || (target !== themes && opened !== item)) return;
+      transferTrigger = target;
+      event.preventDefault();
+    });
+    list.addEventListener('click', (event) => {
+      if (transferTrigger?.contains(event.target)) transferTrigger.focus({ preventScroll: true });
+      transferTrigger = null;
+    });
+    list.addEventListener('pointercancel', () => { transferTrigger = null; });
+  }
+}
+
 const mobileNavQuery = window.matchMedia('(max-width: 760px)');
 const dropdownNavItems = document.querySelectorAll('.primary-nav-item--dropdown');
 document.documentElement.classList.add('nav-enhanced');

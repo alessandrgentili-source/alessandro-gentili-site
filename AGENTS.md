@@ -101,6 +101,15 @@ Menu Autore IT, in ordine:
 * Conservare gli URL esistenti, le altre voci dei menu e dei footer e il comportamento responsive approvato su desktop e mobile. Riutilizzare i componenti condivisi.
 * Qualsiasi modifica a questa architettura navigazionale richiede l’esplicita autorizzazione dell’autore.
 
+## Estensione conservativa del menu Themes EN — decisione autoriale del 23 dicembre 2026
+
+Il menu principale **Themes** dell'edizione inglese conserva il collegamento `/en/themes/` e adotta la tendina del menu Cerchi. Le voci, nell'ordine approvato, sono:
+
+1. Themes — Recurring questions and connections (`/en/themes/`)
+2. Towards a new work — The author's creative journey (`/en/editorial-project/`)
+
+Applicare l'estensione mediante il componente condiviso alle superfici EN che utilizzano la navigazione principale. Conservare il collegamento Towards a new work nel footer; la pagina Themes, il suo ruolo editoriale, le altre voci e la navigazione italiana restano invariati. La futura voce **Essays** sarà aggiunta soltanto alla pubblicazione dei primi saggi integrali EN, senza placeholder o destinazioni anticipate.
+
 ## Freeze editoriale — decisione autoriale del 23 dicembre 2026
 
 * SISTEMA (`/leggere-il-sistema/`, `/en/sistema/`) orienta nel patrimonio culturale e ne ricompone le relazioni attraverso tre funzioni interne: l’architettura della ricerca (accesso alle forme esistenti, grafo generale, indice dei nessi e accesso testuale), Contrappunto e direzione artistica. Rimane distinto dal System professionale di International. Conservare la navigazione della PR #460.
