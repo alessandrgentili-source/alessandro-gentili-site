@@ -101,6 +101,13 @@ Menu Autore IT, in ordine:
 * Conservare gli URL esistenti, le altre voci dei menu e dei footer e il comportamento responsive approvato su desktop e mobile. Riutilizzare i componenti condivisi.
 * Qualsiasi modifica a questa architettura navigazionale richiede l’esplicita autorizzazione dell’autore.
 
+## Freeze editoriale — decisione autoriale del 23 dicembre 2026
+
+* SISTEMA (`/leggere-il-sistema/`, `/en/sistema/`) orienta nel patrimonio culturale e ne ricompone le relazioni attraverso tre funzioni interne: l’architettura della ricerca (accesso alle forme esistenti, grafo generale, indice dei nessi e accesso testuale), Contrappunto e direzione artistica. Rimane distinto dal System professionale di International. Conservare la navigazione della PR #460.
+* Contrappunto conserva l’autonomia di *Al secondo sguardo / At Second Glance*, comprese le pagine, i testi, i PDF, gli asset e i collegamenti da Archivio e Portfolio. La direzione artistica raccoglie le edizioni IT/EN di *La grazia dei gesti* e *La dignità del silenzio*, con testi integrali e accessi storici funzionanti.
+* Raggi/Rays è una modalità definita, ancora priva di pubblicazioni. Le superfici pubbliche ne esplicitano lo stato; conservare i dati di ricerca, i grafi e le relazioni.
+* Le precedenti ipotesi relative al semestrale rimangono nella documentazione storica e nei nessi che le attestano, senza blocchi promozionali o annunci di periodicità. L’invito alla ricerca è un servizio in chiusura. Verso una nuova opera mantiene la propria pagina autonoma e un raccordo alle Note ricollocate.
+
 ## Home page rules
 
 The Home page must remain sober, proprietary and site-oriented.

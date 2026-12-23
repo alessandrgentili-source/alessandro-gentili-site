@@ -44,7 +44,7 @@
   padding-block: clamp(2.2rem, 5vw, 5rem) clamp(3.2rem, 6vw, 6rem);
 }
 .art-inscription p { margin: 0 0 .9rem; color: inherit; font: 650 .77rem/1.4 var(--sans); text-transform: uppercase; letter-spacing: .14em; }
-.art-inscription h2 { margin: 0; max-width: 9ch; color: inherit; font-size: clamp(2.65rem, 5vw, 4.9rem); line-height: 1.02; letter-spacing: -.048em; }
+.art-inscription :is(h2, h3) { margin: 0; max-width: 9ch; color: inherit; font-size: clamp(2.65rem, 5vw, 4.9rem); line-height: 1.02; letter-spacing: -.048em; }
 .art-caption { margin: .45rem 0 0; font: .85rem/1.5 var(--serif); color: var(--muted); text-align: right; }
 .art-prose { max-width: 62ch; margin: clamp(1.6rem, 3.5vw, 3.3rem) auto 0; font-size: clamp(1.1rem, 1.58vw, 1.3rem); line-height: 1.65; }
 .art-prose p { margin: 0; }
@@ -71,13 +71,13 @@
 @media (max-width: 649px) {
   .nodi .art-node-opening { grid-template-columns: minmax(0, 1fr); }
   .work-body .work-prose { margin-bottom: 1.1rem; }
-  .art-inscription h2 { font-size: clamp(1.85rem, 6vw, 2.6rem); }
+  .art-inscription :is(h2, h3) { font-size: clamp(1.85rem, 6vw, 2.6rem); }
   .art-inscription p { font-size: .67rem; margin-bottom: .45rem; }
 }
 @media (max-width: 460px) {
   .art-entry h3 { font-size: clamp(1.28rem, 5.1vw, 1.55rem); }
   .art-inscription { position: static; transform: none; width: auto; padding: .95rem 1rem 1.1rem; }
-  .art-inscription h2 { max-width: none; letter-spacing: -.035em; }
+  .art-inscription :is(h2, h3) { max-width: none; letter-spacing: -.035em; }
   .art-note-plate { background: #e9dcc8; }
   .art-caption { margin-top: .4rem; }
 }
@@ -87,6 +87,6 @@
   .art-note-plate, .art-node-cover { break-inside: avoid; }
   .art-note-plate img { width: min(100%, 14cm); margin: auto; }
   .art-inscription { position: static; width: auto; transform: none; padding: 1rem 0 0; color: #111; }
-  .art-inscription h2 { max-width: none; font-size: 22pt; }
+  .art-inscription :is(h2, h3) { max-width: none; font-size: 22pt; }
   .art-prose { margin: 1rem auto; font-size: 11pt; }
 }
