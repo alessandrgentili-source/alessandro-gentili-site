@@ -2083,6 +2083,81 @@ TRIPTYCH_I18N = (
     b"  { path: 'leggere-il-sistema/il-posto-libero/index.html', it: `${base}/leggere-il-sistema/il-posto-libero/`, en: `${base}/en/sistema/the-empty-seat/` },\n",
 )
 
+# Invert only the approved editorial registrations for the historical
+# comparison. All existing catalog hashes remain authoritative.
+EDITORIAL_RECORDS = {
+    'sitemap.xml': [
+        ("""  <url>
+    <loc>https://alessandro-gentili.it/progetto-editoriale/la-presenza/</loc>
+  </url>
+  <url>
+    <loc>https://alessandro-gentili.it/en/editorial-project/presence/</loc>
+  </url>
+  <url>
+    <loc>https://alessandro-gentili.it/leggere-il-sistema/la-grazia-dei-gesti/</loc>
+  </url>
+  <url>
+    <loc>https://alessandro-gentili.it/en/sistema/the-grace-of-gestures/</loc>
+  </url>
+  <url>
+    <loc>https://alessandro-gentili.it/leggere-il-sistema/la-dignita-del-silenzio/</loc>
+  </url>
+  <url>
+    <loc>https://alessandro-gentili.it/en/sistema/the-dignity-of-silence/</loc>
+  </url>
+""".encode(),
+         TRIPTYCH_ROWS['sitemap.xml']),
+    ],
+    'tools/check-i18n-consistency.mjs': [
+        ("""  { path: 'en/sistema/the-grace-of-gestures/index.html', url: `${base}/en/sistema/the-grace-of-gestures/`, it: `${base}/leggere-il-sistema/la-grazia-dei-gesti/`, type: 'Article', breadcrumb: true },
+  { path: 'en/sistema/the-dignity-of-silence/index.html', url: `${base}/en/sistema/the-dignity-of-silence/`, it: `${base}/leggere-il-sistema/la-dignita-del-silenzio/`, type: 'Article', breadcrumb: true },
+""".encode(),
+         """  { path: 'en/sistema/index.html', url: `${base}/en/sistema/`, it: `${base}/leggere-il-sistema/`, type: 'WebPage' },
+""".encode()),
+        ("""  { path: 'en/editorial-project/presence/index.html', url: `${base}/en/editorial-project/presence/`, it: `${base}/progetto-editoriale/la-presenza/`, type: 'Article', breadcrumb: true },
+""".encode(),
+         """  { path: 'en/editorial-project/index.html', url: `${base}/en/editorial-project/`, it: `${base}/progetto-editoriale/`, type: 'WebPage' },
+""".encode()),
+        ("""  { path: 'leggere-il-sistema/la-grazia-dei-gesti/index.html', it: `${base}/leggere-il-sistema/la-grazia-dei-gesti/`, en: `${base}/en/sistema/the-grace-of-gestures/` },
+  { path: 'leggere-il-sistema/la-dignita-del-silenzio/index.html', it: `${base}/leggere-il-sistema/la-dignita-del-silenzio/`, en: `${base}/en/sistema/the-dignity-of-silence/` },
+""".encode(),
+         """  { path: 'leggere-il-sistema/index.html', it: `${base}/leggere-il-sistema/`, en: `${base}/en/sistema/` },
+""".encode()),
+        ("""  { path: 'progetto-editoriale/la-presenza/index.html', it: `${base}/progetto-editoriale/la-presenza/`, en: `${base}/en/editorial-project/presence/` },
+""".encode(),
+         """  { path: 'progetto-editoriale/index.html', it: `${base}/progetto-editoriale/`, en: `${base}/en/editorial-project/` },
+""".encode()),
+    ],
+}
+
+
+def restore_registrations(data, records, *, before):
+    for entry, anchor in records:
+        pair = entry + anchor if before else anchor + entry
+        require(data.count(entry) == 1 and data.count(pair) == 1,
+                'Missing, changed, misplaced or duplicate editorial registration')
+        data = data.replace(entry, b'', 1)
+    return data
+
+
+def test_registrations(catalogs):
+    for path, records in catalogs.items():
+        before = path == 'tools/check-i18n-consistency.mjs'
+        for entry, anchor in records:
+            pair = entry + anchor if before else anchor + entry
+            single = [(entry, anchor)]
+            require(restore_registrations(pair, single, before=before) == anchor,
+                    'Editorial registration inverse failed')
+            for invalid in (anchor, pair + entry, pair.replace(entry, entry[1:]),
+                            anchor + entry if before else entry + anchor):
+                try:
+                    restore_registrations(invalid, single, before=before)
+                except AssertionError:
+                    continue
+                raise AssertionError('Invalid editorial registration accepted')
+    print('PASS editorial registrations: missing, duplicate, edited and misplaced rows rejected.')
+
+
 # The navigation hotfix adds one shared block before the existing dropdown
 # controller. Pin its exact bytes and remove it only for the historical view.
 EDITORIAL_NAVIGATION_START = b'// Keep the editorial navigation consistent across the existing IT/EN page shells.\n'
@@ -2152,8 +2227,13 @@ def verify_triad17_release(self_test):
                 raise AssertionError('Invalid triptych registration accepted: ' + path)
         print('PASS triptych: missing, duplicate, misplaced and edited rows rejected.')
 
+    if self_test:
+        test_registrations(EDITORIAL_RECORDS)
+
     def read_catalog_source(path):
         data = (ROOT / path).read_bytes()
+        if path in EDITORIAL_RECORDS:
+            data = restore_registrations(data, EDITORIAL_RECORDS[path], before=path != 'sitemap.xml')
         if path == 'assets/script.js':
             data = restore_editorial_navigation(restore_consolidated_navigation(data))
         if path == 'tools/check-i18n-consistency.mjs':

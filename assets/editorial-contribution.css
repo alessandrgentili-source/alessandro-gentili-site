@@ -1,0 +1,26 @@
+/* Gli stessi titoli delle aperture di progetto e delle note, qui come H1. */
+.editorial-contribution .contribution-heading h1 {
+  font-size: clamp(2.35rem, 4.7vw, 4.25rem);
+  letter-spacing: -.044em;
+}
+.editorial-contribution .art-inscription h1 {
+  margin: 0;
+  max-width: 9ch;
+  color: inherit;
+  font-size: clamp(2.65rem, 5vw, 4.9rem);
+  line-height: 1.02;
+  letter-spacing: -.048em;
+}
+.editorial-contribution .art-prose { color: var(--body); }
+.editorial-contribution .art-companion { margin-top: 2em; width: 100%; }
+@media (max-width: 649px) {
+  .editorial-contribution .art-inscription h1 { font-size: clamp(1.85rem, 6vw, 2.6rem); }
+}
+@media (max-width: 460px) {
+  .editorial-contribution .art-inscription h1 { max-width: none; letter-spacing: -.035em; }
+}
+@media print {
+  .editorial-contribution .work-copy { display: none; }
+  .editorial-contribution .art-note { break-before: auto; }
+  .editorial-contribution .art-inscription h1 { max-width: none; font-size: 22pt; }
+}
