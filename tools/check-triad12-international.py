@@ -2004,6 +2004,29 @@ CONTRAPPUNTO_ROWS = {
 }
 
 
+# Verify the Italian triptych immediately after Contrappunto before comparing
+# the unmodified historical catalogues. No new language pair is registered.
+TRIPTYCH_ROWS = {
+    'archivio.html': """        <article class="archive-entry single-destination" data-archive-item data-category="eventi">
+          <div><h3><a href="/leggere-il-sistema/il-posto-libero/">Il posto libero</a></h3><p class="meta">SISTEMA · Trittico audiovisivo · 2026</p></div>
+          <span class="entry-hint">Guarda il trittico</span>
+        </article>
+""".encode(),
+    'sitemap.xml': """  <url>
+    <loc>https://alessandro-gentili.it/leggere-il-sistema/il-posto-libero/</loc>
+  </url>
+""".encode(),
+}
+
+
+def restore_triptych_catalog(path, data):
+    row = TRIPTYCH_ROWS[path]
+    require(data.count(CONTRAPPUNTO_ROWS[path] + row) == 1
+            and data.count(b'/leggere-il-sistema/il-posto-libero/') == 1,
+            'Missing, changed, misplaced or duplicate triptych entry: ' + path)
+    return data.replace(row, b'', 1)
+
+
 def restore_contrappunto_catalog(path, data):
     row = CONTRAPPUNTO_ROWS[path]
     if path == 'sitemap.xml':
@@ -2106,6 +2129,20 @@ def verify_triad17_release(self_test):
             raise AssertionError('Consolidated navigation mutation was not rejected')
         print('PASS consolidated navigation: altered focus state and missing region boundary rejected.')
 
+    if self_test:
+        for path, row in TRIPTYCH_ROWS.items():
+            original = CONTRAPPUNTO_ROWS[path]
+            require(restore_triptych_catalog(path, original + row) == original,
+                    'Triptych registration must preserve Contrappunto')
+            for invalid in (original, original + row * 2, row + original,
+                            original + row.replace(b'il-posto-libero', b'other')):
+                try:
+                    restore_triptych_catalog(path, invalid)
+                except AssertionError:
+                    continue
+                raise AssertionError('Invalid triptych registration accepted: ' + path)
+        print('PASS triptych: missing, duplicate, misplaced and edited rows rejected.')
+
     def read_catalog_source(path):
         data = (ROOT / path).read_bytes()
         if path == 'assets/script.js':
@@ -2116,6 +2153,8 @@ def verify_triad17_release(self_test):
                 data = data.replace(entry, b'', 1)
         if path in CIRCOLO_ROWS:
             data = restore_circolo_catalog(path, data)
+        if path in TRIPTYCH_ROWS:
+            data = restore_triptych_catalog(path, data)
         if path in CONTRAPPUNTO_ROWS:
             data = restore_contrappunto_catalog(path, data)
         return restore_pinned_archive_entry(data) if path == 'archivio.html' else data
