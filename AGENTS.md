@@ -684,3 +684,9 @@ Ogni patch su guide Cerchi deve verificare:
 Non creare una nuova variante strutturale se esiste già uno standard approvato.
 
 Se una guida precedente usa una struttura diversa, non copiarla automaticamente. Prima identificare il modello guida più recente e più coerente, poi applicare quello.
+
+## Autonomia editoriale fin dalla progettazione · 27 dicembre 2026
+
+Prima di preparare una pubblicazione, applicare la verifica di autonomia di `docs/PUBLICATION_WORKFLOW.md` anche ai testi inseriti in indici, schede, apparati e dossier. Ogni contributo sostanziale approvato e leggibile da sé deve avere un indirizzo permanente per ciascuna edizione approvata. Conservare il contesto, le ancore storiche e i rimandi. Per La presenza / Presence e le due Note d’arte di SISTEMA, l’integrale resta nel percorso attraverso la pagina dedicata, con incipit e accesso dalla posizione storica.
+
+Il principio vale per le nuove pubblicazioni. Per il recupero del pregresso servono fonti verificate e perimetro autorizzato. Restano valide le tutele dei singoli saggi, delle esclusioni dall’indice e delle versioni private. L’autonomia di una nota inglese non equivale alla traduzione del saggio.
