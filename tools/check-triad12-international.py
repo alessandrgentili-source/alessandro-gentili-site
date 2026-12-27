@@ -2215,6 +2215,111 @@ def restore_editorial_navigation(data):
     return data[:start] + data[end:]
 
 
+# Triad XII now has two related readings with different editorial questions.
+# Verify the new pages themselves before projecting the former index views.
+XII_BASE = 'c35ff92c695dccfd17e3d1f0ede788b6cdde3753'
+XII_ROUTES = {
+    'it': '/cerchi/triadi/stato-impresa-e-comunita/',
+    'en': '/en/cerchi/triads/state-enterprise-and-community/',
+}
+XII_CATALOGS = {
+    IT_PAGE: 'e7461a0daeae1699c63765268cca7fa111f50b003c20a3bcc6bfac663b08e685',
+    PAGE: 'b6b5755ff9ec7e2c5845ac2e7dca1b7090a8e88cafeb45d13dd0c0b7cb316065',
+    'llms.txt': '40671ba30ce8501b6e6f4550514ece5270ddc0b6e54f7b503b67c99d632bf0b1',
+}
+XII_ADDITIONS = {
+    'sitemap.xml': (
+        b'    <loc>https://alessandro-gentili.it/en/sistema/the-dignity-of-silence/</loc>\n  </url>\n',
+        b''.join(f'  <url>\n    <loc>https://alessandro-gentili.it{route}</loc>\n  </url>\n'.encode()
+                 for route in XII_ROUTES.values())),
+    'tools/check-i18n-consistency.mjs': (
+        b'const pages = [\n',
+        b"  { path: 'en/cerchi/triads/state-enterprise-and-community/index.html', url: `${base}/en/cerchi/triads/state-enterprise-and-community/`, type: 'Article', breadcrumb: true },\n"),
+}
+
+
+def restore_xii_catalog(path, data):
+    if path in XII_CATALOGS:
+        # Only the exact reviewed indices and machine-readable inventory qualify.
+        require(hashlib.sha256(data).hexdigest() == XII_CATALOGS[path],
+                'Unexpected Triad XII catalog change: ' + path)
+        return frozen(path, XII_BASE)
+    if path in XII_ADDITIONS:
+        anchor, row = XII_ADDITIONS[path]
+        require(data.count(row) == 1 and data.count(anchor + row) == 1,
+                'Missing, duplicate, altered or displaced Triad XII registration: ' + path)
+        return data.replace(row, b'', 1)
+    return data
+
+
+def verify_xii_page(markup, lang, blocks):
+    tree = v.Tree(markup)
+    require(not tree.malformed, 'Malformed Triad XII page')
+    root = tree.root
+    route = XII_ROUTES[lang]
+    url = 'https://alessandro-gentili.it' + route
+    other = XII_ROUTES['it' if lang == 'en' else 'en']
+    require([n.attrs.get('lang') for n in root.find('html')] == [lang], 'Triad XII language changed')
+    links = list(root.find('link'))
+    require([n.attrs.get('href') for n in links if n.attrs.get('rel') == 'canonical'] == [url]
+            and not any('hreflang' in n.attrs for n in links), 'Triad XII canonical or language relation changed')
+    require([n.attrs.get('href') for n in root.find('a')].count(other) == 2,
+            'Triad XII needs the language control and the related reading')
+    articles = list(root.find('article'))
+    require(len(articles) == 1 and len(list(root.find('h1'))) == 1, 'Expected one Triad XII reading')
+    article = articles[0]
+    opening = next(article.find('header', 'reading-opening'))
+    prose = next(article.find('div', 'reading-prose'))
+    if lang == 'it':
+        signature = editorial_signature(opening.children + prose.children)
+        digest = hashlib.sha256(json.dumps(signature, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+        require(digest == TRIAD12_IT_EDITORIAL_SHA, 'Autonomous Italian Triad XII source changed')
+    else:
+        expected = [blocks[0][3:], blocks[1][4:]] + blocks[2:]
+        body = [n for n in prose.children if isinstance(n, v.Node)]
+        require([n.tag for n in body] == ['p'] * 7 + ['h2', 'p']
+                and all(isinstance(n, v.Node) or not n.strip() for n in prose.children),
+                'Unexpected English Triad XII reading structure')
+        actual = [v.content(next(opening.find('h1'))).removeprefix('Triad 12 — '),
+                  v.content(next(opening.find('p', 'reading-question'))).removeprefix(
+                      'A question to carry through the three guides: ')]
+        require(actual + [v.content(n) for n in body[:7]] == expected, 'Autonomous English Triad XII source changed')
+    # Also guard the guide links, cover attributes, byline, metadata and shell.
+    require(hashlib.sha256(markup.encode()).hexdigest() == XII_PAGES[lang], 'Triad XII page changed: ' + lang)
+
+
+XII_PAGES = {
+    'it': '36265b94878462c7efa5c95774ace9c6718577c30fea42b54547cf91a664e1ce',
+    'en': '33144b5ff088f61b581af27206190e4495fd87652f708520c4dc67fefecbf061',
+}
+
+
+def verify_xii_release(blocks, self_test):
+    for lang, route in XII_ROUTES.items():
+        markup = (ROOT / route.lstrip('/') / 'index.html').read_text(encoding='utf-8')
+        verify_xii_page(markup, lang, blocks)
+        if self_test:
+            for changed in (markup.replace('1953', '1954', 1), markup.replace('rel="canonical"', 'rel="other"', 1),
+                            markup.replace('</head>', '<link rel="alternate" hreflang="it"></head>'),
+                            markup.replace('Enrico Mattei', 'Mattei', 1)):
+                try:
+                    verify_xii_page(changed, lang, blocks)
+                except AssertionError:
+                    continue
+                raise AssertionError('Triad XII accepted a modified reading')
+    if self_test:
+        for path in (*XII_CATALOGS, *XII_ADDITIONS):
+            data = (ROOT / path).read_bytes()
+            row = XII_ADDITIONS[path][1] if path in XII_ADDITIONS else data
+            for changed in (data.replace(row, b'', 1), data + row, data.replace(row, row.upper(), 1)):
+                try:
+                    restore_xii_catalog(path, changed)
+                except AssertionError:
+                    continue
+                raise AssertionError('Triad XII accepted a modified record: ' + path)
+    print('PASS Triad XII: Italian editorial signature, English master, independent canonicals and catalog records.')
+
+
 def verify_triad17_release(self_test):
     if self_test:
         candidate = (ROOT / 'assets/script.js').read_bytes()
@@ -2248,7 +2353,7 @@ def verify_triad17_release(self_test):
         test_registrations(CASTELLETTA_RECORDS)
 
     def read_catalog_source(path):
-        data = (ROOT / path).read_bytes()
+        data = restore_xii_catalog(path, (ROOT / path).read_bytes())
         if path in CASTELLETTA_RECORDS:
             data = restore_registrations(data, CASTELLETTA_RECORDS[path], before=False)
         if path in EDITORIAL_RECORDS:
@@ -2362,7 +2467,6 @@ def verify_triad16_release(self_test, triad17_catalogs):
 
 
 def check(source, self_test):
-    triad17_catalogs = verify_triad17_release(self_test)
     ei09.verify_release(ROOT, self_test)
     ei07.verify_release(ROOT, self_test)
     ei08.verify_release(ROOT, self_test)
@@ -2370,6 +2474,8 @@ def check(source, self_test):
     raw = source.read_text().strip().split('\n\n')
     blocks = raw[0].splitlines() + raw[1:]
     require(len(blocks) == 9 and blocks[0].startswith('## ') and blocks[1].startswith('### '), 'Frozen source structure changed')
+    verify_xii_release(blocks, self_test)
+    triad17_catalogs = verify_triad17_release(self_test)
     xv_indices = verify_triad16_release(self_test, triad17_catalogs)
     markup, italian = verify_triad15_release(xv_indices)
     before = original(PAGE).decode()
