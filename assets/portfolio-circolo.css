@@ -33,7 +33,9 @@
 .cc .cc-deck {font:400 clamp(22px,2.3vw,37px)/1.16 var(--serif);margin:24px 0 28px;letter-spacing:-.027em}
 .cc em {font-family:var(--serif)}
 .cc .cc-action {background:var(--rosso);color:white;display:inline-flex;gap:28px;align-items:center;justify-content:space-between;font:600 14px/1.3 var(--sans);padding:14px 18px;text-decoration:none}
-.cc .cc-action:hover {background:#9e0c15}
+.cc .cc-action:hover {background:#9e0c15;color:white}
+.cc .cc-proposal a:focus-visible {outline-color:white}
+.cc .cc-proposal .cc-pdf-download:hover {color:#ffc7c6}
 .cc .cc-action span {font-size:18px}
 .cc-diptych {display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);gap:7px;align-items:end}
 .cc-diptych img {width:100%;height:auto;object-fit:cover}
@@ -202,3 +204,21 @@
 .cc-social ul {display:flex;flex-wrap:wrap;gap:0 16px;list-style:none;padding:0;margin:0}
 .cc .cc-social a {display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#fff;font-size:14px;font-weight:600;text-underline-offset:.2em}
 .cc-social svg {width:17px;height:17px;flex:none}
+
+/* La memoria dei luoghi · Castelletta 2027 */
+.cc-memoria .cc-crumb {flex-wrap:wrap;row-gap:4px}
+.cc-memoria .cc-titleblock h1 {white-space:normal;text-wrap:balance;font-size:clamp(44px,6.1vw,94px)}
+.cc-memoria .cc-plate img {width:100%;height:auto}
+.cc-memoria .cc-prose a {overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:.2em}
+.cc-memoria .cc-prose h3 {margin:1.2em 0 .45em}
+.cc-memoria .cc-ledger h3 {letter-spacing:-.025em}
+.cc-memoria .cc-ledger + .cc-proposal-note {display:block}
+.cc-memoria .cc-proposal-note p {max-width:84ch}
+@media(max-width:680px) {
+  .cc-memoria .cc-titleblock h1 {font-size:clamp(44px,13vw,68px)}
+  .cc-memoria .cc-ledger h3 {font-size:22px}
+}
+@media(max-width:380px) {
+  .cc-memoria .cc-ledger {display:block}
+  .cc-memoria .cc-ledger li+li {border-left:none;border-top:1px solid #555452;padding-left:0}
+}

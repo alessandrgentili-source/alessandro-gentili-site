@@ -2131,6 +2131,22 @@ EDITORIAL_RECORDS = {
 }
 
 
+CASTELLETTA_RECORDS = {
+    'archivio.html': [
+        ("""        <article class="archive-entry single-destination" data-archive-item data-category="eventi">
+          <div><h3><a href="portfolio/la-memoria-dei-luoghi-castelletta-2027/">La memoria dei luoghi — Castelletta 2027</a></h3><p class="meta">Il Circolo APS · Proposta del Direttivo agli Associati · 4 dicembre 2026</p></div>
+          <span class="entry-hint">Leggi la proposta</span>
+        </article>
+""".encode(),
+         CIRCOLO_ROWS['archivio.html'][0]),
+    ],
+    'sitemap.xml': [
+        (b'  <url>\n    <loc>https://alessandro-gentili.it/portfolio/la-memoria-dei-luoghi-castelletta-2027/</loc>\n  </url>\n',
+         CIRCOLO_ROWS['sitemap.xml'][0]),
+    ],
+}
+
+
 def restore_registrations(data, records, *, before):
     for entry, anchor in records:
         pair = entry + anchor if before else anchor + entry
@@ -2229,9 +2245,12 @@ def verify_triad17_release(self_test):
 
     if self_test:
         test_registrations(EDITORIAL_RECORDS)
+        test_registrations(CASTELLETTA_RECORDS)
 
     def read_catalog_source(path):
         data = (ROOT / path).read_bytes()
+        if path in CASTELLETTA_RECORDS:
+            data = restore_registrations(data, CASTELLETTA_RECORDS[path], before=False)
         if path in EDITORIAL_RECORDS:
             data = restore_registrations(data, EDITORIAL_RECORDS[path], before=path != 'sitemap.xml')
         if path == 'assets/script.js':
