@@ -1,0 +1,2 @@
+/* Keep the cinema title light over the dark panel when using the English site header. */
+.trittico .testata h1 { color: var(--cream); }

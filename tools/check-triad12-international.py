@@ -2005,7 +2005,7 @@ CONTRAPPUNTO_ROWS = {
 
 
 # Verify the Italian triptych immediately after Contrappunto before comparing
-# the unmodified historical catalogues. No new language pair is registered.
+# the unmodified historical catalogues. The two editions share a single archive entry.
 TRIPTYCH_ROWS = {
     'archivio.html': """        <article class="archive-entry single-destination" data-archive-item data-category="eventi">
           <div><h3><a href="/leggere-il-sistema/il-posto-libero/">Il posto libero</a></h3><p class="meta">SISTEMA · Trittico audiovisivo · 2026</p></div>
@@ -2015,12 +2015,17 @@ TRIPTYCH_ROWS = {
     'sitemap.xml': """  <url>
     <loc>https://alessandro-gentili.it/leggere-il-sistema/il-posto-libero/</loc>
   </url>
+  <url>
+    <loc>https://alessandro-gentili.it/en/sistema/the-empty-seat/</loc>
+  </url>
 """.encode(),
 }
 
 
 def restore_triptych_catalog(path, data):
     row = TRIPTYCH_ROWS[path]
+    if path == 'sitemap.xml':
+        require(data.count(b'/en/sistema/the-empty-seat/') == 1, 'Expected one English triptych URL')
     require(data.count(CONTRAPPUNTO_ROWS[path] + row) == 1
             and data.count(b'/leggere-il-sistema/il-posto-libero/') == 1,
             'Missing, changed, misplaced or duplicate triptych entry: ' + path)
@@ -2068,10 +2073,14 @@ def restore_circolo_catalog(path, data):
     return data.replace(row, previous, 1)
 
 
-# Only these two new language records postdate the frozen catalog.
+# Exact language pairs added after the frozen catalog.
 CONTRAPPUNTO_I18N = (
     b"  { path: 'en/sistema/at-second-glance/index.html', url: `${base}/en/sistema/at-second-glance/`, it: `${base}/leggere-il-sistema/al-secondo-sguardo/`, type: 'Article' },\n",
     b"  { path: 'leggere-il-sistema/al-secondo-sguardo/index.html', it: `${base}/leggere-il-sistema/al-secondo-sguardo/`, en: `${base}/en/sistema/at-second-glance/` },\n",
+)
+TRIPTYCH_I18N = (
+    b"  { path: 'en/sistema/the-empty-seat/index.html', url: `${base}/en/sistema/the-empty-seat/`, it: `${base}/leggere-il-sistema/il-posto-libero/`, type: 'CreativeWork' },\n",
+    b"  { path: 'leggere-il-sistema/il-posto-libero/index.html', it: `${base}/leggere-il-sistema/il-posto-libero/`, en: `${base}/en/sistema/the-empty-seat/` },\n",
 )
 
 # The navigation hotfix adds one shared block before the existing dropdown
@@ -2148,8 +2157,8 @@ def verify_triad17_release(self_test):
         if path == 'assets/script.js':
             data = restore_editorial_navigation(restore_consolidated_navigation(data))
         if path == 'tools/check-i18n-consistency.mjs':
-            for entry in CONTRAPPUNTO_I18N:
-                require(data.count(entry) == 1, 'Expected one exact Contrappunto language record')
+            for entry in CONTRAPPUNTO_I18N + TRIPTYCH_I18N:
+                require(data.count(entry) == 1, 'Expected one exact language record for each work')
                 data = data.replace(entry, b'', 1)
         if path in CIRCOLO_ROWS:
             data = restore_circolo_catalog(path, data)
