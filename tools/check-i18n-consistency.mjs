@@ -15,6 +15,7 @@ const assert = (condition, message) => {
 const read = (path) => readFile(join(root, path), 'utf8');
 
 const pages = [
+  { path: 'en/cerchi/triads/state-enterprise-and-community/index.html', url: `${base}/en/cerchi/triads/state-enterprise-and-community/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/saint-sylvester-guzzolini/index.html', url: `${base}/en/cerchi/guides/saint-sylvester-guzzolini/`, it: `${base}/cerchi/guide/san-silvestro-guzzolini/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/francis-of-assisi-search-that-strips-itself-bare/index.html', url: `${base}/en/cerchi/guides/francis-of-assisi-search-that-strips-itself-bare/`, it: `${base}/cerchi/guide/francesco-d-assisi-la-ricerca-che-si-spoglia/`, type: 'Article', breadcrumb: true },
   { path: 'en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/index.html', url: `${base}/en/cerchi/guides/benedict-of-nursia-search-for-god-life-in-common/`, it: `${base}/cerchi/guide/benedetto-da-norcia-ricerca-di-dio-vita-comune/`, type: 'Article', breadcrumb: true },
