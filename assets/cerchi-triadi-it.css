@@ -129,3 +129,9 @@
   .triad-guides a { display: grid; grid-template-columns: minmax(5rem, 28%) 1fr; align-items: center; gap: .8rem; }
   .triad-guides strong { margin: 0; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .triad-toggle, .triad-toggle span, .triad-toggle::before, .triad-toggle::after {
+    transition-property: none;
+  }
+}
