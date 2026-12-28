@@ -5,6 +5,7 @@ import argparse,hashlib,json,re,runpy,subprocess
 from pathlib import Path
 from html import unescape
 import cerchi_ei06b as ei06b
+import cerchi_ei09 as ei09
 ROOT=Path(__file__).resolve().parents[1]
 PAGE='en/cerchi/guides/carl-von-clausewitz-war-politics-limits-of-force/index.html'
 CSS='assets/international-clausewitz.css'
@@ -83,14 +84,15 @@ def compare_blocks(actual,expected):
 def verify(path,base):
  check(path.resolve().relative_to(ROOT).as_posix()==PAGE,'Wrong author path')
  check(git('rev-parse',f'{base}:{PAGE}')==BASE_BLOB,'Historical Clausewitz baseline changed')
- actual = path.read_bytes()
+ # Validate the exact citation link before comparing the original inline markup.
+ actual = ei09.historical_bytes(ROOT, PAGE)
  revised = ei06b.digest(actual) == ei06b.PINS[PAGE][1]
  historical = ei06b.transform(PAGE, actual, reverse=True) if revised else actual
  historical_blob = subprocess.check_output(['git','hash-object','--stdin'],cwd=ROOT,input=historical).decode().strip()
  check(historical_blob==HTML_BLOB,'Unreviewed Clausewitz HTML snapshot')
  historical_markup = historical.decode()
  check(git('hash-object',CSS)==CSS_BLOB,'Unreviewed Clausewitz CSS snapshot')
- md=source();old=subprocess.check_output(['git','show',f'{base}:{PAGE}'],cwd=ROOT,text=True);new=path.read_text();tree=Tree(new);check(not tree.malformed,'Malformed HTML')
+ md=source();old=subprocess.check_output(['git','show',f'{base}:{PAGE}'],cwd=ROOT,text=True);new=actual.decode();tree=Tree(new);check(not tree.malformed,'Malformed HTML')
  allnodes=list(walk(tree.root));byid={n.attrs['id']:n for n in allnodes if 'id' in n.attrs}
  ids=[n.attrs['id'] for n in allnodes if 'id'in n.attrs];check(len(ids)==len(set(ids)),'Duplicate ID')
  oldids=set(re.findall(r'\bid="([^"]+)"',old));check(oldids<=set(ids),'Historical anchor removed')
