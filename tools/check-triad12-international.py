@@ -2223,7 +2223,7 @@ XII_ROUTES = {
     'en': '/en/cerchi/triads/state-enterprise-and-community/',
 }
 XII_CATALOGS = {
-    IT_PAGE: 'ffac455f4eba051238fcee3a9df6193087b79ea2944b70017ebdb2af73472f78',
+    IT_PAGE: '1c44d3e10f5addf05c9fd057001e46ef18ed3be13ecf28ad1b96028d659c62b1',
     PAGE: '03a4c8e30f18a2b5592a196df351da71c095a012689f79b3b3ce13968acd19d5',
     'llms.txt': '40671ba30ce8501b6e6f4550514ece5270ddc0b6e54f7b503b67c99d632bf0b1',
 }
