@@ -495,13 +495,30 @@ SOFOCLE_OG_PATCHES = {
 }
 
 
+# Guide 33: only the canonical in the citation becomes a link.
+CITATION_PAGE = 'en/cerchi/guides/carl-von-clausewitz-war-politics-limits-of-force/index.html'
+CITATION_URL = 'https://alessandro-gentili.it/' + CITATION_PAGE.removesuffix('index.html')
+CITATION_PINS = {
+    CITATION_PAGE: (
+        'b1c196a9a2aff0a272aad98dbf5cea92b3fa8a913e96946e8ca468d4ba979d80',
+        'e869b308d7e59fc96f883afb6f01cc7de8bfcde047452483122c4d30adee7cf0',
+    ),
+}
+CITATION_PATCHES = {
+    CITATION_PAGE: (
+        ('Clausewitz citation', f'<code>{CITATION_URL}</code>',
+         f'<a href="{CITATION_URL}"><code>{CITATION_URL}</code></a>'),
+    ),
+}
+
+
 def require(condition, message):
     if not condition:
         raise AssertionError(f'EI09: {message}')
 
 
 def apply(path, document, *, reverse=False):
-    patches = PATCHES.get(path) or CAMPANELLA_PATCHES.get(path) or SOFOCLE_OG_PATCHES[path]
+    patches = PATCHES.get(path) or CAMPANELLA_PATCHES.get(path) or SOFOCLE_OG_PATCHES.get(path) or CITATION_PATCHES[path]
     if reverse:
         patches = reversed(patches)
     for label, original, approved in patches:
@@ -513,7 +530,7 @@ def apply(path, document, *, reverse=False):
 
 
 def restore(path, revised):
-    before_pin, after_pin = PINS.get(path) or CAMPANELLA_PINS.get(path) or SOFOCLE_OG_PINS[path]
+    before_pin, after_pin = PINS.get(path) or CAMPANELLA_PINS.get(path) or SOFOCLE_OG_PINS.get(path) or CITATION_PINS[path]
     require(sha256(revised).hexdigest() == after_pin, f'wrong result SHA-256: {path}')
     previous = apply(path, revised, reverse=True)
     require(sha256(previous).hexdigest() == before_pin, f'wrong preimage SHA-256: {path}')
@@ -524,14 +541,14 @@ def restore(path, revised):
 def historical_bytes(root, path):
     """Read a historical preimage only after proving the nominated release exactly."""
     document = (root / path).read_bytes()
-    if path in PINS or path in CAMPANELLA_PINS or path in SOFOCLE_OG_PINS:
+    if path in PINS or path in CAMPANELLA_PINS or path in SOFOCLE_OG_PINS or path in CITATION_PINS:
         return restore(path, document)
     return document
 
 
 def historical_ref(path, document):
     """A Git base may precede EI09 or already contain its exact approved output."""
-    pins = PINS.get(path) or CAMPANELLA_PINS.get(path) or SOFOCLE_OG_PINS.get(path)
+    pins = PINS.get(path) or CAMPANELLA_PINS.get(path) or SOFOCLE_OG_PINS.get(path) or CITATION_PINS.get(path)
     if pins and sha256(document).hexdigest() == pins[1]:
         return restore(path, document)
     return document
@@ -539,7 +556,7 @@ def historical_ref(path, document):
 
 def test_revision(path, before, revised):
     candidates = {'rollback': before, 'outside scope': revised + b'\n'}
-    patches = PATCHES.get(path) or CAMPANELLA_PATCHES.get(path) or SOFOCLE_OG_PATCHES[path]
+    patches = PATCHES.get(path) or CAMPANELLA_PATCHES.get(path) or SOFOCLE_OG_PATCHES.get(path) or CITATION_PATCHES[path]
     if path in CAMPANELLA_PINS:
         language, other = (b'en', b'it') if path.startswith('en/') else (b'it', b'en')
         candidates['wrong language'] = revised.replace(b'<html lang="' + language + b'">',
@@ -548,6 +565,12 @@ def test_revision(path, before, revised):
         candidates['changed surrounding text'] = revised.replace(
             fragment, fragment.replace(b'Solari', b' Solari', 1), 1
         )
+    if path == CITATION_PAGE:
+        fragment = patches[0][2].encode()
+        candidates['wrong citation target'] = revised.replace(
+            fragment, fragment.replace(b'/en/cerchi/guides/', b'/cerchi/guide/', 1), 1)
+        candidates['trailing dot in link'] = revised.replace(
+            fragment, fragment.replace(b'/">', b'/.">', 1), 1)
     if path == SOFOCLE_OG_PAGE:
         for label, tag, value, wrong_value in (
             ('width', SOFOCLE_OG_WIDTH, b'1600', b'1601'),
@@ -629,3 +652,9 @@ def verify_release(root, self_test=False):
     require(historical_bytes(root, SOFOCLE_OG_PAGE) == before, 'Sofocle preimage differs from frozen main')
     sofocle_tests = test_revision(SOFOCLE_OG_PAGE, before, revised) if self_test else 0
     print(f'PASS Sofocle IT Open Graph: 2 metadata additions, exact inversion; {sofocle_tests} negative regressions')
+
+    revised = (root / CITATION_PAGE).read_bytes()
+    before = subprocess.check_output(['git', 'show', f'f9264a833053f3ad145c5dc7a0c3c2eec11699ca:{CITATION_PAGE}'], cwd=root)
+    require(historical_bytes(root, CITATION_PAGE) == before, 'Clausewitz citation preimage differs from frozen main')
+    tests = test_revision(CITATION_PAGE, before, revised) if self_test else 0
+    print(f'PASS Clausewitz citation: exact inversion; {tests} negative regressions')
