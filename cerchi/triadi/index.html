@@ -481,13 +481,15 @@
 <script src="../../assets/script.js"></script>
 <script>
   // Open the existing disclosure on direct visits and on fragment navigation.
-  function openTwelfthTriad() {
+  function openLinkedTriad() {
     if (['#stato-impresa-comunita', '#lettura-triade-12', '#lettura-triade-12-titolo'].includes(location.hash)) {
       document.getElementById('stato-impresa-comunita').open = true;
+    } else if (location.hash === '#tredicesima-triade') {
+      document.getElementById('tredicesima-triade').open = true;
     }
   }
-  openTwelfthTriad();
-  window.addEventListener('hashchange', openTwelfthTriad);
+  openLinkedTriad();
+  window.addEventListener('hashchange', openLinkedTriad);
 </script>
 </body>
 </html>
