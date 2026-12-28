@@ -447,7 +447,7 @@
       </header>
       <div class="method-prose">
         <p>Ogni triade raccoglie tre nodi di una stessa costellazione. Un autore non viene isolato come nome da ricordare, ma letto dentro una domanda comune: quale verità può fondare una città, quale ferita attraversa la modernità, quali forme consentono ancora di abitare il tempo.</p>
-        <p>La sequenza non ordina soltanto guide già pubblicate. Disegna diciotto soglie di lettura: verità, lingua e potere; capitale, valori e desiderio; tempo, forma e disincanto; inconscio, egemonia e sovranità; interpretazione, denaro e scambio; repubblica, opinione e decisione; élite, massa e governo; comune, formazione e mutazione; desiderio, relazione e giudizio; materia, medium e informazione; guerra, decisione e limite; Stato, impresa e comunità; conoscenza, conseguenze e decisione; legge, colpa, punizione; immagine, sguardo e responsabilità; l’orizzonte e la fine del mondo; l’uomo e il destino degli strumenti; lasciare il mondo, la ricerca di Dio. In questo movimento gli autori diventano strumenti civili per capire il presente.</p>
+        <p>La sequenza non ordina soltanto guide già pubblicate. Disegna diciotto soglie di lettura: verità, lingua e potere; capitale, valori e desiderio; tempo, forma e disincanto; inconscio, egemonia e sovranità; interpretazione, denaro e scambio; repubblica, opinione e decisione; élite, massa e governo; comune, formazione e mutazione; desiderio, relazione e giudizio; materia, medium e informazione; <a href="#undicesima-triade">guerra, decisione e limite</a>; Stato, impresa e comunità; conoscenza, conseguenze e decisione; legge, colpa, punizione; immagine, sguardo e responsabilità; l’orizzonte e la fine del mondo; l’uomo e il destino degli strumenti; lasciare il mondo, la ricerca di Dio. In questo movimento gli autori diventano strumenti civili per capire il presente.</p>
       </div>
     </section>
     <section class="method-chapter">
@@ -486,10 +486,17 @@
       document.getElementById('stato-impresa-comunita').open = true;
     } else if (location.hash === '#tredicesima-triade') {
       document.getElementById('tredicesima-triade').open = true;
+    } else if (location.hash === '#undicesima-triade') {
+      document.getElementById('undicesima-triade').open = true;
     }
   }
   openLinkedTriad();
   window.addEventListener('hashchange', openLinkedTriad);
+  document.querySelector('a[href="#undicesima-triade"]').addEventListener('click', function (event) {
+    if (location.hash === this.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      openLinkedTriad();
+    }
+  });
 </script>
 </body>
 </html>
