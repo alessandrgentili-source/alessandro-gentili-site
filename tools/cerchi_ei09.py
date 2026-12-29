@@ -553,39 +553,59 @@ TRIAD_7_PINS = {
 }
 
 
-def before_triad_7(path, document):
-    if path not in TRIAD_7_PINS:
+# Averroè predates these EI09 edits. Pin both sides of its link insertion separately.
+AVERROE_PAGE = 'cerchi/guide/averroe-ragione-interpretazione-legge/index.html'
+AVERROE_BEFORE_LINK = 'ae4bee5630456eb6ce17cb47f7257a3f0cf4e00fe4f75cbef7ae40c09178cf9e'
+TRIAD_5_LINK = TRIAD_7_LINK.replace(b'#settima-triade', b'#triade-5')
+TRIAD_5_PINS = {
+    AVERROE_PAGE: '206e6d5ed880417b0651070aa40ef30871e461babc77352b681cf5f0916c9fb4',
+    'cerchi/guide/simmel-denaro-metropoli-individualita/index.html':
+        'aef4de2be24b6f36868dbc129bc322fe9ab49c3ba0272e05278d2488b2c5fee1',
+    'cerchi/guide/adam-smith-scambio-simpatia-ricchezza/index.html':
+        'fa66157a3c4bc158a9bf0f862f1884c99845efcfbaa33b0b9b2649cab84b1a4f',
+}
+TRIAD_LINKS = {
+    **{path: (TRIAD_7_LINK, pin) for path, pin in TRIAD_7_PINS.items()},
+    **{path: (TRIAD_5_LINK, pin) for path, pin in TRIAD_5_PINS.items()},
+}
+
+
+def before_triad_link(path, document):
+    if path not in TRIAD_LINKS:
         return document
-    require(sha256(document).hexdigest() == TRIAD_7_PINS[path], f'wrong Triad VII result: {path}')
-    require(document.count(TRIAD_7_LINK) == 1, f'nonunique Triad VII link: {path}')
-    previous = document.replace(TRIAD_7_LINK, b'', 1)
-    require(sha256(previous).hexdigest() == PINS[path][1], f'wrong Triad VII preimage: {path}')
+    link, pin = TRIAD_LINKS[path]
+    require(sha256(document).hexdigest() == pin, f'wrong triad link result: {path}')
+    require(document.count(link) == 1, f'nonunique triad link: {path}')
+    previous = document.replace(link, b'', 1)
+    expected = AVERROE_BEFORE_LINK if path == AVERROE_PAGE else PINS[path][1]
+    require(sha256(previous).hexdigest() == expected, f'wrong triad preimage: {path}')
     return previous
 
 
-def test_triad_7(path, revised):
-    link = TRIAD_7_LINK
+def test_triad_link(path, revised):
+    link, _ = TRIAD_LINKS[path]
+    fragment = b'#triade-5' if path in TRIAD_5_PINS else b'#settima-triade'
     candidates = (
         revised.replace(link, b''),
         revised.replace(link, link * 2),
-        revised.replace(b'#settima-triade', b'#ottava-triade', 1),
+        revised.replace(fragment, b'#ottava-triade', 1),
         revised.replace(b'Leggi la triade', b'Leggi', 1),
         revised.replace(b'<title>', b'<title>Changed ', 1),
         revised + b'\n',
     )
     for candidate in candidates:
-        require(candidate != revised, f'inactive Triad VII fixture: {path}')
+        require(candidate != revised, f'inactive triad fixture: {path}')
         try:
-            before_triad_7(path, candidate)
+            before_triad_link(path, candidate)
         except AssertionError:
             continue
-        raise AssertionError(f'EI09: accepted Triad VII mutation: {path}')
+        raise AssertionError(f'EI09: accepted triad mutation: {path}')
     return len(candidates)
 
 
 def historical_bytes(root, path):
     """Read a historical preimage only after proving the nominated release exactly."""
-    document = before_triad_7(path, (root / path).read_bytes())
+    document = before_triad_link(path, (root / path).read_bytes())
     if path in PINS or path in CAMPANELLA_PINS or path in SOFOCLE_OG_PINS or path in CITATION_PINS:
         return restore(path, document)
     return document
@@ -593,8 +613,8 @@ def historical_bytes(root, path):
 
 def historical_ref(path, document):
     """A Git base may precede EI09 or already contain its exact approved output."""
-    if path in TRIAD_7_PINS and sha256(document).hexdigest() == TRIAD_7_PINS[path]:
-        document = before_triad_7(path, document)
+    if path in TRIAD_LINKS and sha256(document).hexdigest() == TRIAD_LINKS[path][1]:
+        document = before_triad_link(path, document)
     pins = PINS.get(path) or CAMPANELLA_PINS.get(path) or SOFOCLE_OG_PINS.get(path) or CITATION_PINS.get(path)
     if pins and sha256(document).hexdigest() == pins[1]:
         return restore(path, document)
@@ -672,16 +692,26 @@ def verify_release(root, self_test=False):
     require(PINS.keys() == PATCHES.keys() and len(PINS) == 24
             and sum(map(len, PATCHES.values())) == 49, 'unexpected approved scope')
     require(len(TRIAD_7_PINS) == 3 and TRIAD_7_PINS.keys() <= PINS.keys(), 'unexpected Triad VII scope')
-    tests = triad_tests = 0
+    require(len(TRIAD_5_PINS) == 3 and TRIAD_5_PINS.keys() - PINS.keys() == {AVERROE_PAGE},
+            'unexpected Triad V scope')
+    require(TRIAD_5_PINS.keys().isdisjoint(TRIAD_7_PINS), 'overlapping triad link scopes')
+    tests = triad_tests = fifth_tests = 0
     for path in PINS:
         document = (root / path).read_bytes()
-        revised = before_triad_7(path, document)
+        revised = before_triad_link(path, document)
         if self_test and path in TRIAD_7_PINS:
-            triad_tests += test_triad_7(path, document)
+            triad_tests += test_triad_link(path, document)
+        if self_test and path in TRIAD_5_PINS:
+            fifth_tests += test_triad_link(path, document)
         before = subprocess.check_output(['git', 'show', f'{BASELINE}:{path}'], cwd=root)
         require(restore(path, revised) == before, f'preimage differs from frozen main: {path}')
         if self_test:
             tests += test_revision(path, before, revised)
+    averroe = (root / AVERROE_PAGE).read_bytes()
+    before_triad_link(AVERROE_PAGE, averroe)
+    if self_test:
+        fifth_tests += test_triad_link(AVERROE_PAGE, averroe)
+    print(f'PASS Triad V: 3 exact link inversions; {fifth_tests} negative regressions')
     print(f'PASS Triad VII: 3 exact link inversions; {triad_tests} negative regressions')
     print(f'PASS EI09: 49 edits, 24 exact inversions; {tests} negative regressions')
 
