@@ -564,7 +564,24 @@ TRIAD_5_PINS = {
     'cerchi/guide/adam-smith-scambio-simpatia-ricchezza/index.html':
         'fa66157a3c4bc158a9bf0f862f1884c99845efcfbaa33b0b9b2649cab84b1a4f',
 }
+TRIAD_4_LINK = TRIAD_5_LINK.replace(b'#triade-5', b'#triade-4')
+# Freud and Gramsci predate EI09. Hobbes is already pinned in PINS.
+TRIAD_4_BEFORE = {
+    'cerchi/guide/freud-inconscio-desiderio-civilta/index.html':
+        '2672484e0837c2e53b4e34da4f35791505686333bd857c7c7e4e2b6b3f3e6f76',
+    'cerchi/guide/gramsci-egemonia-cultura-senso-comune/index.html':
+        'e8ed70c1e5002aebe04d20c59dedb78884dc4af1effc644e7c479d4b26537872',
+}
+TRIAD_4_PINS = {
+    'cerchi/guide/freud-inconscio-desiderio-civilta/index.html':
+        '7495ce639a42f22af88c535a067a2c0c865c8d543f9955ed583ba167cc69713d',
+    'cerchi/guide/gramsci-egemonia-cultura-senso-comune/index.html':
+        '8516594f9475208f2bc28f950eeac2c2dad7f35aa93be19ae7edfc389872110c',
+    'cerchi/guide/hobbes-paura-sovranita-ordine-politico/index.html':
+        'a4baa7458b46c6c99646c6359fe64d459f05b3df120154922947963198eff63b',
+}
 TRIAD_LINKS = {
+    **{path: (TRIAD_4_LINK, pin) for path, pin in TRIAD_4_PINS.items()},
     **{path: (TRIAD_7_LINK, pin) for path, pin in TRIAD_7_PINS.items()},
     **{path: (TRIAD_5_LINK, pin) for path, pin in TRIAD_5_PINS.items()},
 }
@@ -577,14 +594,18 @@ def before_triad_link(path, document):
     require(sha256(document).hexdigest() == pin, f'wrong triad link result: {path}')
     require(document.count(link) == 1, f'nonunique triad link: {path}')
     previous = document.replace(link, b'', 1)
-    expected = AVERROE_BEFORE_LINK if path == AVERROE_PAGE else PINS[path][1]
+    if path in TRIAD_4_BEFORE:
+        expected = TRIAD_4_BEFORE[path]
+    else:
+        expected = AVERROE_BEFORE_LINK if path == AVERROE_PAGE else PINS[path][1]
     require(sha256(previous).hexdigest() == expected, f'wrong triad preimage: {path}')
     return previous
 
 
 def test_triad_link(path, revised):
     link, _ = TRIAD_LINKS[path]
-    fragment = b'#triade-5' if path in TRIAD_5_PINS else b'#settima-triade'
+    fragment = link.split(b'#', 1)[1].split(b'"', 1)[0]
+    fragment = b'#' + fragment
     candidates = (
         revised.replace(link, b''),
         revised.replace(link, link * 2),
@@ -695,6 +716,17 @@ def verify_release(root, self_test=False):
     require(len(TRIAD_5_PINS) == 3 and TRIAD_5_PINS.keys() - PINS.keys() == {AVERROE_PAGE},
             'unexpected Triad V scope')
     require(TRIAD_5_PINS.keys().isdisjoint(TRIAD_7_PINS), 'overlapping triad link scopes')
+    require(len(TRIAD_4_PINS) == 3 and len(TRIAD_4_BEFORE) == 2
+            and TRIAD_4_PINS.keys() - PINS.keys() == TRIAD_4_BEFORE.keys()
+            and TRIAD_4_PINS.keys().isdisjoint(TRIAD_5_PINS.keys() | TRIAD_7_PINS.keys()),
+            'unexpected Triad IV scope')
+    fourth_tests = 0
+    for path in TRIAD_4_PINS:
+        document = (root / path).read_bytes()
+        before_triad_link(path, document)
+        if self_test:
+            fourth_tests += test_triad_link(path, document)
+    print(f'PASS Triad IV: 3 exact link inversions; {fourth_tests} negative regressions')
     tests = triad_tests = fifth_tests = 0
     for path in PINS:
         document = (root / path).read_bytes()
