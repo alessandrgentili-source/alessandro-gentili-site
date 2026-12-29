@@ -506,6 +506,17 @@
       document.getElementById('triade-3').open = true;
     } else if (location.hash === '#triade-2') {
       document.getElementById('triade-2').open = true;
+    } else if (location.hash === '#triade-1') {
+      const entry = document.getElementById('triade-1');
+      entry.open = true;
+      // A pending smooth scroll or restored position can leave the last entry off screen.
+      const align = () => {
+        if (location.hash === '#triade-1' && entry.open) {
+          entry.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+      };
+      if (document.readyState === 'complete') align();
+      else window.addEventListener('pageshow', () => requestAnimationFrame(align), { once: true });
     }
   }
   openLinkedTriad();
