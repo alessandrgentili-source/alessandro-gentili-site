@@ -3,6 +3,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -116,6 +117,79 @@ def check_viewer(path, page, require):
             'incorrect viewer CreativeWork')
 
 
+def schema_nodes(value):
+    if isinstance(value, list):
+        for item in value:
+            yield from schema_nodes(item)
+    elif isinstance(value, dict):
+        yield value
+        if '@graph' in value:
+            yield from schema_nodes(value['@graph'])
+
+
+def check_discovery(path, page, require):
+    """Check the public edition only. Print variants and previews are separate."""
+    url = public_url(path)
+    meta = {a.get('name') or a.get('property'): a.get('content', '').strip()
+            for t, a, _ in page.tags if t == 'meta'}
+    canonical = [a.get('href') for t, a, _ in page.tags if t == 'link' and a.get('rel') == 'canonical']
+    require(canonical == [url], 'expected one self canonical')
+    require(sum(t == 'title' for t, _, _ in page.tags) == 1, 'expected one title')
+    for key in ('description', 'og:title', 'og:description', 'og:type',
+                'twitter:card', 'twitter:title', 'twitter:description'):
+        require(meta.get(key), 'missing ' + key)
+    require(meta.get('og:url') == url, 'incorrect og:url')
+    for key in ('og:image', 'twitter:image'):
+        image = meta.get(key, '')
+        require(image.startswith(BASE) and (ROOT / unquote(urlsplit(image).path.lstrip('/'))).is_file(),
+                'missing local ' + key)
+    levels = [int(t[1]) for t, _, _ in page.tags if t in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6')]
+    require(not any(b > a + 1 for a, b in zip(levels, levels[1:])), 'skipped heading level')
+    require(page.blocks, 'missing JSON-LD')
+    if '/guide/' in path or '/guides/' in path:
+        try:
+            nodes = list(schema_nodes([json.loads(block) for block in page.blocks]))
+        except ValueError:
+            return  # Syntax errors are reported by check().
+        articles = [n for n in nodes if n.get('@type') == 'Article']
+        require(len(articles) == 1, 'expected one Article')
+        require(any(n.get('@type') == 'BreadcrumbList' for n in nodes), 'missing BreadcrumbList')
+        for article in articles:
+            author = article.get('author')
+            require(isinstance(author, dict) and author.get('@type') == 'Person'
+                    and author.get('name') == 'Alessandro Gentili', 'incorrect guide author')
+            image = article.get('image')
+            if isinstance(image, dict):
+                image = image.get('url')
+            require(image == meta.get('og:image'), 'incorrect guide Article.image')
+
+
+def check_inventory(pages, locations):
+    public = {public_url(path): page for path, page in pages.items() if not is_noindex(page)}
+    errors = []
+    if len(locations) != len(set(locations)):
+        errors.append('Duplicate sitemap location')
+    for url in set(locations) - public.keys():
+        errors.append('Noncanonical or excluded sitemap entry: ' + url)
+    seen, pending = set(), [BASE]
+    while pending:
+        url = pending.pop()
+        if url in seen or url not in public:
+            continue
+        seen.add(url)
+        for tag, attrs, _ in public[url].tags:
+            if tag == 'a' and attrs.get('href'):
+                target = urlsplit(urljoin(url, attrs['href']))
+                pending.append(target._replace(query='', fragment='').geturl())
+    for url in public.keys() - seen:
+        errors.append('No static path from Home: ' + url)
+    for link in re.findall(r'https://alessandro-gentili[.]it/[^\s]*', (ROOT / 'llms.txt').read_text()):
+        url, _, anchor = link.rstrip('.,)').partition('#')
+        if url not in public or (anchor and unquote(anchor) not in public[url].ids):
+            errors.append('Unknown llms.txt destination: ' + link)
+    return errors
+
+
 def check(pages, exceptions):
     errors = []
     references = 0
@@ -131,6 +205,8 @@ def check(pages, exceptions):
             require(not noindex, 'viewer must be indexable')
         elif noindex:
             continue
+        if not noindex:
+            check_discovery(path, page, require)
         require(sum(t == 'h1' for t, _, _ in tags) == 1, 'expected one H1')
         require(sum(t == 'main' for t, _, _ in tags) == 1, 'expected one main landmark')
         require(len(page.ids) == len(set(page.ids)), 'duplicate IDs')
@@ -201,7 +277,13 @@ def main():
         pages[path] = Page(p.read_text())
     exceptions = json.loads((ROOT / 'tools/site-hardening-legacy.json').read_text())
     errors, references = check(pages, exceptions)
-    sitemap = {node.text for node in ET.parse(ROOT / 'sitemap.xml').iter() if node.tag.endswith('}loc')}
+    locations = [node.text for node in ET.parse(ROOT / 'sitemap.xml').iter() if node.tag.endswith('}loc')]
+    sitemap = set(locations)
+    errors.extend(check_inventory(pages, locations))
+    if exceptions:
+        errors.append('Historical footer exceptions must remain empty')
+    assert check_inventory(pages, locations + [BASE]), 'Duplicate URL escaped checks'
+    assert check_inventory(pages, locations + [BASE + 'en.html']), 'Excluded URL escaped checks'
     for path, page in pages.items():
         if not is_noindex(page) and public_url(path) not in sitemap:
             errors.append(f'{path}: missing from public sitemap')
@@ -221,11 +303,15 @@ def main():
     path = 'en/cerchi/guides/plato-ideas-truth-power/index.html'
     for mutated in [original.replace('<footer', '<div').replace('</footer>', '</div>'), original.replace('assets/script.js', 'assets/absent.js'), original.replace('href="#orientation"', 'href="#missing-section"')]:
         assert check({**pages, path: Page(mutated)}, exceptions)[0], 'Mutation escaped checks'
-    # A legacy page may omit its footer, never its working navigation script.
-    for path in exceptions:
-        original = (ROOT / path).read_text()
-        mutated = original.replace('<script src="/assets/script.js"></script>', '')
-        assert check({**pages, path: Page(mutated)}, exceptions)[0], 'Legacy script regression escaped checks'
+    # Keep explicit navigation and discovery mutations after retiring the legacy exceptions.
+    path = 'cerchi/guide/marx-vita-opere-pensiero/index.html'
+    original = (ROOT / path).read_text()
+    for before, after in [('assets/script.js', 'assets/missing.js'), ('"author":', '"missingAuthor":'),
+                          ('"image":', '"missingImage":'), ('og:image"', 'missing:image"'),
+                          ('rel="canonical"', 'rel="missing"'), ('<h2>', '<h4>')]:
+        assert before in original, 'Ineffective discovery mutation: ' + before
+        mutated = Page(original.replace(before, after, 1))
+        assert check({**pages, path: mutated}, exceptions)[0], 'Mutation escaped checks: ' + before
     path = PRESENTATION + 'index.html'
     original = (ROOT / path).read_text()
     for before, after in [

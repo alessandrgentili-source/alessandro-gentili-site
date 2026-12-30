@@ -42,7 +42,7 @@ LinkedIn is the professional profile.
 ## Essay archive
 
 "Archivio saggi" is the neutral public name of the essay corpus on this site.
-Local essay pages hold the proprietary essay texts, editorial context and internal relations. Selected Italian essays also contain English notes; these are not standalone English essays.
+Local essay pages hold the proprietary essay texts, editorial context and internal relations. The English notes are listed at https://alessandro-gentili.it/saggi.html#english-notes. What We Owe to Places, the English note for Essay 23, has its own page at https://alessandro-gentili.it/en/notes/essay-23/. The note is distinct from a full translation of the Italian essay.
 Medium remains a distribution and alternative reading channel when linked from local pages.
 Saggio 6, "Fenomenologia del potere", is published as a full local essay in the site archive.
 Saggio 10, "Giovani e senilità del potere", was published on 14 May 2026 and links to Medium from its local page.

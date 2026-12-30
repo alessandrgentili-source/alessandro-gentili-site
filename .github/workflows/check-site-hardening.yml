@@ -1,10 +1,10 @@
 name: Check site hardening
 on:
   pull_request:
-    paths: ['**/*.html', 'assets/*.css', 'assets/*.js', 'tools/**', 'sitemap.xml', '.github/templates/**', '.github/workflows/check-site-hardening.yml']
+    paths: ['**/*.html', 'assets/*.css', 'assets/*.js', 'tools/**', 'sitemap.xml', 'llms.txt', 'robots.txt', 'assets/docs/**', '.github/templates/**', '.github/workflows/check-site-hardening.yml']
   push:
     branches: [main]
-    paths: ['**/*.html', 'assets/*.css', 'assets/*.js', 'tools/**', 'sitemap.xml', '.github/templates/**', '.github/workflows/check-site-hardening.yml']
+    paths: ['**/*.html', 'assets/*.css', 'assets/*.js', 'tools/**', 'sitemap.xml', 'llms.txt', 'robots.txt', 'assets/docs/**', '.github/templates/**', '.github/workflows/check-site-hardening.yml']
 permissions:
   contents: read
 jobs:

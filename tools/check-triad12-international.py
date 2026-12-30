@@ -2236,9 +2236,9 @@ XII_ROUTES = {
     'en': '/en/cerchi/triads/state-enterprise-and-community/',
 }
 XII_CATALOGS = {
-    IT_PAGE: 'd83c765194e383b985d96f8786842175cd8902ef66a65fe54b3a28728a056def',
-    PAGE: '03a4c8e30f18a2b5592a196df351da71c095a012689f79b3b3ce13968acd19d5',
-    'llms.txt': '40671ba30ce8501b6e6f4550514ece5270ddc0b6e54f7b503b67c99d632bf0b1',
+    IT_PAGE: 'd9f2dc78d364c5626a66ec12f8c52ac962a3c3809ca56c60d726e15f2238f9e6',
+    PAGE: 'b219cacc8a2f4713f5500b5884d7fd2d67d0214c2f379aa62e036678d9ccb669',
+    'llms.txt': '65215ab1f1728543713388e103571347378c7f82159fa3d6bdbab77c6d387b7b',
 }
 XII_ADDITIONS = {
     'sitemap.xml': (
@@ -2366,7 +2366,23 @@ def verify_triad17_release(self_test):
         test_registrations(CASTELLETTA_RECORDS)
 
     def read_catalog_source(path):
-        data = restore_xii_catalog(path, (ROOT / path).read_bytes())
+        data = (ROOT / path).read_bytes()
+        # Invert only the new schema block and the two cover dimensions.
+        if path == 'archivio.html':
+            start = data.index(b'  <script type="application/ld+json">')
+            end = data.index(b'</head>', start)
+            require(hashlib.sha256(data[start:end]).hexdigest() == '291bbabde977eeed193eaaf2c986e21d72f3f143b7576c7513d80f5b5103c059',
+                    'Archive CollectionPage changed')
+            data = data[:start] + data[end:]
+        if path == 'cerchi/index.html':
+            for image in (b'cerchi-platone-idee-verita-potere-1600x900.jpg',
+                          b'carlo-collodi-formazione-prova-mondo-cerchi-inchiostro.webp'):
+                tags = [tag for tag in re.findall(rb'<img\b[^>]+>', data) if image in tag]
+                require(len(tags) == 1 and b'width="1672" height="941"' in tags[0],
+                        'Unexpected Cerchi cover geometry')
+                data = data.replace(tags[0], tags[0].replace(b'width="1672" height="941"',
+                                                             b'width="1600" height="900"'), 1)
+        data = restore_xii_catalog(path, data)
         if path in CASTELLETTA_RECORDS:
             data = restore_registrations(data, CASTELLETTA_RECORDS[path], before=False)
         if path in EDITORIAL_RECORDS:
