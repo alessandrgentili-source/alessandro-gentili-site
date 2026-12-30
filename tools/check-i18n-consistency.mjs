@@ -52,6 +52,7 @@ const pages = [
   { path: 'en/index.html', url: `${base}/en/`, it: `${base}/`, type: 'WebSite' },
   { path: 'en/cerchi/index.html', url: `${base}/en/cerchi/`, it: `${base}/cerchi/`, type: 'CollectionPage' },
   { path: 'en/cerchi/triads/index.html', url: `${base}/en/cerchi/triads/`, it: `${base}/cerchi/triadi/`, type: 'CollectionPage' },
+  { path: 'en/notes/essay-23/index.html', url: `${base}/en/notes/essay-23/`, type: 'Article', breadcrumb: true },
   { path: 'en/themes/index.html', url: `${base}/en/themes/`, it: `${base}/temi/`, type: 'CollectionPage' },
   { path: 'en/positioning/index.html', url: `${base}/en/positioning/`, type: 'ProfilePage' },
   { path: 'en/method/index.html', url: `${base}/en/method/`, type: 'WebPage' },

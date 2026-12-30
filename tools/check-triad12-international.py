@@ -2087,6 +2087,15 @@ TRIPTYCH_I18N = (
 # comparison. All existing catalog hashes remain authoritative.
 EDITORIAL_RECORDS = {
     'sitemap.xml': [
+        (b"""  <url>
+    <loc>https://alessandro-gentili.it/en/notes/essay-23/</loc>
+  </url>
+""",
+         b"""  <url>
+    <loc>https://alessandro-gentili.it/en/themes/</loc>
+    <lastmod>2026-09-25</lastmod>
+  </url>
+"""),
         ("""  <url>
     <loc>https://alessandro-gentili.it/progetto-editoriale/la-presenza/</loc>
   </url>
@@ -2109,6 +2118,10 @@ EDITORIAL_RECORDS = {
          TRIPTYCH_ROWS['sitemap.xml']),
     ],
     'tools/check-i18n-consistency.mjs': [
+        (b"""  { path: 'en/notes/essay-23/index.html', url: `${base}/en/notes/essay-23/`, type: 'Article', breadcrumb: true },
+""",
+         b"""  { path: 'en/themes/index.html', url: `${base}/en/themes/`, it: `${base}/temi/`, type: 'CollectionPage' },
+"""),
         ("""  { path: 'en/sistema/the-grace-of-gestures/index.html', url: `${base}/en/sistema/the-grace-of-gestures/`, it: `${base}/leggere-il-sistema/la-grazia-dei-gesti/`, type: 'Article', breadcrumb: true },
   { path: 'en/sistema/the-dignity-of-silence/index.html', url: `${base}/en/sistema/the-dignity-of-silence/`, it: `${base}/leggere-il-sistema/la-dignita-del-silenzio/`, type: 'Article', breadcrumb: true },
 """.encode(),
