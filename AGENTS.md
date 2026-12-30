@@ -690,3 +690,9 @@ Se una guida precedente usa una struttura diversa, non copiarla automaticamente.
 Prima di preparare una pubblicazione, applicare la verifica di autonomia di `docs/PUBLICATION_WORKFLOW.md` anche ai testi inseriti in indici, schede, apparati e dossier. Ogni contributo sostanziale approvato e leggibile da sé deve avere un indirizzo permanente per ciascuna edizione approvata. Conservare il contesto, le ancore storiche e i rimandi. Per La presenza / Presence e le due Note d’arte di SISTEMA, l’integrale resta nel percorso attraverso la pagina dedicata, con incipit e accesso dalla posizione storica.
 
 Il principio vale per le nuove pubblicazioni. Per il recupero del pregresso servono fonti verificate e perimetro autorizzato. Restano valide le tutele dei singoli saggi, delle esclusioni dall’indice e delle versioni private. L’autonomia di una nota inglese non equivale alla traduzione del saggio.
+
+## Consolidamento tecnico · 30 dicembre 2026
+
+Per ogni pubblicazione applicare il gate differenziale di `docs/PUBLICATION_WORKFLOW.md`. Ogni pagina canonica deve avere un percorso statico dalla Home e metadati coerenti con l’edizione. Nelle guide distinguere l’autore della guida dal soggetto trattato e dall’editore. Il footer condiviso è presente anche nelle dieci guide storiche. Non reintrodurre eccezioni. Conservare i controlli sulle versioni precedenti con verifiche esatte delle sole variazioni autorizzate.
+
+Per il Manifesto del Circolo usare nei collegamenti `/assets/docs/manifesto-il-circolo-aps.pdf`. Preservare l’alias storico senza nuovi rimandi. Escludere modifiche a documenti con credenziali di provenienza senza il master e una procedura che ne preservi la validità. Merge e deploy richiedono decisioni distinte anche quando la pubblicazione è automatica da main.

@@ -84,3 +84,9 @@
   .archive-opening h1 { max-width: 17ch; }
   .archive-lead { font-size: 1.04rem; }
 }
+
+/* Reserve the mobile filter row while the archive module initializes. */
+@media (max-width: 760px) and (scripting: enabled) {
+  .archive-controls[hidden] { display: block !important; visibility: hidden; }
+  .archive-count:empty { min-height: 1lh; }
+}

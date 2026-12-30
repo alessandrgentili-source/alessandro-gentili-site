@@ -624,9 +624,57 @@ def test_triad_link(path, revised):
     return len(candidates)
 
 
+# Technical changes only. Prove the exact new blob before replaying all
+# historical editorial checks on the immutable pre-consolidation version.
+CONSOLIDATION_BASE = 'bd412313380518a4b0515cf12cbc7989a6f8f573'
+CONSOLIDATION_PINS = {
+    'cerchi/guide/adam-smith-scambio-simpatia-ricchezza/index.html':
+        '21945f3968034a89df95e784dd99cd9f54243390cb0d864a20c5713e9aee576a',
+    'cerchi/guide/alessandro-manzoni-lingua-storia-responsabilita/index.html':
+        '417aa8e04c847d2b39b20973d9cb330e25eb446a39e9bf3392f10deab7f8e8f3',
+    'cerchi/guide/alexis-de-tocqueville-democrazia-opinione-liberta/index.html':
+        '15cedd5c93d3ceb2bddd67d3b1c3cd3330587a192ea96c760782fa0b3ab08bf0',
+    'cerchi/guide/carlo-collodi-formazione-prova-mondo/index.html':
+        'ce11e82bcb0dcb66265b92d0a93d6b4a44f30047934cad12e445a0a19d1b6283',
+    'cerchi/guide/cicerone-repubblica-legge-parola-civile/index.html':
+        'e3d9c35c25a2d09dc6a5d026b221268cbdd290b2a88ff913b34fb2e58de4fe89',
+    'cerchi/guide/dante-vita-opere-commedia-esilio/index.html':
+        'd8d3974ce70100c93c3bc49f7772471370daa272ce68ce34eed84c1dc8c2ba6c',
+    'cerchi/guide/gaetano-mosca-classe-politica-organizzazione-governo-reale/index.html':
+        'b974f4fd09f093743da70718e1503af5db169f08a7148c468dec7603816e9fda',
+    'cerchi/guide/machiavelli-vita-opere-pensiero-politico/index.html':
+        '97f656b9e9f2c8b66f4516215f362839093fb14d3f5a1ddeab0b2e144d3441cd',
+    'cerchi/guide/marx-vita-opere-pensiero/index.html':
+        '8811e259bb776d5d43cbcfe32ced31bf5b087d4b2a45f869230ff512a34caef0',
+    'cerchi/guide/nicolas-de-condorcet-istruzione-progresso-decisione/index.html':
+        '65f2c68a59b375797b0027445b31c7aba312b55d56f8d1378785409a72567cb2',
+    'cerchi/guide/nietzsche-vita-opere-pensiero/index.html':
+        'cbc65755d427678d55f28ce0d70bd58db2530e00d3eeda980e5dfbbf0eabc6c1',
+    'cerchi/guide/pier-paolo-pasolini-mutazione-antropologica-omologazione/index.html':
+        '835d764575369a75ccb42b0a070718afe74ccf6b62fea60d23c3ccc48905f2cc',
+    'cerchi/guide/platone-vita-opere-pensiero/index.html':
+        '447b090c1390b708eaf48957e83f534111a91951b61b75f02ba16fde5992d8e3',
+    'cerchi/guide/polibio-costituzione-potenza-decadenza/index.html':
+        '5b5de38850680f40869f1b9a4563391bd7bb14165cc3b4afaf2e224f6a42a0ec',
+    'cerchi/guide/vilfredo-pareto-elite-residui-circolazione/index.html':
+        '2458e41f2c998cda4573b8185ea99f5ea444b399daec16f32b4e73ef1513f57c',
+    'en/cerchi/guides/plato-ideas-truth-power/index.html':
+        'b6ca09a1016d74fdce3117bf1ed1f40da44eccf276d2786e18716fa385bf1331',
+}
+
+
+def before_consolidation(root, path):
+    data = (root / path).read_bytes()
+    if path not in CONSOLIDATION_PINS:
+        return data
+    require(sha256(data).hexdigest() == CONSOLIDATION_PINS[path],
+            f'unexpected guide change after technical consolidation: {path}')
+    return subprocess.check_output(['git', 'show', f'{CONSOLIDATION_BASE}:{path}'], cwd=root)
+
+
 def historical_bytes(root, path):
     """Read a historical preimage only after proving the nominated release exactly."""
-    document = before_triad_link(path, (root / path).read_bytes())
+    document = before_triad_link(path, before_consolidation(root, path))
     if path in PINS or path in CAMPANELLA_PINS or path in SOFOCLE_OG_PINS or path in CITATION_PINS:
         return restore(path, document)
     return document
@@ -722,14 +770,14 @@ def verify_release(root, self_test=False):
             'unexpected Triad IV scope')
     fourth_tests = 0
     for path in TRIAD_4_PINS:
-        document = (root / path).read_bytes()
+        document = before_consolidation(root, path)
         before_triad_link(path, document)
         if self_test:
             fourth_tests += test_triad_link(path, document)
     print(f'PASS Triad IV: 3 exact link inversions; {fourth_tests} negative regressions')
     tests = triad_tests = fifth_tests = 0
     for path in PINS:
-        document = (root / path).read_bytes()
+        document = before_consolidation(root, path)
         revised = before_triad_link(path, document)
         if self_test and path in TRIAD_7_PINS:
             triad_tests += test_triad_link(path, document)
@@ -752,7 +800,7 @@ def verify_release(root, self_test=False):
             and sum(map(len, CAMPANELLA_PATCHES.values())) == 10, 'unexpected Campanella scope')
     campanella_tests = 0
     for path in CAMPANELLA_PINS:
-        revised = (root / path).read_bytes()
+        revised = before_consolidation(root, path)
         before = subprocess.check_output(['git', 'show', f'{CAMPANELLA_BASELINE}:{path}'], cwd=root)
         require(restore(path, revised) == before, f'Campanella preimage differs from frozen main: {path}')
         if self_test:
