@@ -695,4 +695,12 @@ Il principio vale per le nuove pubblicazioni. Per il recupero del pregresso serv
 
 Per ogni pubblicazione applicare il gate differenziale di `docs/PUBLICATION_WORKFLOW.md`. Ogni pagina canonica deve avere un percorso statico dalla Home e metadati coerenti con l’edizione. Nelle guide distinguere l’autore della guida dal soggetto trattato e dall’editore. Il footer condiviso è presente anche nelle dieci guide storiche. Non reintrodurre eccezioni. Conservare i controlli sulle versioni precedenti con verifiche esatte delle sole variazioni autorizzate.
 
-Per il Manifesto del Circolo usare nei collegamenti `/assets/docs/manifesto-il-circolo-aps.pdf`. Preservare l’alias storico senza nuovi rimandi. Escludere modifiche a documenti con credenziali di provenienza senza il master e una procedura che ne preservi la validità. Merge e deploy richiedono decisioni distinte anche quando la pubblicazione è automatica da main.
+Escludere modifiche a documenti con credenziali di provenienza senza il master e una procedura che ne preservi la validità. Merge e deploy richiedono decisioni distinte anche quando la pubblicazione è automatica da main.
+
+### Manifesto del Circolo · eccezione tecnica permanente del 30 dicembre 2026
+
+Per preservare i download da vecchi collegamenti esterni, sono ammesse due risposte HTTP 200 per il solo Manifesto. La configurazione attuale di GitHub Pages non consente di impostare l’intestazione canonical sul singolo PDF. L’eccezione mantiene entrambi gli indirizzi e non implica che i motori di ricerca li abbiano consolidati.
+
+- Usare esclusivamente `/assets/docs/manifesto-il-circolo-aps.pdf` nei riferimenti pubblici.
+- Conservare `/assets/docs/manifesto-il-circolo-ap.pdf` come alias storico senza nuovi rimandi. Tenere entrambi i PDF fuori da `sitemap.xml`.
+- Aggiornare insieme le due copie in caso di revisione approvata. Il controllo `python3 tools/check-public-site.py` verifica presenza, identità binaria, riferimenti statici nelle pagine e assenza dalla sitemap. Verificare separatamente i collegamenti incorporati nei documenti e, dopo ogni rilascio pertinente, entrambe le risposte HTTP 200 con MIME `application/pdf` e contenuto identico.
