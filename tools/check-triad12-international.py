@@ -2160,6 +2160,29 @@ CASTELLETTA_RECORDS = {
 }
 
 
+# Im|perfetto: reverse just the two additions and the exact book entry.
+BOOK_RECORDS = {
+    'sitemap.xml': [(b'  <url>\n    <loc>https://alessandro-gentili.it/poesia/im-perfetto/</loc>\n  </url>\n',
+                     b'  <url>\n    <loc>https://alessandro-gentili.it/poesia.html</loc>\n  </url>\n')],
+    'llms.txt': [('- Im|perfetto (IT) — Alessandro Gentili, 2020, tre poesie e materiali d’autore: https://alessandro-gentili.it/poesia/im-perfetto/\n'.encode(),
+                  b'- Essays archive: https://alessandro-gentili.it/saggi.html\n')],
+}
+BOOK_OLD = """        <article class="archive-entry single-destination" data-archive-item data-category="poesia">
+          <div><h3><a href="https://www.lafeltrinelli.it/imperfetto-libro-alessandro-gentili/e/9788892368439" target="_blank" rel="noopener noreferrer">Im|perfetto</a></h3><p class="meta">Libro · 2020 · ISBN 9788892368439</p></div>
+          <span class="entry-hint">Scheda del libro ↗</span>
+        </article>""".encode()
+BOOK_NEW = """        <article class="archive-entry" data-archive-item data-category="poesia">
+          <div><h3><a href="poesia/im-perfetto/">Im|perfetto</a></h3><p class="meta">Libro · 2020 · ISBN 9788892368439</p></div>
+          <div class="actions"><a class="entry-link" href="poesia/im-perfetto/">Scopri il libro</a><a class="entry-link" href="https://www.lafeltrinelli.it/imperfetto-libro-alessandro-gentili/e/9788892368439" target="_blank" rel="noopener noreferrer">Feltrinelli ↗</a></div>
+        </article>""".encode()
+
+
+def restore_book_entry(data):
+    require(data.count(BOOK_NEW) == 1 and BOOK_OLD not in data,
+            'Missing, changed or duplicate Im|perfetto entry')
+    return data.replace(BOOK_NEW, BOOK_OLD, 1)
+
+
 def restore_registrations(data, records, *, before):
     for entry, anchor in records:
         pair = entry + anchor if before else anchor + entry
@@ -2364,11 +2387,23 @@ def verify_triad17_release(self_test):
     if self_test:
         test_registrations(EDITORIAL_RECORDS)
         test_registrations(CASTELLETTA_RECORDS)
+        test_registrations(BOOK_RECORDS)
+        require(restore_book_entry(BOOK_NEW) == BOOK_OLD, 'Book archive inversion failed')
+        for invalid in (BOOK_OLD, BOOK_NEW * 2, BOOK_NEW + BOOK_OLD,
+                        BOOK_NEW.replace(b'im-perfetto/', b'wrong/', 1)):
+            try:
+                restore_book_entry(invalid)
+            except AssertionError:
+                continue
+            raise AssertionError('Invalid Im|perfetto entry accepted')
 
     def read_catalog_source(path):
         data = (ROOT / path).read_bytes()
-        # Invert only the new schema block and the two cover dimensions.
+        if path in BOOK_RECORDS:
+            data = restore_registrations(data, BOOK_RECORDS[path], before=False)
         if path == 'archivio.html':
+            data = restore_book_entry(data)
+            # Invert the schema block and cover dimensions from the earlier release.
             start = data.index(b'  <script type="application/ld+json">')
             end = data.index(b'</head>', start)
             require(hashlib.sha256(data[start:end]).hexdigest() == '291bbabde977eeed193eaaf2c986e21d72f3f143b7576c7513d80f5b5103c059',

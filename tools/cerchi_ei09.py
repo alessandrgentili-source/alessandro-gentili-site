@@ -1,5 +1,6 @@
 """Exact transformations approved in CERCHI_EI09_CANDIDATO_EDITORIALE_v2_APPROVATO.md."""
 from hashlib import sha256
+from pathlib import Path
 import subprocess
 
 
@@ -682,6 +683,10 @@ def historical_bytes(root, path):
 
 def historical_ref(path, document):
     """A Git base may precede EI09 or already contain its exact approved output."""
+    # A PR base may already contain the pinned consolidation, just like the working tree.
+    if path in CONSOLIDATION_PINS and sha256(document).hexdigest() == CONSOLIDATION_PINS[path]:
+        document = subprocess.check_output(['git', 'show', f'{CONSOLIDATION_BASE}:{path}'],
+                                           cwd=Path(__file__).resolve().parents[1])
     if path in TRIAD_LINKS and sha256(document).hexdigest() == TRIAD_LINKS[path][1]:
         document = before_triad_link(path, document)
     pins = PINS.get(path) or CAMPANELLA_PINS.get(path) or SOFOCLE_OG_PINS.get(path) or CITATION_PINS.get(path)
@@ -768,6 +773,14 @@ def verify_release(root, self_test=False):
             and TRIAD_4_PINS.keys() - PINS.keys() == TRIAD_4_BEFORE.keys()
             and TRIAD_4_PINS.keys().isdisjoint(TRIAD_5_PINS.keys() | TRIAD_7_PINS.keys()),
             'unexpected Triad IV scope')
+    if self_test:
+        for path in CONSOLIDATION_PINS:
+            document = (root / path).read_bytes()
+            require(historical_ref(path, document) == historical_bytes(root, path),
+                    f'inconsistent consolidated Git base: {path}')
+            changed = document + b'\n'
+            require(historical_ref(path, changed) == changed,
+                    f'unapproved Git base normalized: {path}')
     fourth_tests = 0
     for path in TRIAD_4_PINS:
         document = before_consolidation(root, path)
