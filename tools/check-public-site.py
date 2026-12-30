@@ -9,6 +9,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 'https://alessandro-gentili.it/'
+MANIFESTO = 'assets/docs/manifesto-il-circolo-aps.pdf'
+MANIFESTO_ALIAS = 'assets/docs/manifesto-il-circolo-ap.pdf'
+MANIFESTO_ALIAS_NAME = Path(MANIFESTO_ALIAS).name
 PRESENTATION = 'en/system/the-separation-of-cognitive-powers/'
 VIEWERS = {PRESENTATION + 'index.html': 'en', PRESENTATION + 'it.html': 'it'}
 MATERIALS = {PRESENTATION + file for file in (
@@ -164,13 +167,53 @@ def check_discovery(path, page, require):
             require(image == meta.get('og:image'), 'incorrect guide Article.image')
 
 
+def check_manifesto_files(official, alias):
+    # Compare the two current files, so an approved update can replace both together.
+    errors = []
+    for path, data in ((MANIFESTO, official), (MANIFESTO_ALIAS, alias)):
+        if data is None:
+            errors.append(f'Missing Manifesto PDF: {path}')
+        elif not data.startswith(b'%PDF-'):
+            errors.append(f'Invalid Manifesto PDF header: {path}')
+    if not errors and official != alias:
+        errors.append(f'Manifesto PDFs differ: {MANIFESTO_ALIAS} must match {MANIFESTO}')
+    return errors
+
+
+def has_manifesto_alias(base, value):
+    # JSON-LD can embed URLs inside a graph or a nested MediaObject.
+    if isinstance(value, dict):
+        return any(has_manifesto_alias(base, item) for item in value.values())
+    if isinstance(value, list):
+        return any(has_manifesto_alias(base, item) for item in value)
+    if not isinstance(value, str) or MANIFESTO_ALIAS_NAME not in unquote(value):
+        return False
+    url = urlsplit(urljoin(base, value.strip()))
+    return (url.scheme in ('http', 'https')
+            and url.hostname in ('alessandro-gentili.it', 'www.alessandro-gentili.it')
+            and unquote(url.path).lstrip('/') == MANIFESTO_ALIAS)
+
+
+def check_manifesto_links(path, page):
+    errors = []
+    base = public_url(path)
+    for _, attrs, line in page.tags:
+        for key in ('href', 'src', 'data', 'content'):
+            if has_manifesto_alias(base, attrs.get(key)):
+                errors.append(f'{path}:{line}: historical Manifesto alias in {key}, use /{MANIFESTO}')
+    return errors
+
+
 def check_inventory(pages, locations):
     public = {public_url(path): page for path, page in pages.items() if not is_noindex(page)}
     errors = []
     if len(locations) != len(set(locations)):
         errors.append('Duplicate sitemap location')
     for url in set(locations) - public.keys():
-        errors.append('Noncanonical or excluded sitemap entry: ' + url)
+        if has_manifesto_alias(BASE, url):
+            errors.append('Historical Manifesto alias in sitemap: ' + url)
+        else:
+            errors.append('Noncanonical or excluded sitemap entry: ' + url)
     seen, pending = set(), [BASE]
     while pending:
         url = pending.pop()
@@ -194,6 +237,7 @@ def check(pages, exceptions):
     errors = []
     references = 0
     for path, page in pages.items():
+        errors.extend(check_manifesto_links(path, page))
         tags = page.tags
         def require(ok, reason):
             if not ok:
@@ -236,7 +280,8 @@ def check(pages, exceptions):
             require(any(t == 'nav' and 'guide-toc' in a.get('class', '').split() for t, a, _ in tags), 'missing guide TOC')
         for block in page.blocks:
             try:
-                json.loads(block)
+                require(not has_manifesto_alias(public_url(path), json.loads(block)),
+                        f'historical Manifesto alias in JSON-LD, use /{MANIFESTO}')
             except ValueError as error:
                 errors.append(f'{path}: invalid JSON-LD: {error}')
         for tag, attrs, line in tags:
@@ -277,6 +322,9 @@ def main():
         pages[path] = Page(p.read_text())
     exceptions = json.loads((ROOT / 'tools/site-hardening-legacy.json').read_text())
     errors, references = check(pages, exceptions)
+    official, alias = ROOT / MANIFESTO, ROOT / MANIFESTO_ALIAS
+    errors.extend(check_manifesto_files(official.read_bytes() if official.is_file() else None,
+                                        alias.read_bytes() if alias.is_file() else None))
     locations = [node.text for node in ET.parse(ROOT / 'sitemap.xml').iter() if node.tag.endswith('}loc')]
     sitemap = set(locations)
     errors.extend(check_inventory(pages, locations))
@@ -298,6 +346,21 @@ def main():
             errors.append(f'Guide template missing {component}')
     if errors:
         raise SystemExit('\n'.join(errors))
+    # Exercise the historical alias without altering either live document.
+    pdf = b'%PDF-1.7'
+    assert not check_manifesto_files(pdf, pdf)
+    for pair in ((None, pdf), (pdf, None), (pdf, b'%PDF-1.6'), (b'', b'')):
+        assert check_manifesto_files(*pair), 'Manifesto file regression escaped checks'
+    path = 'portfolio/il-circolo-aps/index.html'
+    for ref in ('../../' + MANIFESTO_ALIAS, '/' + MANIFESTO_ALIAS + '#page=2',
+                BASE + MANIFESTO_ALIAS + '?download=1', '/' + MANIFESTO_ALIAS.replace('.pdf', '%2Epdf')):
+        assert check_manifesto_links(path, Page(f'<a href="{ref}">PDF</a>')), ref
+    assert not check_manifesto_links(path, Page(f'<a href="/{MANIFESTO}">PDF</a>'))
+    assert not check_manifesto_links(path, Page(f'<a href="https://example.org/{MANIFESTO_ALIAS}">PDF</a>'))
+    assert check_manifesto_links(path, Page(f'<object data="/{MANIFESTO_ALIAS}"></object>'))
+    assert has_manifesto_alias(BASE, {'@graph': [{'contentUrl': BASE + MANIFESTO_ALIAS}]})
+    assert any('Manifesto alias in sitemap' in error
+               for error in check_inventory(pages, locations + [BASE + MANIFESTO_ALIAS]))
     # Mutations are in memory: prove missing components and broken fragments fail.
     original = (ROOT / 'en/cerchi/guides/plato-ideas-truth-power/index.html').read_text()
     path = 'en/cerchi/guides/plato-ideas-truth-power/index.html'
